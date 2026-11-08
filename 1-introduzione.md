@@ -5,9 +5,9 @@
 > [!NOTE]
 > 📚🏛️ **Documenti Semplificati** <br> **( RTD / Dipendenti PA ) :**
 > 
-> - 👉 [DOC Sintetico 🇮🇹](https://github.com/zero419-web/Panzer-Core-Framework/blob/main/Panzer_Simple_DOC_for_PA/PWA_Pizza_Engine_Doc_Sintetico_per_PA.pdf)
+> - 👉 [DOC Sintetico 🇮🇹](https://github.com/zero419-web/Panzer-Core-Framework/blob/main/Panzer_Simple_DOC_for_PA/Panzer-Core-Framework_Doc_Sintetico_per_PA.pdf)
 >
-> - 👉 [DOC Sintetico EN 🇬🇧](https://github.com/zero419-web/Panzer-Core-Framework/blob/main/Panzer_Simple_DOC_for_PA/PWA_Pizza_Engine_Doc_Sintetic_of_PA_ENG.pdf)
+> - 👉 [DOC Sintetico EN 🇬🇧](https://github.com/zero419-web/Panzer-Core-Framework/blob/main/Panzer_Simple_DOC_for_PA/Panzer-Core-Framework_Doc_Sintetic_of_PA_ENG.pdf)
 
 ## 🎯 Obiettivo del Progetto :
 
