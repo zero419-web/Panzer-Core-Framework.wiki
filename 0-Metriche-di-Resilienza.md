@@ -5,7 +5,7 @@
 > [!NOTE]
 > **📄 Documento Ufficiale di Impatto e Validazione Empirica**  
 >
-> **⚙️ Progetto :**📲 PWA Panzer-Core-Framework — Architettura Open-Source Stateful per la Pubblica Amministrazione
+> - **⚙️ Progetto :**📲 PWA Panzer-Core-Framework — Architettura Open-Source Stateful per la Pubblica Amministrazione
 >  
 > **📜 Licenza :** EUPL v1.2 ( *European Union Public Licence* ) 
 > 
