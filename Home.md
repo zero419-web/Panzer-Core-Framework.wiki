@@ -23,9 +23,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 <h2 align="center">
  <a href="https://zero419-web.github.io/Panzer-Core-Framework/">
   <strong>
-    👁️‍🗨️ SDK DEMO
-  </br>
-    ➡️ On-line 🌐
+    👁️‍🗨️ SDK DEMO - On-line 🌐
   </strong>
  </a>
 </h2>
