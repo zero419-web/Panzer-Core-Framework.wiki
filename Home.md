@@ -3,6 +3,18 @@
 # 📚 Wiki Ufficiale:<br>⚙️🪖 Panzer-Core-Framework
 
 ## 📢 Benvenuti nella *Documentazione tecnica Ufficiale !*
+> [!IMPORTANT]
+> 🌐 Compatibilità Motore del Browser.
+> 
+> **ℹ️ Nota:** 
+> 
+>    - 🏗️ Il progetto è ottimizzato per l'esecuzione nativa in ambienti basati su motore :
+>       - **🌐 Google Chrome / Chromium ✅** 
+>           - ⚙️ Motore: **js `V8` 🆗**
+>       - **🧭 Safari Improved ☑️**
+> 
+> - ⚠️ **Nota:** Altri motori `js` possono non essere compatibili...
+>
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
