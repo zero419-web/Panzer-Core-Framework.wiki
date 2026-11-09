@@ -626,3 +626,6 @@ Un *software indurito 🪨* al massimo dal suo stesso creatore secondo la dura l
 
 👉 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
 -  🌀🪖 Advanced Military UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
+
+👉 🛡️🪖 **[Capitolo 11 :<br>⚙️🛠️ Dal Hacking alla Difesa](11_Difesa_Mentalita_PurpleTeam)** 
+-  🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale**
