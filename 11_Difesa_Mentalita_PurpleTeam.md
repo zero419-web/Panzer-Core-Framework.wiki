@@ -1,7 +1,8 @@
 # 🛡️🪖 **Capitolo 11 :** 
 - 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale. 🏛️**
 
-## ⚙️ Il funzionamento sotto il cofano del **🪖 Panzer-Core-Framework** non nasce da semplici checklist teoriche, ma da una rigorosa dottrina di **🟪 Purple Teaming**. Questo capitolo documenta formamente come i classici paradigmi di attacco, manipolazione della memoria e intrusione a basso livello ( *noti nel mondo del malware writing e del game hacking* ) siano stati intercettati e convertiti in routine di hardening nativo in *Vanilla JS* per la tutela del dato pubblico.
+## ⚙️ Il funzionamento sotto il cofano del **🪖 Panzer-Core-Framework** 
+- non nasce da semplici checklist teoriche, ma da una rigorosa dottrina di **🟪 Purple Teaming**. Questo capitolo documenta formamente come i classici paradigmi di attacco, manipolazione della memoria e intrusione a basso livello ( *noti nel mondo del malware writing e del game hacking* ) siano stati intercettati e convertiti in routine di hardening nativo in *Vanilla JS* per la tutela del dato pubblico.
 
 ---
 
@@ -10,6 +11,7 @@
 - 🛠️ Nello sviluppo di software offensivo o nei cheat per videogiochi, l'**AOB Scan** ( *scansione di vettori di byte* ) viene utilizzato per mappare a runtime l'identità delle funzioni in memoria e alterare i flussi logici ( *tramite patch degli opcode* ). Nelle PWA commerciali comuni, un attaccante sfrutta i DevTools per analizzare le latenze di rete o forzare eccezioni al fine di profilare l'applicazione.
 
    - **✅ Il Contro-Altare Difensivo (`assegnaFlussoPolimorfo`):** Il framework priva l'attaccante di una risposta deterministica del network. Tramite il campionamento hardware di `navigator.connection`, il motore commuta istantaneamente la strategia di erogazione su 5 profili telemetrici distinti ( da *Ultrafast* a *Verylow* ).
+
    - **✅ Lo Sbarramento Temporale ( Anti-Timing Attacks ):** Prima dell'elaborazione pesante dell'analisi euristica, la routine `waitTillIdle` calcola il micro-drift di esecuzione dell'Event Loop della CPU introducendo micro-pause adattive. Questo meccanismo introduce "rumore temporale" ( 🎲 *Jittering tra 250ms e 600ms* ), impedendo attacchi statistici di tipo side-channel atti a mappare le routine crittografiche.
 
 ---
@@ -46,3 +48,10 @@
 ### ⚖️ Sintesi di Trincea : 🏛️ Standard PA vs 🪖 Architettura Panzer v7.x+
 
 - ⚙️ Mentre il software commerciale standard per la PA 🏛️ mitiga il rischio *ex-post* con 🩹 patch burocratiche lasciando i dati esposti in chiaro nella RAM o bloccando l'interfaccia utente ( errore 404 ❌ ) in caso di blackout di rete, la **mentalità Purple Team 🟪** eleva la resilienza a certezza matematica. 🪖 Il Panzer incassa il colpo sulla piastra frontale dello scudo 🛡️, isola la sessione 🫙, purga la RAM 🧽 e garantisce la longevità istituzionale senza dipendenze esterne sulla ❌⛓️ Supply Chain.
+
+---
+
+[↩ Torna alla Home](home) 🏠
+
+👈 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
+-  🌀🪖 Advanced Military UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
