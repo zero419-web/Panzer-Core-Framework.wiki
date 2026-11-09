@@ -1,7 +1,7 @@
 ![LOGO](https://img.shields.io/badge/Capitolo_=_🤔_Riflessivo-af00af)
 
 # 🛡️🪖 **Capitolo 11 :** 
-- 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale. 🏛️**
+- 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale. 🛡️🏛️**
 
 ## ⚙️ Il funzionamento sotto il cofano del **🪖 Panzer-Core-Framework** 
 - non nasce da semplici checklist teoriche, ma da una rigorosa dottrina di **🟪 Purple Teaming**. Questo capitolo documenta formamente come i classici paradigmi di attacco, manipolazione della memoria e intrusione a basso livello ( *noti nel mondo del malware writing e del game hacking* ) siano stati intercettati e convertiti in routine di hardening nativo in *Vanilla JS* per la tutela del dato pubblico.
