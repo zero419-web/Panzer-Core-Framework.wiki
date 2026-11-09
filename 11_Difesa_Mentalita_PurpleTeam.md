@@ -1,3 +1,5 @@
+![LOGO](https://img.shields.io/badge/Capitolo_=_🤔_Riflessivo-af00af)
+
 # 🛡️🪖 **Capitolo 11 :** 
 - 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale. 🏛️**
 
