@@ -1049,7 +1049,7 @@ if (strpos($requestUri, '/api/secure-upload') !== false && ($_SERVER['REQUEST_ME
 
   - 🪖 INTERCETTAZIONE NEL SERVICE WORKER (<i>⚙️ Core Panzer v7.6+</i>):
 
-  -  <b>Questo blocco mostra l'innesto esatto da inserire all'inizio dell'evento `fetch` nello `sw.js` ufficiale</b>, subito dopo la dichiarazione della costante `cleanPath`. Sfrutta esattamente lo stesso paradigma di sblocco e controllo asincrono nativo del core.
+  -  <b>Questo blocco mostra l'innesto esatto da inserire all'inizio dell'evento `fetch` nello `ServiceWorker.js` ufficiale</b>, subito dopo la dichiarazione della costante `cleanPath`. Sfrutta esattamente lo stesso paradigma di sblocco e controllo asincrono nativo del core.
 
 ```javascript
 /**
@@ -2484,7 +2484,7 @@ Se l'utente disabilita i **Service Worker** dalle impostazioni avanzate del brow
 > Mentre il ⚙️🪖 Core Panzer v7.6+ valida il flusso di transito.
 >
 > - ⚙️ Il Core del Service Worker:         
->    - Questo blocco di codice deve essere integrato chirurgicamente all'interno del Service Worker *sw.js* esistente.
+>    - Questo blocco di codice deve essere integrato chirurgicamente all'interno del Service Worker `ServiceWorker.js` esistente.
 > Riutilizza nativamente le costanti e le funzioni di sicurezza già definite in Panzer v7.6+ 🪖
 >
 
@@ -2927,7 +2927,7 @@ javascript:(function() {
 >
 
 ### 🏛️🧱🎯 10-1. Gateway RESTful Automatizzato:
-- 🧩 Questo modulo viene integrato stabilmente all'interno del Service Worker ( `sw.js` ). Agisce come un endpoint **API RESTful asettico** che riceve le instradazioni automatiche, pre-struttura il payload inserendo l'header binario a 4-byte richiesto dal server PHP ( `🤝 5. Crypto Transfer` ), e deposita il record nel Bunker in background per il passaggio successivo al Sync Layer. 
+- 🧩 Questo modulo viene integrato stabilmente all'interno del Service Worker ( `ServiceWorker.js` ). Agisce come un endpoint **API RESTful asettico** che riceve le instradazioni automatiche, pre-struttura il payload inserendo l'header binario a 4-byte richiesto dal server PHP ( `🤝 5. Crypto Transfer` ), e deposita il record nel Bunker in background per il passaggio successivo al Sync Layer. 
 
 <details>
 <summary><b>Flusso Grafico ( flowchart 🔀📊 )</b>
@@ -3172,7 +3172,7 @@ Object.freeze(PANZER_RESTFUL_BYPASS_GATEWAY);
 - 🧩 Questo blocco deve essere posizionato in cima alla logica del gestore dei flussi di rete, sostituendo le vecchie intercettazioni manuali del Passo 10 per abilitare l'automazione RESTful pulita:
 
 <details>
-<summary><b>🔹Code Example -> 🔀 INNESTO DENTRO IL LISTENER 'FETCH' del SW.js</b>
+<summary><b>🔹Code Example -> 🔀 INNESTO DENTRO IL LISTENER 'FETCH' del `ServiceWorker.js`</b>
 </summary>
 <br>
 
