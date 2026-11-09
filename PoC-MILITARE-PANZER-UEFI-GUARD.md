@@ -427,8 +427,8 @@ UefiMain (
         PanzerTriggerEmergencyHalt(&SecContext, VolatileBuffer, AllocationSize);
     }
 
-    // 🛡️ 5. Evaluazione CPU Shield & Hardware Stress
-    Print(L"[+] 🌡️ Evaluazione CPU Stress Shield & Thermal Throttling...\n");
+    // 🛡️ 5. Valutazione CPU Shield & Hardware Stress
+    Print(L"[+] 🌡️ Valutazione CPU Stress Shield & Thermal Throttling...\n");
     if (!PanzerEvaluateCpuShield(SecContext.RdtscInitialTimestamp)) {
         Print(L"[!] ⚠️ Hardware Stress Anomaly detected!\n");
         PanzerTriggerEmergencyHalt(&SecContext, VolatileBuffer, AllocationSize);
@@ -459,4 +459,4 @@ UefiMain (
 [↩ Torna alla Home](home) 🏠
 
 👈 🏛️🔮 **[PA Futuro Digitale](PA-Futuro-Digitale)**
- - 🌐🚀 **Concept: Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
+ - 🌐🚀 **Concept: Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ICT** e la resilienza dello Stato. 🛡️🇮🇹
