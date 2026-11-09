@@ -32,7 +32,7 @@ I dati vengono protetti nel perimetro del client e sincronizzati in modo asincro
 
 * 👁️‍🗨️🔮 **La Visione:** L'adozione di una topologia di isolamento e di routine atomiche di *Zeroization 🧽* dei buffer temporanei (`Uint8Array.fill(0)`) garantisce la cecità del sistema verso l'esterno. Il dato sensibile viene bonificato millisecondo per millisecondo, **🛡️ Blindando la sessione anche su Macchine parzialmente Compromesse o Obsolete.**
 
-### 🍃 Efficienza ITC e Abbattimento dei Costi di Calcolo:
+### 🍃 Efficienza ICT e Abbattimento dei Costi di Calcolo:
 
 - 🧠🏭 Il mantenimento di gigantesche infrastrutture di calcolo ridondanti per l'alta affidabilità ( *HA* ) drena **risorse economiche vitali per lo Stato 🇮🇹**, vincolando la PA a canoni di licenza multimilionari.
 
