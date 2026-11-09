@@ -43,8 +43,12 @@
 <sub><br>**🌐🚀 Concept :** Manifesto tecnologico e linee guida d'architettura per l'**Iper Cloud PA 🌩️**</sub>
 
 * 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
-<sub><br>**🌀🪖 Advanced Military UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...**
+<sub><br>**🌀🪖 Advanced Military UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...**</sub>
+
+
+* 🛡️🪖 **[Capitolo 11 :<br>⚙️🛠️ Dal Hacking alla Difesa](11_Difesa_Mentalita_PurpleTeam)** 
+<sub><br>🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale**</sub>
 
 ---
 
-<sub>![LOGO](https://img.shields.io/badge/-⚙️🪖-333333)![LOGO](https://img.shields.io/badge/-CORE_PANZER_v7.x+-a67c52)</sub>
+![LOGO](https://img.shields.io/badge/-⚙️🪖-333333)![LOGO](https://img.shields.io/badge/-CORE_PANZER_v7.x+-a67c52)</sub>
