@@ -460,3 +460,6 @@ UefiMain (
 
 👈 🏛️🔮 **[PA Futuro Digitale](PA-Futuro-Digitale)**
  - 🌐🚀 **Concept: Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ICT** e la resilienza dello Stato. 🛡️🇮🇹
+
+👉 🛡️🪖 **[Capitolo 11 :<br>⚙️🛠️ Dal Hacking alla Difesa](11_Difesa_Mentalita_PurpleTeam)** 
+-  🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale**
