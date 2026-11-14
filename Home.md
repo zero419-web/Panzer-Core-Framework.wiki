@@ -85,7 +85,7 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 >   - `( Stable )`
 >     - **Service Worker :**
 >       - ⚙️ **CORE:** 
->         - `🪖 Panzer v7.9.9+`
+>         - `🪖 Panzer v7.9.11+`
 > - 📄 **Licenza :**
 >   - 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
 >
