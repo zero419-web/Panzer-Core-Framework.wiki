@@ -8,12 +8,12 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.x+* all'interno d
 > ➡️ **Falsi Positivi in Debug**:
 > Quando i **DevTools di Chrome** sono aperti con l'opzione **🚫💾 "Disable cache"** attiva, il *Service Worker* potrebbe bypassare le logiche del Bunker. Disattiva questa opzione per i test di resilienza reale.
 >
-> ⚠️ **Configurazione :**  `getNetworkProfile` richiede monitoraggio RTT. 
-Non disabilitare le API di rete.
+> ⚠️ **Configurazione :**  `getNetworkProfile` richiede monitoraggio RTT e Downlink. 
+> Non disabilitare le API di rete (`navigator.connection`).
 
 > [!CAUTION]
-> 🛑 **NOTA : ⚙️🪖 Panzer v7.x+** : Non alterare le costanti di cifratura var `encryptionKey` o le soglie `minAbsoluteByte` in fase di runtime;
-> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione come tentata iniezione, attiverà automaticamente la Purga Atomica.
+> 🛑 **NOTA : ⚙️🪖 Panzer v7.x+** : Non alterare la variabile di runtime `encryptionKey` o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
+> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione o il fallimento del canarino come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
 
 ***
 
@@ -26,26 +26,26 @@ Non disabilitare le API di rete.
 
 | Alcuni esempi di Log di Console ( SW Core Panzer v7.x+ ⚙️🪖) | ▶️ Innesco Operativo |
 | :--- | :--- |
-| `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo cache. |
-| `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione in RAM. |
-| `🛡️🧹 SW: Bonifica RAM eseguita per: ${finalPath}` | fill(0) anti Memory ispection |
-| `⚠️ SW Security: Firma fallita per ${url}` | Errore firma. |
-| `📄❌ SW: Fallimento validazione/download su: ${url}` | Violazione soglie/dimensioni. |
-| `🌐❌ SW: Offline in ${mode} (Profilo: ${profileName})` | Stato resilienza. |
-| `🔄 SW: Background Sync avviato...` | Sincronizzazione async. |
-| `🚨 SW: Storage Pieno! - Emergency Clean...` | Gestione QuotaExceeded. |
-| `⚠️ SW: ErrorPage B64 Not Blob...` | Errore fallback grafico. |
-| `🗄️🚨 SW: COMPROMISSIONE RILEVATA! ACTIVATION_ABORTED_SECURITY_BREACH` | Purga atomica. |
-| `🗄️🔥 SW: Tabula rasa completata con successo.` | Risultato della Purga atomica. |
-| `⚠️💣 ANOMALIA CRITICA: Vault compromesso, chiave sparita!` | DB presente ma chiave assente... |
-| `❌🛡️ SW: Errore durante la cifratura del file.` | Errore di Cifratura con (throw err).per il chiamante try/catch |
-| `❌🛡️ SW: Fallimento decrittazione. Dati non integri o chiave errata.` | throw new Error("VAULT_LOCKED_DECRYPTION", { cause: err }. |
-| `📜📦 SW: TTL Scaduto, Del: ${request.url}` | Pulizia dei dati non cifrati ogni X giorni. |
-| `🧹 SW: UserCache svuotata, recupera spazio critico.` | Usata quado interviene: QuotaExceeded |
-| `🔑 SW: Primo avvio, inizializzazione chiave.` | Creazione Della Key_master. |
-| `🛡️🔍 SW: Check di Sicurezza...` | Avvio Controllo di Integrità sulla Key_master . |
-| `🛡️✅ SW: Integrità Bunker confermata.` | Controllo di Integrità sulla Key_master, Riscontro negativo di Manipolazione/Corruzione. |
-| `🌐👮‍♂️ SW: Rete Degradata, [ ${profileName} ].\n SWR(Stale-While-Revalidate), ON per continuità operativa...` | profili di rete degradati Low & VeryLow forzati ad usare SWR come strategia di resilienza... |
+| `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo validazione DNA Check e salvataggio in cache. |
+| `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM al volo in RAM e bonifica buffer. |
+| `🛡️🧹 SW: Bonifica RAM eseguita per: ${finalPath}` | Sovrascrittura forzata `.fill(0)` anti-Memory Inspection. |
+| `⚠️ SW Security: Firma header non valida` | Mismatch dei Magic Numbers nella Fase 1 (Testa). |
+| `⚠️ SW Security: Firma footer fallita` | Mismatch marcatore di chiusura (`%%EOF` / `IEND`) nella Fase 2 (Coda). |
+| `📄❌ SW: Fallimento validazione/download su: ${url}` | Scarto risorsa durante lo Smart Sync per soglie o integrità. |
+| `🌐❌ SW: Offline in ${mode} (Profilo: ${profileName})` | Rilevamento assenza connettività reale (`checkRealOnline`). |
+| `🚨 SW: Storage Pieno!\n Emergency !\n🧹 cleanUserCache !` | Rilevato `QuotaExceededError`: avvio pulizia del solo Magazzino utente. |
+| `⚠️ SW: ErrorPage B64 Not Blob...` | Fallback su icona SVG Base64 interna in `generateErrorPage`. |
+| `🗄️🚨 SW: INTEGRITÀ CRITTOGRAFICA FALLITA! - Avvio distruzione Dati...` | Fallimento test Canary Loopback (`VAULT_SECURITY_BREACH_INTEGRITY`). |
+| `🗄️🔥 SW: Tabula rasa completata con successo.` | Completamento purga atomica di cache e database `PWA_Vault`. |
+| `⚠️💣 ANOMALIA CRITICA: Vault compromesso, chiave sparita!` | Database `PWA_Vault` esistente ma record `master_key` assente. |
+| `❌🛡️ SW: Errore durante la cifratura del file.` | Eccezione in `encryptBlob` con azzeramento immediato dei buffer RAM. |
+| `❌🛡️ SW: Fallimento decrittazione.\nDati non integri o chiave errata.` | Solleva `VAULT_LOCKED_DECRYPTION` in `decryptBuffer`. |
+| `📜📦 SW: TTL Scaduto, Del: ${request.url}` | Rimozione automatica risorse non cifrate oltre `CONFIG.userCacheTTL`. |
+| `🧹 SW: UserCache svuotata, recupera spazio critico.` | Eseguita da `cleanUserCache(true)` su `QuotaExceededError`. |
+| `🔑 SW: Primo avvio, inizializzazione chiave...` | Generazione nuova `CryptoKey` AES-GCM 256-bit (`extractable: false`). |
+| `🛡️🔍 SW: Check di Sicurezza...` | Avvio verifica `deepVaultValidation()` all'attivazione. |
+| `🛡️✅ SW: Integrità Bunker confermata.` | Test crittografico sul canarino (`vaultCanaryText`) superato. |
+| `⚠️🛡️Security Violation: 🗄️🚫 Vault Error...` | Risposta HTTP `403` restituita quando il caveau è bloccato (`VAULT_LOCKED_NO_KEY`). |
 
 </details>
 
@@ -57,15 +57,15 @@ Non disabilitare le API di rete.
 <summary><b>🔹📦🛡️ ( Bunker ), ( mappato in `CONFIG.cacheName` )</b></summary>
 <br>Indica operazioni di lettura, scrittura o ripristino di un asset di sistema core. 
 <br><br>
-🔹 Questa zona è protetta da cifratura hardware-assisted AES-GCM 🔑, isolata e vitale per il funzionamento offline.
+🔹 Questa zona è protetta da cifratura hardware-assisted AES-GCM 256-bit 🔑, isolata e vitale per il funzionamento offline.
 <br><br>
 🔹 Il frontend riceve queste risorse marchiate dall'header personalizzato :<br>
-<b>`X-PWA-Source: Bunker-Decrypted`</b>
+<b>`X-PWA-Source: Bunker-Decrypted`</b> (accompagnato dagli header di sicurezza iniettati da `injectSecurityHeaders`).
 </details>
 <details>
 <summary><b>🔹📦🔓 ( Magazzino ), ( mappato in `CONFIG.userCacheName` )</b></summary>
 <br>🔹 Indica la gestione delle risorse utente sussidiarie. 
-È un'area di storage dinamica, volatile, non cifrata e sacrificabile in caso di emergenza, vincolata al ciclo di vita di `CONFIG.userCacheTTL`.
+È un'area di storage dinamica, volatile, non cifrata e sacrificabile in caso di emergenza, vincolata al ciclo di vita di `CONFIG.userCacheTTL` (7 giorni).
 </details>
 
 ***
@@ -78,21 +78,21 @@ Non disabilitare le API di rete.
 <summary><b>🔹💾🚨 Scattato `QuotaExceededError` ( Memoria Piena )</b></summary>
 <br>
 🔹 ❗ Causa : Il dispositivo client ha esaurito lo spazio disco. 💾 
-Durante il download o la cifratura degli asset pesanti la scrittura fallisce.
+Durante il download o la cifratura degli asset pesanti la scrittura (`cache.put`) fallisce.
 <br><br>
-🔹 ✅ Azione : Poiché il test del canarino 🐤 eseguito all'avvio in RAM ha già dovuto convalidare l'integrità del Vault 🗄️, il sistema interrompe la sincronizzazione in modo pulito.
+🔹 ✅ Azione : Interviene `QuotaExceeded_User_Assets(cacheError)`, che invoca `cleanUserCache(true)` svuotando esclusivamente il Magazzino volatile (`CONFIG.userCacheName`) e ritenta il salvataggio.
 <br><br>
-🔹 <b>❌☢️ Nessuna purga viene avviata</b>, preservando l'integrità dei file già archiviati.
+🔹 <b>❌☢️ Nessuna purga del Bunker viene avviata</b>, preservando l'integrità dei file core cifrati già archiviati in `CONFIG.cacheName`.
 </details>
 
 <details>
 <summary><b>🔹🗄️🚨💣 `VAULT_SECURITY_BREACH_INTEGRITY` ( Purga Atomica ☢️ )</b></summary>
 <br>
-🔹 ❗ Causa : Rilevata alterazione strutturale dei byte della chiave master 🔑, fallimento del test crittografico di decrittazione sul Canary Data, oppure totale e inspiegabile assenza del record della chiave da IndexedDB a Service-Worker già inizializzato.
+🔹 ❗ Causa : Rilevata alterazione strutturale dei byte della chiave master 🔑, fallimento del test crittografico di decrittazione sul Canary Data (`CONFIG.vaultCanaryText`), oppure assenza confermata del record `master_key` da IndexedDB dopo i 3 tentativi adattivi (`MAX_RETRIES = 3`).
 <br><br>
-🔹 ✅ Azione del software ( Tabula Rasa & Reset ☢️🔄 ) : Il Service-Worker attiva il protocollo distruttivo immediato :
+🔹 ✅ Azione del software ( Tabula Rasa & Reset ☢️🔄 ) : Il Service-Worker attiva il protocollo distruttivo immediato (`Destroy_ALL_Caches("VAULT_COMPROMISED")`) :
 <br>
-Cancellazione radicale di tutte le cache ( `CONFIG.cacheName` e `CONFIG.userCacheName` ), rasa al suolo l'intera struttura di IndexedDB ( `PWA_Vault` ), azzera le variabili in RAM ed emette un segnale broadcast.
+Cancellazione radicale di tutte le cache (`CONFIG.cacheName` e `CONFIG.userCacheName`), eliminazione del database IndexedDB (`indexedDB.deleteDatabase("PWA_Vault")`), azzeramento di `encryptionKey = null`, invio del messaggio broadcast `CORE_UPDATE_RELOAD` e lancio dell'errore `VAULT_COMPROMISED_AND_CLEANED`.
 
 ```mermaid
 sequenceDiagram
@@ -101,22 +101,22 @@ sequenceDiagram
     participant DB as 🗄️ Caveau (DB)
     participant FE as 🖥️ Schermo (App)
 
-    Note over SW: Rilevato pericolo/corruzione
-    SW->>CA: 🧹 "Butta via tutto!"
-    SW->>DB: 🧨 "Distruggi il caveau!"
-    SW->>SW: 🧠 "Pulisci la memoria RAM"
-    SW->>FE: 📢 "Ricarica tutto da zero!"
+    Note over SW: Rilevato pericolo/corruzione (VAULT_SECURITY_BREACH_INTEGRITY)
+    SW->>CA: 🧹 Destroy_ALL_Caches()
+    SW->>DB: 🧨 indexedDB.deleteDatabase("PWA_Vault")
+    SW->>SW: 🧠 encryptionKey = null & .fill(0)
+    SW->>FE: 📢 postMessage({ type: 'CORE_UPDATE_RELOAD', msg: 'DESTROY_ALL_CACHE' })
 ```
 
 </details>
 
 <details>
 <summary><b>🔹🏗️⚙️ Effetto Nuova Installazione :</b></summary>
-<br>🔹 🌐🆕 Il browser si ritrova davanti a una tabula rasa assoluta e avvia un ciclo di re-installazione ex-novo.
+<br>🔹 🌐🆕 Il browser si ritrova davanti a una tabula rasa assoluta e avvia un ciclo di re-installazione ex-novo al ricaricamento.
 <br><br>
 🔹 ℹ️ Se la comunicazione diretta con il frontend dovesse fallire durante la crisi, l'effetto si concretizza in modo deterministico alla primissima riapertura o aggiornamento manuale dell'applicazione da parte dell'utente, costringendo il sistema a ripartire da uno stato nativo pulito e a riscaricare tutti gli asset core integri direttamente dal server d'origine.
 <br><br>
-🔹 📵 Nel caso limite in cui la rete sia totalmente assente e il re-fetch fallisca, il motore si isolerà definitivamente nello stato logico protetto <b>`VAULT_LOCKED_NO_KEY`</b>, dirottando l'erogazione verso `CONFIG.fallbackImage` o stampando la pagina d'emergenza HTML 503.
+🔹 📵 Nel caso limite in cui la rete sia totalmente assente e il re-fetch fallisca, il motore si isolerà nello stato logico protetto <b>`VAULT_LOCKED_NO_KEY`</b> (restituendo HTTP `403`), dirottando le richieste grafiche verso `CONFIG.defPlaceHolderLogo` (o `GLOBAL_BROKEN_BLOB`) oppure generando la pagina d'emergenza HTML `503` tramite `generateErrorPage`.
 </details>
 
 ***
@@ -137,14 +137,14 @@ sequenceDiagram
 <br><br>
 🔹 <b>✅ Risultato atteso :</b>
 <br>
-Il Service-Worker si riavvia, rileva `lastVaultCheck = 0`, esegue immediatamente `deepVaultValidation()`, estrae la 🔑 chiave intatta dal disco e convalida il canarino.
+Il Service-Worker si riavvia con `lastVaultCheck = 0`, esegue `verifyVaultIntegrity()` -> `deepVaultValidation()`, estrae la 🔑 chiave intatta dal disco e convalida il canarino.
 <br>
 L'applicazione si avvia normalmente senza alcun errore crittografico.
 </details>
 
 <details>
 <summary><b>🔹2. ⚠️📦 Test di Isolamento per Spazio Pieno ( Quota Exceeded ) :</b></summary>
-<br>🔹 Verifica che la saturazione della memoria non inneschi per errore la purga.
+<br>🔹 Verifica che la saturazione della memoria non inneschi per errore la purga del Bunker.
 <br><br>
 🔹 Nei DevTools, vai sulla scheda <b>Application</b> -> menu <b>Storage</b> (Archiviazione).
 <br><br>
@@ -154,11 +154,11 @@ L'applicazione si avvia normalmente senza alcun errore crittografico.
 <br><br>
 🔹 <b>✅ Risultato atteso :</b>
 <br>
-La scrittura dei file pesanti fallisce generando un'eccezione, ma la console mostra che il Vault è stato promosso come integro. <b>Nessun log di purga compare</b>, le vecchie cache non vengono toccate.
+La scrittura dei file pesanti solleva `QuotaExceededError`, intercettato da `QuotaExceeded_User_Assets()` che svuota la sola `userCacheName` (`🧹 SW: UserCache svuotata, recupera spazio critico.`). <b>Nessuna purga atomica del Bunker viene avviata</b> e le chiavi del Vault restano integre.
 </details>
 
 <details>
-<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( NOVITÁ dalla v7.6+ 🪖 )</b></summary>
+<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( NOVITÀ dalla v7.x+ 🪖 )</b></summary>
 <br>🔹 <b>Obiettivo Forense :</b> Verificare la reazione autonoma del <b>Service-Worker</b> in caso di <b>🔑❌💾 Rimozione dolosa della chiave master dal disco</b>, distinguendo tra rallentamenti hardware ( I/O Throttle ) e attacchi reali.
 <br><br>
 🔹 <b>Procedura Operativa di Test :</b>
@@ -168,16 +168,16 @@ La scrittura dei file pesanti fallisce generando un'eccezione, ma la console mos
 <br>4. Ricaricare la pagina con <b>`F5`</b>.
 <br><br>
 🔹 <b>✅ Risultato Atteso :</b>
-<br>Al boot, <code>deepVaultValidation()</code> attiva una <b>Promise.race</b> tra la query al database e <code>waitTillIdle()</code> con <b>🎲 Jittering ( 250ms-600ms )</b>.
+<br>Al boot, <code>deepVaultValidation()</code> attiva un ciclo fino a <b>3 tentativi (<code>MAX_RETRIES = 3</code>)</b> con una <b>Promise.race</b> tra la query al database e <code>waitTillIdle()</code> con <b>🎲 Jittering ( 250ms-600ms * attempt )</b>.
 <br><br>
 Il sistema isola lo stato in due scenari :
 <br><br>
-🧱 <b>SCENARIO A ( Falso Positivo - I/O Stress ) :</b> Se l'I/O del dispositivo è bloccato, lo 🌡️🛡️ Scudo Termico vince la gara. Il Panzer attiva il <b>Bunker Shield ( Blocco 403 )</b> per congelare la sessione a scopo cautelativo, <b>MA NON esegue la purga ⛔💣</b>, preservando l'integrità dei dati cifrati in attesa di ripristino stabilità.
+🧱 <b>SCENARIO A ( Falso Positivo - I/O Stress ) :</b> Se l'I/O del dispositivo è bloccato, lo 🌡️🛡️ Scudo Termico vince la gara (`THERMAL_SHIELD_TIMEOUT`). Il Panzer solleva `VAULT_TEMPORARILY_LOCKED` attivando il <b>Bunker Shield ( Blocco HTTP 403 )</b> per congelare la sessione a scopo cautelativo, <b>MA NON esegue la purga ⛔💣</b>, preservando l'integrità dei dati cifrati in attesa di ripristino stabilità.
 <br><br>
-💥 <b>SCENARIO B ( Vero Attacco - I/O Stabile ) :</b> L'anomalia dolosa è confermata al 100% 🚨, Il canale risponde istantaneamente, confermando l'assenza della chiave ( <code>isIOStable = true</code> ). Il protocollo dalla v7.6+ 🪖 scatta immediatamente :
-<br>• <b>Attivazione Black-Hole 🕳️ :</b> Sterilizzazione forense dell'errore tramite oggetto <code>SecurityOrchestrationError</code> anonimizzato.
+💥 <b>SCENARIO B ( Vero Attacco - I/O Stabile ) :</b> Se il canale risponde istantaneamente (<code>isIOStable = true</code>) confermando l'assenza della chiave per tutti e 3 i tentativi, l'anomalia dolosa è confermata al 100% 🚨 e il protocollo scatta immediatamente :
+<br>• <b>Attivazione Black-Hole 🕳️ :</b> Sterilizzazione forense degli errori tramite <code>createCleanError()</code> (stack trace rimosso) e timing noise anti-profilazione.
 <br>• <b>💣 Purga Atomica Immediata :</b> Esegue <code>Destroy_ALL_Caches("VAULT_COMPROMISED")</code> e <code>indexedDB.deleteDatabase("PWA_Vault")</code>.
-<br>• <b>Bonifica & Blocco :</b> Sovrascrittura RAM ( `.fill(0)` ) 🧼🧹, chiusura sessione e rendering forzato di <code>HTTP 403 Forbidden</code>, impedendo ogni ricostruzione forense della logica violata.
+<br>• <b>Bonifica & Blocco :</b> Azzeramento <code>encryptionKey = null</code>, broadcast <code>CORE_UPDATE_RELOAD</code> ai client e blocco delle richieste protette con <code>HTTP 403 Forbidden</code>.
 </details>
 
 <details>
@@ -222,7 +222,7 @@ req.onsuccess = function(e) {
 >
 > 🎚️ Nel pannello **Application** -> **Service-Workers** dei **DevTools**, spunta la casella **"Offline"** e monitora i log.
 >
-> Se il sistema è a regime, vedrai comparire esclusivamente stringhe con il marcatore 📦🛡️ [Bunker-Decrypted], a testimonianza del fatto che la **PWA** sta girando in **Totale isolamento** dal server e decifrando le risorse al volo via **Web Crypto API.**
+> Se il sistema è a regime, vedrai comparire esclusivamente stringhe con il marcatore `💾🛡️ SW: Risorsa estratta dal, 📦🛡️ (Bunker)` e risposte con header `X-PWA-Source: Bunker-Decrypted`, a testimonianza del fatto che la **PWA** sta girando in **Totale isolamento** dal server e decifrando le risorse al volo via **Web Crypto API.**
 
 ***
 
