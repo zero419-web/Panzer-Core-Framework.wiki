@@ -1,15 +1,15 @@
-![LOGO](https://img.shields.io/badge/-⚙️🪖_FrameWork_CORE_PANZER_v7+-4f4f00)
+![LOGO](https://img.shields.io/badge/-⚙️🪖_FrameWork_CORE_PANZER_v7.x%2B-4f4f00)
 ![LOGO](https://img.shields.io/badge/Capitolo_:-Technico-af0000)
 
 # ⚙️ Capitolo 2 : Architettura e Funzionamento <br> ( 🧐 Sotto il cofano )
 
-- Il funzionamento del Motore <br>🪖 *Panzer v7.x+* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"** e su pilastri di sicurezza 🔐 "Zero-Trust" progettati per garantire la massima tolleranza ai guasti.
+- Il funzionamento del Motore <br>🪖 *Panzer v7.x+ (v2.x SDK)* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"** e su pilastri di sicurezza 🔐 "Zero-Trust" progettati per garantire la massima tolleranza ai guasti.
 
 > [!NOTE]
-> 🔀🎭 Il **Regolatore di Flusso Polimorfo** si attiva a ogni singola richiesta dell'utente tramite la routine `assegnaFlussoPolimorfo`, decidendo in tempo reale se instradare la richiesta via `Network-First` o `Stale-While-Revalidate` ( **SWR** ) in base ai *profili hardware*.
+> 🔀🎭 Il **Regolatore di Flusso Polimorfo** si attiva a ogni singola richiesta dell'utente tramite la routine `assegnaFlussoPolimorfo`, decidendo in tempo reale se instradare la richiesta via `Network-First` o `Stale-While-Revalidate` ( **SWR** ) in base ai *profili hardware* estratti da `getNetworkProfile`.
 
 > [!WARNING]
-> 🚨 In caso di fallimento del test crittografico a runtime sul Canary Data (`CONFIG.vaultCanaryText`), il Service Worker attiva la routine distruttiva di Emergency Wipe, cancellando l'intera stiva per prevenire violazioni di tipo Cache Poisoning o corruzioni strutturali.
+> 🚨 In caso di fallimento del test crittografico a runtime sul Canary Data (`CONFIG.vaultCanaryText`) all'interno di `deepVaultValidation`, il Service Worker attiva la routine distruttiva di Emergency Wipe e `Destroy_ALL_Caches`, cancellando l'intera stiva per prevenire violazioni di tipo Cache Poisoning o corruzioni strutturali.
 >
 > ⚠️ **Configurazione**: L'algoritmo esegue campionamenti RTT e downlink tramite `navigator.connection`. Non disabilitare le API di telemetria di rete.
 
@@ -56,7 +56,7 @@ graph LR
     PZ_NET --> PZ_NET_SEC[🛡️ <b>Offline Bunker Mode:</b> Dynamic Adaptive Network Resiliency<br>con UI di fallback e protocollo 🕳️ Black Hole]:::panzer
     
     PZ --> PZ_INTEG[📦 Integrità Applicativa]:::panzer
-    PZ_INTEG --> PZ_INTEG_SEC[🔍 <b>Validazione Binaria</b>: Controllo tramite Magic Numbers<br>per impedire la manipolazione della cache]:::panzer
+    PZ_INTEG --> PZ_INTEG_SEC[🔍 <b>Validazione Binaria</b>: Controllo tramite Magic Numbers<br>e ispezione stream PDF per impedire la manipolazione]:::panzer
 
     PZ --> PZ_TELE[📊 Telemetria e Log]:::panzer
     PZ_TELE --> PZ_TELE_SEC[⚙️ <b>Telemetria Forense & Sterilizzazione Log 🕳️🏴‍☠️</b>]:::panzer
@@ -94,7 +94,7 @@ graph TD
     classDef errore fill:#1a1a1a,stroke:#dc3545,stroke-width:2px,color:#fff;
 
     %% FLUSSO DEL CICLO DELLE 5 SEZIONI
-    A[📱 L'utente clicca o chiede una pagina] --> B(🚷 Sezione I: Pulizia del Percorso)
+    A[📱 L'utente clicca o chiede una pagina] --> B(🚷 Sezione I: Pulizia & Validazione URI con validateAndSanitizeAssetPath)
     class A inizio;
     class B sezione;
 
@@ -103,7 +103,7 @@ graph TD
 
     %% RAMO INTERNET PRESENTE
     C -- ⚡ Sì, Internet Funziona --> D[📥 Scarica i dati freschi dal Server]
-    D --> E[🏦 Salva una copia protetta in Cassaforte]
+    D --> E[🏦 Salva una copia protetta in Cassaforte con cifratura AES-GCM]
     E --> F[✅ Mostra la pagina aggiornata all'utente]
     class D successo;
     class E successo;
@@ -111,8 +111,8 @@ graph TD
 
     %% RAMO INTERNET FALLITO / LIE-FI
     C -- 🐢 No / Internet Troppo Lento --> G(🔀 Sezione III: Fallback in Cassaforte)
-    G --> H[🗄️ Prende la copia cifrata dal database locale]
-    H --> I[🔐 Decifra i dati in memoria RAM e 🧹 pulisce le tracce]
+    G --> H[🗄️ Prende la copia cifrata dal database principale]
+    H --> I[🔐 Decifra i dati in memoria RAM con decryptBuffer e 🧹 bonifica i buffer]
     I --> J[⚠️ Mostra la pagina salvata all'utente]
     class G recupero;
     class H recupero;
@@ -120,7 +120,7 @@ graph TD
     class J recupero;
 
     %% GESTIONE IMMAGINI (SEZIONE IV)
-    A --> K(🖼️ Sezione IV: Controllo Immagini)
+    A --> K(🖼️ Sezione IV: Controllo Immagini & Varianti)
     class K sezione;
     
     K --> L{🔬 L'immagine principale si carica?}
@@ -131,7 +131,7 @@ graph TD
     class N successo;
     
     M -- 🎯 Sì --> O[📦 Mostra la variante alternativa]
-    M -- 🚯 No --> P[📜 Inietta l'immagine di cortesia standard in Base64]
+    M -- 🚯 No --> P[📜 Inietta l'immagine di cortesia / BROKEN_BLOB]
     class O recupero;
     class P recupero;
 
@@ -141,73 +141,67 @@ graph TD
     class Q sezione;
     
     Q -- 🚨 Sì, Blocco Totale --> R(🏴 Sezione V: Schermata di Cortesia)
-    R --> S[❌ Mostra Pagina d'Errore 503 Sterile con bordo rosso]
+    R --> S[❌ Mostra Pagina d'Errore 503 generateErrorPage Sterile]
     class R errore;
     class S errore;
 ```
 
 ***
-### 🔄 Ciclo di Sincronizzazione Intelligente ( `sync` ) :
+### 🔄 Ciclo di Sincronizzazione Intelligente ( `INIT_DB` & Universal Scanner ) :
 
-- 📣 Attivato tramite messaggistica **IPC** dall'evento `INIT_DB`, il motore di sincronizzazione esegue una bonifica e un allineamento predittivo degli asset tramite logiche combinate :
+- 📣 Attivato tramite messaggistica **IPC** protetta (`event.origin === self.origin` e `CONFIG.ALLOWED_IPC_TYPES`) dall'evento `INIT_DB`, il motore di sincronizzazione esegue una bonifica e un allineamento predittivo degli asset tramite logiche combinate:
 
 <details>
-<summary><b>🔹🚦 Controllo dei Vincoli del Profilo :</b></summary>
-<br>Il motore interroga `getNetworkProfile`. Se il profilo è *Verylow*, il ciclo impone un blocco preventivo ( `syncAbortController.abort()` ) per non saturare la banda degradata dell'utente.
+<summary><b>🔹🚦 Controllo dei Vincoli del Profilo & Abort Controller :</b></summary>
+<br>Il motore interroga `getNetworkProfile`. Se il profilo è *Verylow* o la rete decade, il ciclo impone un blocco preventivo (`syncAbortController.abort()`) per non saturare la banda degradata dell'utente.
 </details>
 <details>
-<summary><b>🔹📥🏭 Download in Parallelo Limitato :</b></summary>
-<br>🔹 Se il profilo lo consente, il motore avvia lo scaricamento delle risorse, rispettando il tetto massimo di file simultanei ( limit ). <br> L'attesa dei download eseguiti a blocchi paralleli, è legata a un dispositivo di sblocco immediato tramite `Promise.race` competitivo agganiato al segnale di abort. <br> Al minimo comando di annullamento, l'esecuzione si interrompe all'istante, neutralizzando i memory leak e sbloccando i thread su dispositivi mobili datati.
+<summary><b>🔹🧠 Universal Scanner & Download in Parallelo :</b></summary>
+<br>🔹 Sfrutta la routine `universalScanner` (ricorsiva fino a 12 livelli con protezione anti-JSON bomb e tetto massimo di nodi) per scansionare il database e agganciare asset correlati.<br>🔹 Avvia lo scaricamento delle risorse tramite `smartDownload`, rispettando il tetto massimo di file simultanei (`limit`). L'attesa dei download eseguiti in parallelo è gestita tramite `Promise.race` con segnale di abort per neutralizzare memory leak su dispositivi mobili.
 <br><br>
-🔹 Qualsiasi interruzione lancia un errore controllato ( throw ) verso un unico catch globale, che si occupa di azzerare in sicurezza lo stato operativo ( isSyncing = false ). Al termine del ciclo, il sistema espone nei log il conteggio reale e veritiero delle sole risorse effettivamente scaricate ex-novo da rete rispetto a quelle lette dalla cache.
+🔹 Eventuali interruzioni rilanciano eccezioni gestite da un catch globale che azzera lo stato (`isSyncing = false`) e restituisce report dettagliati via postMessage.
 </details>
 
 ***
 
 ## 🔍 Validazione Strict via SW Forensics ( `isValidBlob` ) :
 
-- ⚔️ Per sventare attacchi di *🍄 Cache Poisoning*, iniezioni di vettori malevoli, pagine ingannevoli di *captive portal* o la corruzione dei flussi telematici, ogni risorsa binaria viene intercettata e sottoposta a una validazione sequenziale e rigorosa ( *Strict DNA Check* 🧬 ) sui livelli di sicurezza prima dell'ammissione e della cifratura nella stiva del Bunker:
+- ⚔️ Per sventare attacchi di *🍄 Cache Poisoning*, iniezioni di vettori malevoli o corruzioni dei flussi telematici, ogni risorsa binaria viene intercettata e sottoposta a una validazione sequenziale e rigorosa ( *Strict DNA Check* 🧬 ) su tre scomparti stagni prima dell'ammissione nel Bunker:
 
 <details>
 <summary><b>🔹 ⚖️📐 Controllo Dimensionale e Tolleranza :</b></summary>
 <br>
-
-Verifica in tempo reale della consistenza del file. Il motore computa la dimensione minima richiesta incrociando i dati nominali del server con i parametri di sbarramento e le soglie di tolleranza dinamica definite nella mappatura macroscopica del `CONFIG.minSizeMap` ( con soglia minima standard fissata a **2 KB / 2048 byte** per i documenti PDF e formati correlati ). Se il payload scende sotto il limite assoluto di sicurezza ( `minAbsoluteByte` ), l'asset viene rigettato d'ufficio prima di allocare RAM per l'analisi binaria.
+Verifica in tempo reale della consistenza del file rispetto a `CONFIG.minSizeMap`. Se il payload scende sotto il limite assoluto di sicurezza (`minAbsoluteByte`), l'asset viene rigettato d'ufficio prima di allocare RAM per l'analisi binaria.
 </details>
 
 <details>
-<summary><b>🔹 🧬 HEAD : Firma Magica di Apertura & Buste Crittografiche ( Magic Numbers & CAdES ):</b></summary>
+<summary><b>🔹 🧬 FASE 1 (TESTA) : Magic Numbers & Header Probe :</b></summary>
 <br>
-
-Ispezione forense del segmento iniziale del file ( estesa fino a **4096 byte** ). Tramite l'estrazione dei byte binari convertiti in stringa esadecimale e testuale, il motore verifica la corrispondenza del DNA del file interfacciandosi con il dizionario `magicNumbers.header` e le firme supportate (`supportedSignatures` ), garantendo la compatibilità universale con PDF nativi, file firmati in formato CAdES (`.p7m` / PKCS#7 con sequenze ASN.1 DER `3082`/`3081`) e bloccando istantaneamente tentativi di *MIME-sniffing* o camuffamento di codice eseguibile.
+Ispezione forense del segmento iniziale del file (fino a 4096 byte). Verifica la corrispondenza delle firme esadecimali (`magicNumbers.header`) per formati WEBP, JPEG, PNG, SVG e firme CAdES (`3082`/`3081`) bloccando tentativi di MIME-sniffing o file poliglotti ed eseguendo controlli rigorosi su tag/eventi ostili negli SVG.
 </details>
 
 <details>
-<summary><b>🔹 ⚓ TAIL : Firma Magica di Chiusura ( Anti-Append Attacks & PAdES ) :</b></summary>
+<summary><b>🔹 ⚓ FASE 2 (CODA) : Marcatori di Chiusura (Anti-Append Attacks & PAdES) :</b></summary>
 <br>
-
-Ispezione forense del segmento terminale del file. Il motore esegue un campionamento chirurgico degli ultimi **4096 byte** ( `maxFooterBytes` ) per intercettare attacchi di sovrascrittura o accodamento di payload arbitrari ( *Append Attacks* ). Nei formati grafici verifica la presenza dei marcatori standard (es. `IEND` per PNG, `EOI` per JPEG), mentre nei documenti digitali analizza la coda per rilevare la firma internazionale `%%EOF`, garantendo piena compatibilità con i PDF firmati digitalmente in formato PAdES e a incremento strutturale.
+Ispezione chirurgica degli ultimi byte (`maxFooterBytes`) per intercettare attacchi di accodamento ( *Append Attacks* ) verificando i marcatori standard di chiusura (es. `%%EOF` per i PDF, `IEND` per i PNG).
 </details>
 
 <details>
-<summary><b>🔹 🪵 BODY : Analisi Euristica Anti-Script 📜 & Stream Compressi ( Specifico PDF 📄 ) :</b></summary>
+<summary><b>🔹 🪵 FASE 3 (CORPO) : Analisi Profonda PDF & DecompressionStream :</b></summary>
 <br>
-
-🕵️ Ispezione euristica profonda eseguita sul corpo dei documenti digitali. Qualora il flusso appartenga alla macro-area dei PDF, l'intero buffer viene mappato, scansionato tramite macchina a stati e decodificato ( inclusi gli stream compressi come `/flatedecode` e `/lzwdecode` ) alla ricerca di vettori di deviazione la logica e macro-istruzioni eseguibili pericolose definiti in `CONFIG.pdf` ( es. `/JavaScript`, `/JS`, `/Launch`, `/OpenAction` ecc... ). Se viene individuato anche un singolo pattern non conforme, l'ammissione viene negata d'autorità.
+🕵️ Ispezione euristica eseguita sui PDF. Include la decompressione nativa degli stream compressi (`/flatedecode`, `/lzwdecode` ecc.) tramite l'API `DecompressionStream` (con protezione anti-decompression bomb fino a 50 MB) e la ricerca di pattern malevoli (`/javascript`, `/js`, `/launch`, `/openaction` ecc.).
 </details>
 
 <details>
-<summary><b>🔹 ⏳💤 Ottimizzazione Adattiva CPU ( Thermal Shield 🌡️🛡️ ) :</b></summary>
+<summary><b>🔹 ⏳💤 Ottimizzazione Adattiva CPU ( Thermal Shield `waitTillIdle` ) :</b></summary>
 <br>
-
-Scudo termico e bilanciamento dei carichi hardware a tutela del thread di rete. Prima di avviare l'elaborazione pesante dell'analisi euristica del corpo dei PDF, la funzione invoca la routine `waitTillIdle`. Il sistema calcola lo sfasamento reale ( *drift* ) dell'Event Loop del Service-Worker e introduce una micro-pausa dinamica proporzionale allo stress della CPU, garantendo la fluidità assoluta delle richieste di rete concorrenti e la prevenzione del logoramento hardware.
+Prima dell'elaborazione pesante dei PDF, la funzione invoca `waitTillIdle` calcolando il *drift* dell'Event Loop per introdurre una micro-pausa dinamica proporzionale allo stress della CPU, prevenendo il blocco hardware.
 </details>
 
 <details>
 <summary><b>🔹 🧼 Bonifica Ermetica della Memoria Volatile :</b></summary>
 <br>
-
-Protocollo di azzeramento anti-ispezione della memoria. <br> Per prevenire attacchi di *Memory Inspection* o dump del processo del browser, il ciclo di vita della funzione è blindato da un blocco di chiusura perentorio `finally`. Indipendentemente dall'esito del controllo o da eventuali eccezioni, tutti i buffer allocati in RAM per l'ispezione ( `headBuffer`, `tailBuffer`, `fullBuffer` ) vengono rasi al suolo e sovrascritti fisicamente tramite l'invocazione nativa del metodo `.fill(0)`.
+In un blocco `finally` blindato, tutti i buffer di transito in RAM (`headerBuffer`, `tailBuffer`, `activeBuffers`) vengono sovrascritti fisicamente tramite l'invocazione nativa `.fill(0)` (Anti-Memory Inspection).
 </details>
 
 ```mermaid
@@ -219,93 +213,70 @@ graph LR
     classDef active fill:#000000,stroke:#0ca678,stroke-width:3px,color:#ffffff,font-weight:bold;
     classDef err fill:#000000,stroke:#c92a2a,stroke-width:3px,color:#ffffff,font-weight:bold;
 
-    %% COLONNA 1: INIZIO E PRE-PROCESSO
-    subgraph COL_1 [1. INPUT & VALUTAZIONE DIMENSIONE]
-        A([📥 START: isValidBlob]) --> B{Response?}
-        B -- Sì --> C[Estrai Blob / MIME]
-        B -- No --> D[Usa Blob / MIME]
-        C --> E[Calcola minSize]
-        D --> E
-        E --> F{Size < minSize?}
-        F -- Sì --> H[⚠️ Scarta]
-        F -- No --> I[Alloca Buffer RAM]
+    subgraph COL_1 [1. INPUT & DIMENSIONE]
+        A([📥 START: isValidBlob]) --> B{Response / Blob?}
+        B --> C[Estrai Blob & Calcola minSize]
+        C --> D{Size < minSize?}
+        D -- Sì --> E[⚠️ Scarta]
+        D -- No --> F[Alloca Buffer]
     end
 
-    %% COLONNA 2: ANALISI STRUTTURALE (HEADER & FOOTER)
-    subgraph COL_2 [2. ANALISI STRUTTURALE]
-        I --> J{Fase 1: Header?}
-        J -- Sì --> K[Verifica Primi 12B]
-        J -- No --> N[Fase 2: Footer]
-        K --> L{Valid?}
-        L -- No --> M[🚨 Err Testa]
-        L -- Sì --> N
-        N --> O{Fase 2: Footer?}
-        O -- Sì --> P[Verifica Ultimi 128B]
-        O -- No --> S[Fase 3: Corpo]
-        P --> Q{Valid?}
-        Q -- No --> R[🚨 Err Coda]
-        Q -- Sì --> S
+    subgraph COL_2 [2. FASE 1 & 2: TESTA E CODA]
+        F --> G[Fase 1: Magic Numbers Header]
+        G --> H{Header Valido?}
+        H -- No --> I[🚨 Err Testa]
+        H -- Sì --> J[Fase 2: Footer / %%EOF]
+        J --> K{Footer Valido?}
+        K -- No --> L[🚨 Err Coda]
+        K -- Sì --> M[Fase 3: Corpo & PDF Stream]
     end
 
-    %% COLONNA 3: CONTROLLO CONTENUTO & SICUREZZA
-    subgraph COL_3 [3. CONTROLLO CORPO & PDF]
-        S --> T{MIME == PDF?}
-        T -- Sì --> U[⏳ waitTillIdle Scudo CPU]
-        T -- No --> Y[Test Integrità]
-        U --> V[TextDecoder PDF]
-        V --> W{Pattern Script?}
-        W -- Sì --> X[🚨 Vettore Rilevato]
-        W -- No --> Y
-        Y --> Z[Slice -5 Check]
-        Z --> AA{Leggibile?}
-        AA -- No --> AB[valid = false]
-        AA -- Sì --> AC[valid = true]
+    subgraph COL_3 [3. FASE 3: PDF & DECOMPRESSION]
+        M --> N{È PDF / Stream?}
+        N -- Sì --> O[⏳ waitTillIdle + DecompressionStream]
+        O --> P{Pattern Malevolo / Bomba?}
+        P -- Sì --> Q[🚨 Pattern Rilevato]
+        P -- No --> R[valid = true]
+        N -- No --> R
     end
 
-    %% CONFLUENZA ERRORI ED ESITI VERSO IL FINALLY
-    M  --> AD
-    R  --> AD
-    X  --> AD
-    AB --> AD
-    AC --> AD
+    I --> S
+    L --> S
+    Q --> S
+    R --> S
 
-    %% COLONNA 4: BONIFICA E USCITA
     subgraph COL_4 [4. BONIFICA & END]
-        AD[Ispezione Buffer] --> AE{Presenza Dati?}
-        AE -- Sì --> AF[⚡ Uint8Array.fill 0 Bonifica Totale]
-        AE -- No --> AG([📤 END: Result])
-        AF --> AG
+        S[Blocco Finally: wipeRAM] --> T[⚡ Uint8Array.fill 0 su tutti i buffer]
+        T --> U([📤 END: Result valid/blob/response])
     end
 
-    %% Assegnazione Classi
-    class A,AG startEnd;
-    class C,D,E,I,K,P,V,Z process;
-    class B,F,J,L,O,Q,T,W,AA,AE dsc;
-    class H,M,R,X,AB err;
-    class U,AF,AC active;
+    class A,U startEnd;
+    class C,F,G,J,O process;
+    class B,D,H,K,N,P dsc;
+    class E,I,L,Q err;
+    class M,T,R active;
 ```
 
 ***
-### 📦 Gestione dei Magazzini e della Memoria ( Crittografia AES-GCM ) :
+### 📦 Gestione dei Magazzini e della Memoria ( Crittografia AES-GCM & Vault ) :
 
-- ⚙️ Il sistema opera una separazione netta dello storage logico locale, tracciato nei log di console con marcatori dedicati e protetto da crittografia hardware-assisted :
+- ⚙️ Il sistema opera una separazione netta dello storage logico locale, protetto da crittografia hardware-assisted e IndexedDB (`PWA_Vault`):
 
 > [!IMPORTANT]
 > ➡️ **Sicurezza Volatile in RAM & Protocollo Black-Hole 🕳️ :**
 >
-> - 🔑 La **Master Key** è un'istanza crittografica non esportabile **( extractable: false )** isolata nello stato di runtime.
-> - 🕳️ **Protocollo Black-Hole ( dalla v7.6+ 🪖 ) :** Ogni anomalia runtime viene catturata, sterilizzata. <br> Non vengono esposti **stack trace o dettagli tecnici nella console** : ogni evento critico è anonimizzato in un oggetto `SecurityOrchestrationError`.
-> 
-> - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣, i buffer temporanei di transito vengono sovrascritti **forzatamente tramite Uint8Array.fill(0)** 🧹 per eliminare ogni residuo crittografico o dato in chiaro dalla **RAM del browser** ( Anti-Memory Inspection 🧼❌🕵️ ).
+> - 🔑 La **Master Key** (`master_key`) è un'istanza crittografica non esportabile **( extractable: false )** salvata in IndexedDB e isolata in RAM volatile.
+> - 🕳️ **Protocollo Black-Hole ( dalla v7.6+ 🪖 ) :** Ogni anomalia runtime viene catturata tramite `createCleanError`, rimuovendo gli stack trace per prevenire reverse engineering.
+> - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣: I buffer temporanei di transito e cifratura (`encryptBlob`, `decryptBuffer`) vengono sovrascritti forzatamente tramite `.fill(0)` 🧹 (Anti-Memory Inspection).
 
 <details>
-<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName`</b></summary>
-<br>Area protetta per i file core e d'infrastruttura dell'applicazione. Le risorse destinate a questa stiva subiscono una cifratura simmetrica 🔑 AES-GCM a 256 bit. In fase di lettura offline, il Service Worker estrae l'ArrayBuffer, esegue la decrittazione al volo, 🧼 pulisce la RAM e serve il file iniettando l'header personalizzato X-PWA-Source : Bunker-Decrypted.
+<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.x+`)</b></summary>
+<br>Area protetta per i file core e d'infrastruttura. Le risorse subiscono cifratura simmetrica AES-GCM a 256 bit. In lettura offline, il Service Worker decifra al volo, bonifica la RAM e serve il file con header personalizzati.
 </details>
 
 <details>
-<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName`</b></summary>
-<br>Area sussidiaria per le risorse utente dinamiche, volatili e non cifrate, vincolate a una data di scadenza controllata dal <b>Time-To-Live</b> ( TTL ), definito in CONFIG.userCacheTTL ( pari a 7 giorni 📅 ).
+<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.x+`)</b></summary>
+<br>Area sussidiaria per risorse utente dinamiche, vincolate al Time-To-Live (TTL) di 7 giorni (`CONFIG.userCacheTTL`).
 </details>
 
 ```mermaid
@@ -323,47 +294,40 @@ graph LR
   }
 }}%%
 pie title Allocazione Storage Client ( Quote Indicative )
-    "📦🛡️ CONFIG.cacheName (Bunker Cifrato) ~55%" : 55
+    "📦🛡️ CONFIG.cacheName (Bunker Cifrato v7.x+) ~55%" : 55
     "📦🔓 CONFIG.userCacheName (Magazzino Volatili) ~35%" : 35
     "🚨 Buffer di Sicurezza (QuotaExceededError Reserve) ~10%" : 10
 ```
 
 ***
 ### 🧬 Routine di Factory Reset, Messaggistica Frontend e Re-Installazione Totale (Canary Check)
-Il motore implementa una logica di tolleranza ai guasti di tipo distruttivo-rigenerativo interamente sincronizzata con l'interfaccia utente del frontend:
+Il motore implementa una logica di tolleranza ai guasti di tipo distruttivo-rigenerativo interamente sincronizzata con l'interfaccia utente:
 
 <details>
 <summary><b>🔹🐤🗄️ Canary Vault Check (`deepVaultValidation`):</b></summary>
-<br>All'attivazione del Service Worker, viene eseguito un test crittografico di controllo sul vettore statico binario (Canary Data). Se l'operazione fallisce o le chiavi logiche risultano manomesse, il sistema solleva un blocco di sicurezza immediato (`ACTIVATION_ABORTED_SECURITY_BREACH`) ed esegue un wipe preventivo dell'IndexedDB `PWA_Vault`.
+<br>All'attivazione e a intervalli regolari (`verifyVaultIntegrity`), viene eseguito un test crittografico sul vettore statico `vaultCanaryText` con gara adattiva protetta da `waitTillIdle`. Se fallisce, solleva un `VAULT_COMPROMISED_AND_CLEANED` ed esegue un wipe preventivo.
 </details>
 <details>
-<summary><b>🔹🗄️🔥 Tabula Rasa Immediata:</b></summary>
-<br>Se il database del Vault o le chiavi logiche in IndexedDB risultano corrotti durante i cicli operativi, il Service Worker cancella istantaneamente tutte le istanze di cache attive legate a `CONFIG.cacheName` e `CONFIG.userCacheName`.
+<summary><b>🔹🗄️🔥 Tabula Rasa Immediata & Evacuazione Core:</b></summary>
+<br>In caso di aggiornamento radicale o violazione (`Destroy_ALL_Caches` / `CoreAssets_Destroy_Caches`), il sistema purga i database e invia un broadcast `CORE_UPDATE_RELOAD` a tutti i client.
 </details>
 <details>
-<summary><b>🔹 🚨📢 Notifica di Emergenza via postMessage:</b></summary>
-<br>Il Service Worker invia immediatamente un segnale di notifica broadcast a tutte le finestre aperte del frontend per segnalare lo stato di emergenza.
-</details>
-<details>
-<summary><b>🔹 🏗️⚙️ Forzatura del Refresh e Re-Installazione:</b></summary>
-<br>🔹 Il frontend forza un ricaricamento immediato. Se l'applicazione si satura o solleva un `QuotaExceededError`, si attiva la routine d'emergenza:<br>🚨 SW: Storage Pieno! - Emergency Clean...<br>che avvia la pulizia automatica del magazzino volatile (`CONFIG.userCacheName`) per salvaguardare i file vitali custoditi nel Bunker di sistema (`CONFIG.cacheName`). 
-<br><br>
-🔹 In assenza dei prerequisiti minimi di sicurezza o delle chiavi logiche in IndexedDB, il sistema si isola in modalità protetta (**`VAULT_LOCKED_NO_KEY`**), restituendo risposte di errore o intercettando i file multimediali mancanti per sostituirli con il fallback binario configurato in `CONFIG.fallbackImage`.
+<summary><b>🔹 🏗️⚙️ Gestione QuotaExceededError:</b></summary>
+<br>Se lo storage si satura, `QuotaExceeded_User_Assets` avvia la pulizia automatica del magazzino volatile (`cleanUserCache(true)`) per preservare il Bunker.
 </details>
 
 ```mermaid
 graph LR
-    A[💻 Avvio PWA / ⚙️ SW] --> B(🕵️‍♂️ deepVaultValidation)
-    B --> C{🐤🛡️ Canary Check: KANARY}
+    A[💻 Avvio PWA / ⚙️ SW Activate] --> B(🕵️‍♂️ deepVaultValidation)
+    B --> C{🐤🛡️ Canary Loopback Test}
     
-    C -->|🛡️✅ VALIDATO| D[🗄️ Vault Sbloccato]
-    D --> E[🔐 Erogazione e Decrittazione AES-GCM]
+    C -->|🛡️✅ VALIDATO| D[🗄️ Vault Sbloccato & encryptionKey attiva]
+    D --> E[🔐 Erogazione e Decrittazione AES-GCM Sicura]
     
-    C -->|❌ FALLITO / MANOMESSO| F[🚨 SECURITY BREACH]
-    F --> G[🧹 Wipe di PWA_Vault & Caches]
-    G --> H[📢 postMessage Broadcast ai Frontend]
-    H --> I[🔄 Forzatura Refresh / 🏗️ Re-Installazione Totale]
-    I --> J[📥 Riscaricamento Asset Puliti dal Server]
+    C -->|❌ FALLITO / MANOMESSO| F[🚨 SECURITY BREACH INTEGRITY]
+    F --> G[🧹 Wipe Totale Cache & IndexedDB PWA_Vault]
+    G --> H[📢 postMessage Broadcast `CORE_UPDATE_RELOAD`]
+    H --> I[🔄 Forzatura Refresh Frontend / Re-Installazione]
 
     style D fill:#70ad47,stroke:#fff,color:#fff
     style F fill:#c00000,stroke:#fff,color:#fff
@@ -371,12 +335,12 @@ graph LR
 ```
 
 ***
-## 🛠️ Diagramma Globale (Fetch & Sync Engine)
+## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.x+)
 
 ```mermaid
 graph TD
     subgraph FETCH_EVENT ["📡 Evento Fetch: Intercettazione Richiesta Client"]
-        A["📱 Richiesta Client (FetchEvent)"] --> B["🔍 Parsing URL & Normalizzazione (cleanPath)"]
+        A["📱 Richiesta Client (FetchEvent)"] --> B["🔍 Parsing URL & Normalizzazione (normalize)"]
         B --> C["🛡️ Filtri di Sicurezza (Schema, Metodo, Origin)"]
         
         C -->|No| D["⏩ Ignora / Delega al Browser"]
@@ -391,38 +355,28 @@ graph TD
         
         I --> J["🎯 Strategia Esecutiva Rilevata"]
         
-        %% SCENARIO 1: SWR
-        J -->|SWR| K["⚡ Attiva SWR_SAVE in background (event.waitUntil)"]
+        %% SCENARIO 1: SWR / NETWORK FIRST
+        J -->|SWR / NetworkFirst| K["⚡ Attiva SWR_SAVE o NetworkFirst"]
         K --> L["🌐 checkRealOnline fetch"]
         L -->|Sì| M["📥 fetch() di Rete con Timeout & AbortController"]
-        M -->|OK 200 | N["💉 injectSecurityHeaders()"]
-        N --> O["⚙️ processAndStore() asincrono in background (Valutazione & Cifratura)"]
-        M -->|Crash / Timeout| P["Response 504 (Network Error Fallback)"]
-        
-        %% SCENARIO 2: NETWORK FIRST
-        J -->|NetworkFirst| Q["🚧 Controllo Sbarramento (!isLogicEnabled || isSyncing)"]
-        Q -->|Sì| R["🌐 Fetch immediato da Web + injectSecurityHeaders"]
-        Q -->|No| S["⏳ waitTillIdle() + Esecuzione NetworkFirst & Save Background"]
-        S --> M
+        M -->|OK 200| N["💉 injectSecurityHeaders()"]
+        N --> O["⚙️ processAndStore() + isValidBlob() + Cifratura AES-GCM"]
         
         %% CACHE HIT / FALLBACK LAYER
         I --> T["🗄️ Risorsa Trovata in Cache (cached)"]
         
         T -->|Sì| U["🔐 Verifica X-PWA-Encrypted == true"]
-        U -->|Sì| V["🔑 verifyVaultIntegrity() + decryptBuffer()"]
+        U -->|Sì| V["🔑 verifyVaultIntegrity() + decryptBuffer() + DNA Check"]
         V -->|Successo| W["🔓 Rilascia Response Decrittata (Bunker-Decrypted)"]
         V -->|Errore| X["🚨 Elimina risorsa corrotta + Response 403/404"]
         U -->|No| Y["📦 Rilascia Cache in chiaro (Magazzino)"]
         
-        T -->|No| Z["🛸 Tentativo Ricerca Variante Alt (.webp, .jpg, .png)"]
+        T -->|No| Z["🛸 Tentativo Ricerca Variante Alt (.webp, .jpg, .png, ecc.)"]
         Z -->|Trovata| AA["📥 Eroga Risorsa Variante"]
         Z -->|Non Trovata| AB["🖼️ Controllo Tipo (Immagine o HTML)"]
         
-        AB -->|Immagine| AC["🖼️ Eroga Placeholder / BROKEN_BLOB"]
-        AB -->|HTML| AD["🖥️ generateErrorPage (Pagina 503 Sterile)"]
-        AB -->|Altro| AE["📡 checkRealOnline fetch"]
-        AE -->|Online| AF["Response 503 (Service Unavailable)"]
-        AE -->|Offline| AG["Response 503 (Offline nativo)"]
+        AB -->|Immagine| AC["🖼️ Eroga Placeholder / GLOBAL_BROKEN_BLOB"]
+        AB -->|HTML| AD["🖥️ generateErrorPage (Pagina 503 Sterile CSP)"]
     end
 
     style A fill:#1f4e79,stroke:#fff,stroke-width:2px,color:#fff
