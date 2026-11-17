@@ -18,7 +18,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v2.6.6`
+>   - **📚 Wiki:** `v2.7.0`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
 Applica la filosofia:        
@@ -73,9 +73,9 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 
 ---
 
-## ℹ️ **Introduzione :**<br>⚙️ **CORE : Panzer v7.x+** 🪖
+## ℹ️ **Introduzione :**<br>⚙️ **CORE : Panzer v7.9.16+** 🪖
 
-![LOGO](https://img.shields.io/badge/Logo-⚙️🪖_CORE_PANZER_v7.x+-1f4e79)
+![LOGO](https://img.shields.io/badge/Logo-⚙️🪖_CORE_PANZER_v7.9.16+-1f4e79)
 <p align="center"><img src="https://raw.githubusercontent.com/zero419-web/Panzer-Core-Framework/main/sw_logo.svg" width="200" alt="Core Panzer v7.x+ - Logo"></p>
 
 ---
@@ -85,7 +85,11 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 >   - `( Stable )`
 >     - **Service Worker :**
 >       - ⚙️ **CORE:** 
->         - `🪖 Panzer v7.9.11+`
+>         - `🪖 Panzer v7.9.16+`
+>     - **Client SDK & App :**
+>       - 🌀 **SDK:** `v2.3.7`
+>       - 📊 **APP:** `v2.4.2`
+>
 > - 📄 **Licenza :**
 >   - 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
 >
@@ -95,7 +99,7 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 >
 > - 🔒 **Security :**
 >   - 🔐 Zero-Trust
->   - 🔑 AES-GCM 256-bit
+>   - 🔑 AES-GCM 256-bit (Pin-Protected Key Wrapping)
 >   - 🫙 RAM Isolation 🧹
 >   - 🐤 Canary String 💎
 >   - 🔬🧬 SW Forensics 🕵️
@@ -113,10 +117,10 @@ La continuità operativa e la 🛡️💾 **Protezione del dato sensibile della 
 - 🔐 **Filosofia Zero-Trust Radicale ( Mai fidarsi, verificare sempre )**
 Nelle architetture **PWA tradizionali**, il Service-Worker si fida cecamente delle risposte del Network o dell'integrità dei Database locali.
    
-### **Il Paradigma di** *Panzer v7.x+* 🪖 **:**
+### **Il Paradigma di** *Panzer v7.9.16+* 🪖 **:**
 
-   - 🫙🔑 **Isolamento della Chiave :**
-      - La `🔑💨 KEY` crittografica non risiede stabilmente in memoria aperta ed è protetta da un controllo di consistenza asincrono.
+   - 🫙🔑 **Isolamento della Chiave & Pin-Protected Key Wrapping :**
+      - La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN inserito dall'operatore tramite **PBKDF2 (100.000 iterazioni, SHA-256)**, staccandosi da qualsiasi persistenza in chiaro e richiedendo la validazione asincrona della stiva tramite il modulo `PanzerVaultManager`.
 
    - 🚧⏱️ **Sbarramento - ( Anti-Timing Attack ) :** 
       - 💾 Il database locale non viene considerato infallibile.
@@ -124,10 +128,10 @@ Nelle architetture **PWA tradizionali**, il Service-Worker si fida cecamente del
 Questo meccanismo esclude i falsi positivi causati da freeze hardware dell'I/O e intercetta all'istante le **rimozioni dolose dei record** eseguite tramite manipolazione a caldo.
 
 - 🔬🕵️ **SW Forensics** <br> ( *Ispezione Binaria Sequenziale* ):
-   - 📦🚀 Ogni risorsa in transito verso il Cache Storage o verso il rendering a schermo deve superare, la validazione forense prima di ricevere il visto di conformità 📄🪪 :
+   - 📦🚀 Ogni risorsa in transito verso il Cache Storage o verso il rendering a schermo deve superare la validazione forense prima di ricevere il visto di conformità 📄🪪 :
       - 1 ( 🚫🔖👃 *Anti-MIME-Sniffing* ).
       - 2 ( 🚫🪝⚔️ *Anti-Append Attack* ).
-      - 3 ( 🕵️⚙️📄 *Analisi Euristica PDF* ). <br><br> ℹ️ **Nota :** `migliorata dalla versione 7.8+ di Panzer 🪖.`
+      - 3 ( 🕵️⚙️📄 *Analisi Euristica PDF* — con sbarramenti estesi fino a 50MB ). <br><br> ℹ️ **Nota :** `migliorata dalla versione 7.8+ e perfezionata nella v7.9.16+ di Panzer 🪖.`
 
 - 🫙🔀 **Isolamento Compartimentato** dei Flussi e Continuità Cautelativa
 Il ciclo di vita degli eventi di fetch è segregato all'interno del Fetch Strict Layer, un'architettura di instradamento a `5` sezioni indipendenti.
@@ -135,7 +139,7 @@ Il ciclo di vita degli eventi di fetch è segregato all'interno del Fetch Strict
 
 - 🇮🇹🏛️ **Indipendenza e Longevità Istituzionale ( CAD & AgID ).**
 
-Il ⚙️🪖 motore **Panzer v7.x+** è ingegnerizzato seguendo il principio di sovranità tecnologica :
+Il ⚙️🪖 motore **Panzer v7.9.16+** (supportato da SDK v2.3.7 e App v2.4.2) è ingegnerizzato seguendo il principio di sovranità tecnologica :
 
 - **🟢 Zero Vendor Lock-in :** 100% codice nativo Vanilla JS. 🍦   
 L'assenza totale di librerie o framework di terze parti azzera la superficie d'attacco sulla Supply Chain ⛓️, **garantendo conformità assoluta all'Art. 69 del CAD per il riuso software nella PA** e superando i rigidi capitolati di ispezione e censimento su **Developers Italia.**
@@ -242,7 +246,7 @@ function blindaTelemetriaPA() {
  * @function spedisciLogAllEnte
  * @async
  * @description 🏛️🔐 Riceve la telemetria forense, eleva il metadato e la blinda d'ufficio
- * all'interno del magazzino cache criptato del Panzer v7.3 prima di ogni transito di rete.
+ * all'interno del magazzino cache criptato del Panzer prima di ogni transito di rete.
  * @param {Object} logPayload - Oggetto strutturato contenente i metadati dell'evento.
  */
 async function spedisciLogAllEnte(logPayload) {
@@ -278,7 +282,7 @@ async function spedisciLogAllEnte(logPayload) {
  */
 async function stivaLogInCache(logPayload) {
     try {
-        // ⚓ APERTURA DEL MAGAZZINO CACHE NATIVO DEL 🪖 PANZER v7.3+
+        // ⚓ APERTURA DEL MAGAZZINO CACHE NATIVO DEL 🪖 PANZER v7+
         const cache = await caches.open(CONFIG.cacheName);
         const timestamp = Date.now();
         
@@ -397,7 +401,7 @@ async function svuotaCodaLogDallaCache() {
                 originaleConsoleError.apply(console, ["[ 🚨 PA AUDIT - RETRANSMIT NETWORK INTERRUPTED ]", errorelnvio.message]);
                 break; 
             } finally {
-                // 🧹 DISATTIVAZIONE MONITOR DI TIMEOUT E DISTRUZIONE MEMORIA RESIDUA
+                // 🧯 DISATTIVAZIONE MONITOR DI TIMEOUT E DISTRUZIONE MEMORIA RESIDUA
                 clearTimeout(timeoutId);
 
                 // 🧯 PULIZIA MOLECOLARE (Previene attacchi di Cold Boot e ispezione dei segmenti di memoria volatili)
@@ -448,185 +452,3 @@ async function svuotaCodaLogDallaCache() {
 >
 > 📜 I **testi e i diagrammi contenuti in questa**
 > *Wiki* 📚 sono distribuiti in modalità aperta secondo le **linee guida Nazionali 🇮🇹 per il riuso della Pubblica Amministrazione. 🏛️**
-
-***
-
-```mermaid
-timeline
-    title ⚡ Ciclo Operativo di (⚙️ Core: 🪖 panzer v7.x+) 📦
-    Fase 1 : 🌐 Caricamento della Root : ⚙️ Identificazione di CONFIG.ROOT : 🚷 Intercettazione Proxy Globale
-    Fase 2 : 🔄 Attivazione del SW : 🔬 deepVaultValidation : 🛡️ Canary Check (Vettore KANARY) : 🔐 Sblocco Master Key AES-GCM
-    Fase 3 : 📱 Navigazione Utente : 🚥 getNetworkProfile (Analisi RTT/Downlink) : 🏎️ Fetch asincrona parallela
-    Fase 4 : 🏭 Operazioni di Sfondo : 🎯 Validazione isValidBlob : 🔑 Cifratura Hardware : ⏳ Hot Update / TTL 7d
-    Fase 5 : 🪨 Scenario d'Emergenza : 🏦 Bunker Mode immediato : 📜 Decrittazione ArrayBuffer : ❌ Fallback su Error Page 503
-```
-
-## 🛡️ Modulo di Sicurezza Avanzata e Conformità AgID.
-
-- **Dalla v7.3+ del Motore Panzer** ⚙️🪖, l'engine introduce la **Protezione dei Dati a livello locale ai massimi standard previsti dal CAD e dall'AgID** per la gestione delle informazioni nei servizi pubblici digitali:
-
-- 🔐 **Isolamento dei Flussi ( Zero-Trust ) :**    
-Separazione netta tra il magazzino di cache utente volatile in chiaro e il    
-🛡️⚙️ Bunker Core cifrato.
-
-- 🇪🇺📜 **Licenza EUPL v1.2 :**    
-Il codice è interamente conforme al modello di riuso software ( 📜 *Art. 69 CAD* ), garantendo la massima interoperabilità e la tracciabilità delle modifiche.
-
-### ⚙️🏗️ I Tre Pilastri Tecnologici :
-
-<details>
-<summary><b>🔹📱💻 Progressive Web App ( PWA 📲 ) Nativa</b></summary>
-<br>* Sviluppo puro ( 🍦 Vanilla JavaScript ) da zero, senza l'ausilio di framework di terze parti, per garantire il massimo controllo del ciclo di vita del software, assenza di debito tecnologico e prestazioni ottimali anche su dispositivi datati.
-<br><br>
-🔹 📥 Installazione nativa cross-platform senza intermediazione o dipendenza dagli store proprietari.
-</details>
-
-<details>
-<summary><b>🔹 📦🛡️ Bunker Mode ( Resilienza 🌐 Network-First con Profilazione Dinamica e 🔬🧬 SW Forensics )</b></summary>
-<br>
-🔹 🌐🏎️ Network-First con Race Condition : Massima freschezza dei dati in tempo reale, regolata da timeout dinamici ( da 15 a 120 secondi ) calcolati dall'algoritmo `getNetworkProfile` in base alla qualità della connessione ( RTT e downlink ).
-<br><br>
-🔹 🔬🧬 SW Forensics ( Ispezione Binaria Sequenziale ) Ogni risorsa in transito verso il Cache Storage o verso il rendering a schermo deve superare tre scomparti stagni di validazione forense prima di ricevere il visto di conformità 📄🪪 :
-
-- Fase 1 ( 🤯 HEAD - Anti-MIME-Sniffing ) : Analisi crittografica dei primi byte dell'asset per l'estrazione e la verifica dei Magic Numbers (firme esadecimali immutabili). Se l'estensione dichiarata non coincide con la struttura binaria reale, il flusso viene troncato.
-
-- Fase 2 ( 👣 TAIL - Anti-Append Attack ) : Ispezione dei marcatori strutturali di coda ( Footer 🐾 ). Questo livello assicura che il file non sia stato alterato tramite iniezione di codice post-compilazione, garantendo la compatibilità forense con i documenti firmati digitalmente in formato PAdES.
-
-- Fase 3 ( 🪵 BODY - Analisi Euristica PDF 📃 ) : Scansione stringente del flusso binario dei documenti per intercettare, isolare ed eradicare macro-istruzioni e vettori script malevoli ( */JS, /JavaScript, ecc...* ) prima dell'erogazione nel contesto isolato.
-<br>
-
-🔹 🗄️ Separazione dei Magazzini :
-Isolamento logico stringente tra l'area protetta dei file di sistema ( `📦🛡️ Bunker` ) e quella volatile delle risorse utente ( `📦🔓 Magazzino` ), con routine automatiche di auto-rigenerazione e tabula rasa controllata via `postMessage` in caso di corruzione del Vault.
-
-</details>
-
-<details>
-<summary><b>🔹 📘 Conformità e Riuso Open Source</b></summary>
-<br>
-🔹 🇪🇺📜 Rilascio sotto licenza    
-[ EUPL v1.2 ], che garantisce la libera condivisione, la modifica e il riuso del codice da parte di qualsiasi altro Ente o Pubblica Amministrazione, azzerando i costi di licensing e promuovendo la sovranità tecnologica digitale.<br><br>
-🔹 🏷️ Metadati nativi integrati tramite file `publiccode.yml` per l'indicizzazione automatica nei motori di ricerca AgID.
-</details>
-
-```mermaid
-mindmap
-  root((⚙️ Core: 🪖 Panzer dalla v7.3+))
-    🌐 Scope Globale
-      ⚙️ CONFIG.ROOT
-      🚷 Intercettazione Proxy
-    🔄 Network Resilient
-      🧬 assegnaFlussoPolimorfo
-      ⏳ Timeout Profili Hardware
-      📥 Smart Sync Differito
-    🕵️‍♂️ SW Forensics
-      🔬🛡️ DNA Check
-      📊 CONFIG.minSizeMap
-      📜 Magic Numbers Hex
-    🏦 Vault Sec
-      🔑 AES GCM 256 bit RAM
-      🧹 Bonifica fill(0)
-      🐤🛡️ Canary Check KANARY
-    Storage Logico
-      📦🛡️ Bunker Core
-      📦🔓 Magazzino Volatile
-```
----
-### 📊 Stato del Progetto e Inserimento a Catalogo
-
-🕵️🗂️ **Il monitoraggio dell'indicizzazione e l'evoluzione dei requisiti sono tracciati pubblicamente :**
-
-- 🐙 **Repository Sorgente:** Ospitato su `GitHub` con pipeline pronte per il deployment.
-   - ⚡ **Allineamento formale alle specifiche AgID publiccode.yml v0.7** per l'indicizzazione e il censimento ufficiale del repository su Developers Italia.
-
-- 📣 **Canale di Validazione :** Tracciato tramite la [ `Issue ufficiale di inserimento nel catalogo di Developers Italia.` ](https://github.com/italia/developers.italia.it/issues/1678)
-
-***
-
-## 🪖 Perché "Panzer"? 
-- 🏗️ E una Architettura con paradigma :
-
-    - 🟣 **Purple-Team Driven** 🦾
-
-- 🫡 Il nome riflette fedelmente la filosofia ingegneristica del   
-⚙️ Core : **🪖 Panzer** la *versione 7.x+* è un motore **🛡️ Corazzato** progettato per la **Resilienza applicativa istituzionale 🏛️**, privo di fronzoli o dipendenze esterne    
-( **Zero-Framework** 🚫📦 ).
-  
-- 🔢 Opera secondo una rigida dottrina di     
-**🔐 Zero-Trust Assoluto**        
-🛑 all'interno dello **Scope isolato e protetto del Service-Worker** ⚙️, assumendo per **Principio Tattico che l'ambiente Runtime del Client, il File System locale o la rete siano parzialmente compromessi, Ostili o sotto Intercettazione.** 🗡️🏴‍☠️
-
-- Ogni singola contromisura è stata *concepita e forgiata* applicando     
-🚧 **Sbarramenti Difensivi Reali** basati su una dottrina di **🟣 Purple Teaming**,     
-🔀❌ neutralizzando i vettori d'attacco nemici direttamente sul ferro del codice nativo (🍦 Vanilla JS ⚡) attraverso tre pilastri architetturali attivi e pronti al fuoco:
-
-   - **🌡️🛡️ CPU Thermal Shield** *( Ottimizzatore Adattivo del Respiro ) :* 
-Monitoraggio a runtime dello stress dell'Event Loop tramite la funzione asincrona `waitTillIdle` ⏳💤. Calcola in millisecondi il micro-drift di esecuzione della CPU 🧠 ed introduce pause adattive regolate da parametri di tolleranza stringenti. 
-
-       - 🚧 Questa barriera previene chirurgicamente attacchi statistici di tipo temporale ( *Anti-Timing Attacks* ⏱️❌ ) e scherma il client da logoramenti hardware, saturazione o blocchi da **Denial of Service** ☄️ durante le scansioni massive.
-
-   - **🔬🕵️ SW Forensics** ( 🧬 *DNA Check Sequenziale su 3 Scomparti Stagni* ) :  
-
-      - 🕵️ Analisi chirurgica ed euristica profonda eseguita dalle funzioni di controllo nativo `isValidBlob`   
-🧪 Il flusso telematico viene Sezionato ✂️ e bonificato 🧼 prima che qualsiasi Atto venga lavorato ed Archiviato d'ufficio nella PA 🏛️ :
-
-  1. *( 🤯 TESTA ) :* Validazione Strict delle firme esadecimali (**Magic Numbers** 🔢) per l'annientamento totale di attacchi di **MIME-sniffing.**
-
-  2. *( 👣 CODA ):* Verifica dei marcatori strutturali di chiusura (**Footer** 🐾) per intercettare e bloccare sul nascere **🚚🥷 Payload Nascosti** tramite attacchi di tipo Append 📑🪝.
-
-  3. *( 🪵 BODY - Ispezione Deep ):* Scansione ricorsiva sul **🌀 Buffer binario Decodificato** alla ricerca di stringhe ostili, exploit ed esecuzioni macro, nei documenti di tipo ( **PDF** 📄🚨 ).
-
-   - **,🛡️📦 Bunker Mode, Test del Canarino 🐤 & 🏷️ Tag Isolation :** Blindatura totale della sessione di memoria vigilata dal test ⚛️ *Atomico* a runtime della stringa canarino:   
-      - 💎 `CONFIG.vaultCanaryText`.   
-Al minimo fallimento strutturale, alterazione dei dati o tentativo di manipolazione, Scatta lo    
-( Scenario B 🚨 ) : l'instaurazione immediata del *Black-Hole* 🕳️ con sbarramento istantaneo dei flussi e totale isolamento applicativo rispetto ai tag di *sandbox di Chrome* 🫙🔒.   
-La contromisura d'emergenza esegue l'Emergency Wipe 💣 con purga forense del database *IndexedDB* 🗄️💥 e l'azzeramento fisico sulla *RAM 🧼* dei **Buffer di Transito 🧹** tramite il metodo nativo `Uint8Array.prototype.fill(0)`,  eradicando qualsiasi traccia residua volatile da tentativi di ispezione ( *Anti-Memory Inspection* 🕵️❌ ).
-
-- 🪖 Il Panzer non mitiga il rischio ex-post con *🩹 patch burocratiche* : incassa il colpo sulla piastra frontale 🛡️, 🧽 purga la **RAM** e neutralizza la minaccia direttamente sul client in millisecondi ⏱️⚡.
-Un *software indurito 🪨* al massimo dal suo stesso creatore secondo la dura legge del codice da trincea ⚔️🛡️.
-
----
-## 🗂️ Indice Rapido delle Pagine
-
-👉 📊 **[Capitolo 0 : Scheda di Adozione e Metriche di Resilienza Tecnica](0-Metriche-di-Resilienza)**
-- **📈 Impatto e Validazione Empirica**
-
-👉 📄 **[Capitolo 1 :<br>Introduzione alla 📲 PWA ed 🇪🇺 EUPL v1.2](1-introduzione)**
- - 👨‍⚖️📜 Analisi dei **requisiti legali, conformità al CAD ( Art. 68/69 )** e filosofia dello **sviluppo 🍦 Vanilla JS** senza framework esterni.
-
-👉 ⚙️ **[Capitolo 2 :<br>Architettura e Funzionamento<br>( *Bunker Mode* 🛡️📦 ) ](2-funzionamento)**
- - 🔀🎛️ Flussi logici di **intercettazione, crittografia AES-GCM** del Vault e logica dei timeout di rete.
-
-👉 💡 **[Capitolo 3 :<br>Note Finali ed Esempi di Utilizzo nella PA](3-utilizzo)**
- - 🏛️📵 Casi d'uso reali per la **digitalizzazione degli Enti Locali** e gestione dei servizi offline sul territorio.
-
-👉 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.x+](4-vantaggi-pa)**
- - 🍃 **Studio comparativo sul risparmio economico** 💰, indipendenza tecnologica 🇮🇹 ( No Vendor Lock-in 🚫🔒 ) e 🛡️💾**sicurezza dei dati dei cittadini.** 👥
-
-👉 🔥 **[Capitolo 4 :<br>La Prova del Battesimo di Fuoco<br>( *Debug & Log* 🐞📊 )](5-collaudo-devtools)**
- - Telemetria di **console, log** ( `📦🛡️`, `📦🔓`, ... ) e diagrammi di sequenza per la **gestione delle emergenze.** 📊🚨
-
-👉 🛡️ **[Capitolo 5 :<br>Paradigma Difensivo Avanzato<br>e Logiche di Autodifesa](6-paradigma-difensivo)**
- - 🛠️🌐 Ingegneria inversa del rischio applicata al web.    
-🟥⚔️ **Analisi dei vettori d'attacco** client-side, mitigazione del tampering e protocolli di 🧽 **Zeroization ( Purga Atomica 💣💥 ).**
-
-👉 📑 **[Capitolo 6 :<br>Determina di Adozione Immediata](7-determina)**
- - 🏛️💼 Modello documentale pronto ed esecutivo per i **dirigenti della Pubblica Amministrazione.**
-
-👉 🧞 **[Capitolo 7 :<br>Estensione Architetturale Zero-Trust 🔐](8-architettura-di-transito)** & 🧞‍♀️ **[Sezione B](8-Architettura-di-Transito-Sezione-B)**
- - 🌀🧪 **Concept: architetturale e framework di sicurezza** per le **Pubbliche Amministrazioni** 🏛️ intenzionate ad adottare il modello.
-
-👉 🏛️🚨 **[Capitolo 8 : Protezione PA](9-protezione-della-pa)**
- - 📖 Disciplinare Tecnico di **Tutela dell'Ente con linee guida** 📑 per Affidamenti Esterni. 🏢
-
-👉 🚀☢️ **[Capitolo 9 :<br>La Difesa Oltre il Confine 🛰️](PoC-oltre-il-confine)**
- - 🌀🧪 **Concept: Sistema di difesa attiva** progettato per operare in modalità *Out-of-Sandbox* 🔝🫙 per la **salvaguardia dell'integrità del framework :**   
-**Panzer v7.x+ 🪖**
-
-👉 🏛️🔮 **[PA Futuro Digitale](PA-Futuro-Digitale)**
- - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
-
-👉 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
--  🌀🪖 Advanced Military UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
-
-👉 🛡️🪖 **[Capitolo 11 :<br>⚙️🛠️ Dal Hacking alla Difesa](11_Difesa_Mentalita_PurpleTeam)** 
--  🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale**
