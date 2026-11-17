@@ -1,6 +1,6 @@
 ![LOGO](https://img.shields.io/badge/Capitolo_:-Legislativo-1f4e79)
 
-# 📄 Capitolo 1 : <br> Introduzione al 🪖 Core Panzer v7.x+
+# 📄 Capitolo 1 : <br> Introduzione al 🪖 Core Panzer v7.9.16+
 
 > [!NOTE]
 > 📚🏛️ **Documenti Semplificati** <br> **( RTD / Dipendenti PA ) :**
@@ -13,7 +13,7 @@
 
 - ⚙️🌐 La stragrande maggioranza delle applicazioni web della **Pubblica Amministrazione** fallisce o restituisce errori bloccanti non appena la connessione internet dell'ufficio subisce un micro-taglio, un rallentamento o fenomeni di captive portal ( 🤥 *Lie-Fi* ). 
 
-- ⚙️🪖 Il Core **Panzer v7.x+** , nasce per dimostrare che è possibile programmare interfacce pubbliche resilienti che **non crashano mai 🚫💥**, spostando il baricentro dell'applicazione e delle routine di sicurezza direttamente sul client ( *edge computing* ), azzerando il debito tecnologico e blindando l'integrità del dato contro ogni profilo di minaccia.
+- ⚙️🪖 Il Core **Panzer v7.9.16+** (supportato da SDK v2.3.7 e App v2.4.2), nasce per dimostrare che è possibile programmare interfacce pubbliche resilienti che **non crashano mai 🚫💥**, spostando il baricentro dell'applicazione e delle routine di sicurezza direttamente sul client ( *edge computing* ), azzerando il debito tecnologico e blindando l'integrità del dato contro ogni profilo di minaccia.
 
 ---
 ## 💡 PWA e Service Worker, Spiegati in Parole Semplici :
@@ -27,12 +27,12 @@
 
 <details>
 <summary><b>🔹 ⚙️🚷 Cos'è il Service Worker ( SW ) e l'Erogazione Polimorfa 🎭 :</b></summary>
-<br>È un "operatore invisibile" che lavora in background nel browser del dipendente, agendo come un vero e proprio Proxy di rete isolato. Dalla versione <b>🪖 Panzer v7.6+</b>, questo assistente esegue un'<b>Erogazione Polimorfa 🎭</b> basata su profili hardware : misura istante per istante la qualità della connessione, commuta istantaneamente sul cassetto blindato locale (<b>Stale-While-Revalidate</b>) in caso di degrado e applica il protocollo di sicurezza <b>"🕳️ Black-Hole"</b> per la sterilizzazione forense di ogni eccezione operativa.
+<br>È un "operatore invisibile" che lavora in background nel browser del dipendente, agendo come un vero e proprio Proxy di rete isolato. Dalla versione <b>🪖 Panzer v7.x+</b>, questo assistente esegue un'<b>Erogazione Polimorfa 🎭</b> basata su profili hardware : misura istante per istante la qualità della connessione, commuta istantaneamente sul cassetto blindato locale (<b>Stale-While-Revalidate</b>) in caso di degrado e applica il protocollo di sicurezza <b>"🕳️ Black-Hole"</b> per la sterilizzazione forense di ogni eccezione operativa.
 </details>
 
 <details>
 <summary><b>🔹 🔬🧬 Cos'è la SW Forensics e il DNA Check:</b></summary>
-<br>È il sistema di controllo interno del Service-Worker che analizza scientificamente ogni file ricevuto dalla rete prima di memorizzarlo o mostrarlo all'utente. <br> Come un reparto di scientifica digitale, ne verifica la dimensione minima e la firma binaria reale ( <i>Magic Numbers Hex</i> ). <br> Se un file è corrotto, tronco o alterato da reti 🛜 Wi-Fi pubbliche difettose, il Service-Worker lo blocca d'ufficio per impedire il malfunzionamento dell'interfaccia.
+<br>È il sistema di controllo interno del Service-Worker che analizza scientificamente ogni file ricevuto dalla rete prima di memorizzarlo o mostrarlo all'utente. <br> Come un reparto di scientifica digitale, ne verifica la dimensione minima (con sbarramenti estesi fino a 50MB) e la firma binaria reale ( <i>Magic Numbers Hex</i> ). <br> Se un file è corrotto, tronco o alterato da reti 🛜 Wi-Fi pubbliche difettose, il Service-Worker lo blocca d'ufficio per impedire il malfunzionamento dell'interfaccia.
 </details>
 
 ***
@@ -46,9 +46,9 @@
 
 <details>
 <summary><b>🔹 🛡️🔐 Massimi Standard di Sicurezza dei Dati ( CAD ) :</b></summary>
-<br>In linea con i requisiti del Codice dell'Amministrazione Digitale, da Panzer v7.3+ implementa la protezione locale tramite algoritmo di cifratura simmetrica <b>🔑 AES-GCM a 256 bit</b>. Le chiavi crittografiche sono isolate nella memoria RAM volatile del browser e i canali operativi sono protetti da un meccanismo di <i>🐺🐤 Watchdog Canary</i>. Al termine di ogni elaborazione, i buffer binari vengono bonificati forzatamente ( <code>Uint8Array.fill(0)</code> ) per azzerare il rischio di ispezione della memoria.
+<br>In linea con i requisiti del Codice dell'Amministrazione Digitale, la versione corrente introduce il meccanismo di <b>🔑 Pin-Protected Key Wrapping (PBKDF2 + AES-GCM)</b>: la Master Key non è solo non esportabile in RAM, ma viene cifrata a riposo su IndexedDB tramite un pacchetto protetto (<code>wrapped_master_key</code>) derivato dai byte del PIN dell'operatore (100.000 iterazioni PBKDF2, SHA-256). I flussi di sessione e il timer di inattività a 10 minuti sono gestiti dal modulo <i>PanzerVaultManager</i>. Al termine di ogni elaborazione, i buffer binari vengono bonificati forzatamente ( <code>Uint8Array.fill(0)</code> ) per azzerare il rischio di ispezione della memoria.
 <br>
-<b>NOVITÀ 🪖 v7.6+ :</b> Il sistema adotta il protocollo di sterilizzazione degli errori ( 🕳️ Black-Hole ), che annulla l'esposizione di stack trace, impedendo attacchi di <i>🏴‍☠️ side-channel profiling</i>.
+<b>NOVITÀ 🪖 v7.6+ / v7.9.16+ :</b> Il sistema adotta il protocollo di sterilizzazione degli errori ( 🕳️ Black-Hole ), che annulla l'esposizione di stack trace, impedendo attacchi di <i>🏴‍☠️ side-channel profiling</i>.
 </details>
 
 <details>
