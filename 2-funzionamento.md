@@ -1,15 +1,15 @@
-![LOGO](https://img.shields.io/badge/-⚙️🪖_FrameWork_CORE_PANZER_v7.x%2B-4f4f00)
+![LOGO](https://img.shields.io/badge/-⚙️🪖_FrameWork_CORE_PANZER_v7.9.16%2B-4f4f00)
 ![LOGO](https://img.shields.io/badge/Capitolo_:-Technico-af0000)
 
 # ⚙️ Capitolo 2 : Architettura e Funzionamento <br> ( 🧐 Sotto il cofano )
 
-- Il funzionamento del Motore <br>🪖 *Panzer v7.x+ (v2.x SDK)* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"** e su pilastri di sicurezza 🔐 "Zero-Trust" progettati per garantire la massima tolleranza ai guasti.
+- Il funzionamento del Motore <br>🪖 *Panzer v7.9.16+ (SDK v2.3.7 / App v2.4.2)* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"** e sul nuovo meccanismo di **Pin-Protected Key Wrapping (PBKDF2 + AES-GCM)** progettato per garantire la massima tolleranza ai guasti e protezione dei dati della PA.
 
 > [!NOTE]
 > 🔀🎭 Il **Regolatore di Flusso Polimorfo** si attiva a ogni singola richiesta dell'utente tramite la routine `assegnaFlussoPolimorfo`, decidendo in tempo reale se instradare la richiesta via `Network-First` o `Stale-While-Revalidate` ( **SWR** ) in base ai *profili hardware* estratti da `getNetworkProfile`.
 
 > [!WARNING]
-> 🚨 In caso di fallimento del test crittografico a runtime sul Canary Data (`CONFIG.vaultCanaryText`) all'interno di `deepVaultValidation`, il Service Worker attiva la routine distruttiva di Emergency Wipe e `Destroy_ALL_Caches`, cancellando l'intera stiva per prevenire violazioni di tipo Cache Poisoning o corruzioni strutturali.
+> 🚨 In caso di fallimento del test crittografico a runtime sul Canary Data o di 3 tentativi errati di inserimento PIN nel modulo `PanzerVaultManager`, il Service Worker attiva la routine distruttiva di Emergency Wipe e `Destroy_ALL_Caches`, cancellando l'intera stiva per prevenire violazioni di tipo Cache Poisoning o corruzioni strutturali.
 >
 > ⚠️ **Configurazione**: L'algoritmo esegue campionamenti RTT e downlink tramite `navigator.connection`. Non disabilitare le API di telemetria di rete.
 
@@ -17,7 +17,7 @@
 
 ## ⚖️ Analisi Comparativa: 
 - Standard Minimi di Sicurezza
-  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.x+
+  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.16+
 
 
 ```mermaid
@@ -46,17 +46,17 @@ graph LR
     PA --> PA_TELE[📊 Telemetria e Log]:::pa
     PA_TELE --> PA_TELE_VULN[💬 Log di debug dispersi e attivi in produzione<br>Briciole di pane informative per reverse engineering]:::pa
 
-    %% Ramo Architettura Panzer v7.x+
-    ROOT --> PZ[🪖 Motore Panzer v7.x+<br>Architettura Zero-Trust Resiliente]:::panzer
+    %% Ramo Architettura Panzer v7.9.16+
+    ROOT --> PZ[🪖 Motore Panzer v7.9.16+<br>Architettura Zero-Trust Resiliente]:::panzer
     
     PZ --> PZ_MEM[🧠 Gestione Memoria Volatile]:::panzer
-    PZ_MEM --> PZ_MEM_SEC[🔐 <b>Zero-Trust Memory:</b> Sovrascrittura dei buffer<br>con fill = 0 e purga atomica ☢️ immediata dei dati]:::panzer
+    PZ_MEM --> PZ_MEM_SEC[🔐 <b>Pin-Protected Key Wrapping:</b> Master Key protetta a riposo<br>tramite PBKDF2 + AES-GCM e purga atomica ☢️ dei buffer]:::panzer
     
     PZ --> PZ_NET[🌐 Resilienza di Rete]:::panzer
     PZ_NET --> PZ_NET_SEC[🛡️ <b>Offline Bunker Mode:</b> Dynamic Adaptive Network Resiliency<br>con UI di fallback e protocollo 🕳️ Black Hole]:::panzer
     
     PZ --> PZ_INTEG[📦 Integrità Applicativa]:::panzer
-    PZ_INTEG --> PZ_INTEG_SEC[🔍 <b>Validazione Binaria</b>: Controllo tramite Magic Numbers<br>e ispezione stream PDF per impedire la manipolazione]:::panzer
+    PZ_INTEG --> PZ_INTEG_SEC[🔍 <b>Validazione Binaria</b>: Controllo tramite Magic Numbers<br>e ispezione stream PDF fino a 50MB]:::panzer
 
     PZ --> PZ_TELE[📊 Telemetria e Log]:::panzer
     PZ_TELE --> PZ_TELE_SEC[⚙️ <b>Telemetria Forense & Sterilizzazione Log 🕳️🏴‍☠️</b>]:::panzer
@@ -189,7 +189,7 @@ Ispezione chirurgica degli ultimi byte (`maxFooterBytes`) per intercettare attac
 <details>
 <summary><b>🔹 🪵 FASE 3 (CORPO) : Analisi Profonda PDF & DecompressionStream :</b></summary>
 <br>
-🕵️ Ispezione euristica eseguita sui PDF. Include la decompressione nativa degli stream compressi (`/flatedecode`, `/lzwdecode` ecc.) tramite l'API `DecompressionStream` (con protezione anti-decompression bomb fino a 50 MB) e la ricerca di pattern malevoli (`/javascript`, `/js`, `/launch`, `/openaction` ecc.).
+🕵️ Ispezione euristica eseguita sui PDF (estesa fino a 50 MB). Include la decompressione nativa degli stream compressi (`/flatedecode`, `/lzwdecode` ecc.) tramite l'API `DecompressionStream` (con protezione anti-decompression bomb) e la ricerca di pattern malevoli (`/javascript`, `/js`, `/launch`, `/openaction` ecc.).
 </details>
 
 <details>
@@ -258,46 +258,26 @@ graph LR
 ```
 
 ***
-### 📦 Gestione dei Magazzini e della Memoria ( Crittografia AES-GCM & Vault ) :
+### 📦 Gestione dei Magazzini e della Memoria ( Key Wrapping & Vault ) :
 
 - ⚙️ Il sistema opera una separazione netta dello storage logico locale, protetto da crittografia hardware-assisted e IndexedDB (`PWA_Vault`):
 
 > [!IMPORTANT]
-> ➡️ **Sicurezza Volatile in RAM & Protocollo Black-Hole 🕳️ :**
+> ➡️ **Sicurezza Volatile in RAM & Pin-Protected Key Wrapping :**
 >
-> - 🔑 La **Master Key** (`master_key`) è un'istanza crittografica non esportabile **( extractable: false )** salvata in IndexedDB e isolata in RAM volatile.
-> - 🕳️ **Protocollo Black-Hole ( dalla v7.6+ 🪖 ) :** Ogni anomalia runtime viene catturata tramite `createCleanError`, rimuovendo gli stack trace per prevenire reverse engineering.
+> - 🔑 La **Master Key** non risiede più in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** con 100.000 iterazioni, SHA-256).
+> - 🕳️ **Protocollo Black-Hole :** Ogni anomalia runtime viene catturata tramite `createCleanError`, sterilizzando gli stack trace per prevenire reverse engineering.
 > - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣: I buffer temporanei di transito e cifratura (`encryptBlob`, `decryptBuffer`) vengono sovrascritti forzatamente tramite `.fill(0)` 🧹 (Anti-Memory Inspection).
 
 <details>
-<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.x+`)</b></summary>
+<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.16+`)</b></summary>
 <br>Area protetta per i file core e d'infrastruttura. Le risorse subiscono cifratura simmetrica AES-GCM a 256 bit. In lettura offline, il Service Worker decifra al volo, bonifica la RAM e serve il file con header personalizzati.
 </details>
 
 <details>
-<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.x+`)</b></summary>
+<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.16+`)</b></summary>
 <br>Area sussidiaria per risorse utente dinamiche, vincolate al Time-To-Live (TTL) di 7 giorni (`CONFIG.userCacheTTL`).
 </details>
-
-```mermaid
-%%{init: { 
-  'theme': 'base', 
-  'themeVariables': { 
-    'pie1': '#0066CC', 
-    'pie2': '#768A9E', 
-    'pie3': '#A60000',
-    'pieTitleTextSize': '18px',
-    'pieTitleTextColor': '#FFF',
-    'pieSectionTextColor': '#FFF',
-    'pieLegendTextColor': '#FFF',
-    'pieLegendTextSize': '14px'
-  }
-}}%%
-pie title Allocazione Storage Client ( Quote Indicative )
-    "📦🛡️ CONFIG.cacheName (Bunker Cifrato v7.x+) ~55%" : 55
-    "📦🔓 CONFIG.userCacheName (Magazzino Volatili) ~35%" : 35
-    "🚨 Buffer di Sicurezza (QuotaExceededError Reserve) ~10%" : 10
-```
 
 ***
 ### 🧬 Routine di Factory Reset, Messaggistica Frontend e Re-Installazione Totale (Canary Check)
@@ -309,33 +289,11 @@ Il motore implementa una logica di tolleranza ai guasti di tipo distruttivo-rige
 </details>
 <details>
 <summary><b>🔹🗄️🔥 Tabula Rasa Immediata & Evacuazione Core:</b></summary>
-<br>In caso di aggiornamento radicale o violazione (`Destroy_ALL_Caches` / `CoreAssets_Destroy_Caches`), il sistema purga i database e invia un broadcast `CORE_UPDATE_RELOAD` a tutti i client.
+<br>In caso di aggiornamento radicale o violazione (`Destroy_ALL_Caches`), il sistema purga i database e invia un broadcast `CORE_UPDATE_RELOAD` a tutti i client.
 </details>
-<details>
-<summary><b>🔹 🏗️⚙️ Gestione QuotaExceededError:</b></summary>
-<br>Se lo storage si satura, `QuotaExceeded_User_Assets` avvia la pulizia automatica del magazzino volatile (`cleanUserCache(true)`) per preservare il Bunker.
-</details>
-
-```mermaid
-graph LR
-    A[💻 Avvio PWA / ⚙️ SW Activate] --> B(🕵️‍♂️ deepVaultValidation)
-    B --> C{🐤🛡️ Canary Loopback Test}
-    
-    C -->|🛡️✅ VALIDATO| D[🗄️ Vault Sbloccato & encryptionKey attiva]
-    D --> E[🔐 Erogazione e Decrittazione AES-GCM Sicura]
-    
-    C -->|❌ FALLITO / MANOMESSO| F[🚨 SECURITY BREACH INTEGRITY]
-    F --> G[🧹 Wipe Totale Cache & IndexedDB PWA_Vault]
-    G --> H[📢 postMessage Broadcast `CORE_UPDATE_RELOAD`]
-    H --> I[🔄 Forzatura Refresh Frontend / Re-Installazione]
-
-    style D fill:#70ad47,stroke:#fff,color:#fff
-    style F fill:#c00000,stroke:#fff,color:#fff
-    style G fill:#ffc000,stroke:#000,color:#000
-```
 
 ***
-## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.x+)
+## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.16+)
 
 ```mermaid
 graph TD
