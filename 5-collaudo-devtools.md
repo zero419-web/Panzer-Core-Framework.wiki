@@ -2,7 +2,7 @@
 
 # 🔥 Capitolo 4 : La Prova del Battesimo di Fuoco <br> ( Debug & Log 🐞📊 )
 
-Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.x+* all'interno delle infrastrutture della Pubblica Amministrazione richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 )**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ).
+Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.16+* all'interno delle infrastrutture della Pubblica Amministrazione richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 )**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ).
 
 > [!WARNING]
 > ➡️ **Falsi Positivi in Debug**:
@@ -12,8 +12,8 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.x+* all'interno d
 > Non disabilitare le API di rete (`navigator.connection`).
 
 > [!CAUTION]
-> 🛑 **NOTA : ⚙️🪖 Panzer v7.x+** : Non alterare la variabile di runtime `encryptionKey` o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
-> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione o il fallimento del canarino come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
+> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.16+** : Non alterare la variabile di runtime `encryptionKey`, il pacchetto `wrapped_master_key` o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
+> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino o l'errore nel modulo `PanzerVaultManager` come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
 
 ***
 
@@ -24,7 +24,7 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.x+* all'interno d
 <summary><b>🔹📄 Log</b></summary>
 <br>
 
-| Alcuni esempi di Log di Console ( SW Core Panzer v7.x+ ⚙️🪖) | ▶️ Innesco Operativo |
+| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.16+ ⚙️🪖) | ▶️ Innesco Operativo |
 | :--- | :--- |
 | `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo validazione DNA Check e salvataggio in cache. |
 | `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM al volo in RAM e bonifica buffer. |
@@ -37,12 +37,12 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.x+* all'interno d
 | `⚠️ SW: ErrorPage B64 Not Blob...` | Fallback su icona SVG Base64 interna in `generateErrorPage`. |
 | `🗄️🚨 SW: INTEGRITÀ CRITTOGRAFICA FALLITA! - Avvio distruzione Dati...` | Fallimento test Canary Loopback (`VAULT_SECURITY_BREACH_INTEGRITY`). |
 | `🗄️🔥 SW: Tabula rasa completata con successo.` | Completamento purga atomica di cache e database `PWA_Vault`. |
-| `⚠️💣 ANOMALIA CRITICA: Vault compromesso, chiave sparita!` | Database `PWA_Vault` esistente ma record `master_key` assente. |
+| `⚠️💣 ANOMALIA CRITICA: Vault compromesso, pacchetto PIN sparito!` | Database `PWA_Vault` esistente ma record `wrapped_master_key` assente. |
 | `❌🛡️ SW: Errore durante la cifratura del file.` | Eccezione in `encryptBlob` con azzeramento immediato dei buffer RAM. |
 | `❌🛡️ SW: Fallimento decrittazione.\nDati non integri o chiave errata.` | Solleva `VAULT_LOCKED_DECRYPTION` in `decryptBuffer`. |
 | `📜📦 SW: TTL Scaduto, Del: ${request.url}` | Rimozione automatica risorse non cifrate oltre `CONFIG.userCacheTTL`. |
 | `🧹 SW: UserCache svuotata, recupera spazio critico.` | Eseguita da `cleanUserCache(true)` su `QuotaExceededError`. |
-| `🔑 SW: Primo avvio, inizializzazione chiave...` | Generazione nuova `CryptoKey` AES-GCM 256-bit (`extractable: false`). |
+| `🔑 SW: Inizializzazione pacchetto wrapped_master_key (PBKDF2)...` | Derivazione e wrapping sicuro della Master Key tramite PIN operatore. |
 | `🛡️🔍 SW: Check di Sicurezza...` | Avvio verifica `deepVaultValidation()` all'attivazione. |
 | `🛡️✅ SW: Integrità Bunker confermata.` | Test crittografico sul canarino (`vaultCanaryText`) superato. |
 | `⚠️🛡️Security Violation: 🗄️🚫 Vault Error...` | Risposta HTTP `403` restituita quando il caveau è bloccato (`VAULT_LOCKED_NO_KEY`). |
@@ -88,7 +88,7 @@ Durante il download o la cifratura degli asset pesanti la scrittura (`cache.put`
 <details>
 <summary><b>🔹🗄️🚨💣 `VAULT_SECURITY_BREACH_INTEGRITY` ( Purga Atomica ☢️ )</b></summary>
 <br>
-🔹 ❗ Causa : Rilevata alterazione strutturale dei byte della chiave master 🔑, fallimento del test crittografico di decrittazione sul Canary Data (`CONFIG.vaultCanaryText`), oppure assenza confermata del record `master_key` da IndexedDB dopo i 3 tentativi adattivi (`MAX_RETRIES = 3`).
+🔹 ❗ Causa : Rilevata alterazione strutturale dei byte della master key protetta da PIN (`wrapped_master_key`), fallimento del test crittografico di decrittazione sul Canary Data (`CONFIG.vaultCanaryText`), oppure assenza confermata del record da IndexedDB dopo i 3 tentativi adattivi (`MAX_RETRIES = 3`).
 <br><br>
 🔹 ✅ Azione del software ( Tabula Rasa & Reset ☢️🔄 ) : Il Service-Worker attiva il protocollo distruttivo immediato (`Destroy_ALL_Caches("VAULT_COMPROMISED")`) :
 <br>
@@ -137,7 +137,7 @@ sequenceDiagram
 <br><br>
 🔹 <b>✅ Risultato atteso :</b>
 <br>
-Il Service-Worker si riavvia con `lastVaultCheck = 0`, esegue `verifyVaultIntegrity()` -> `deepVaultValidation()`, estrae la 🔑 chiave intatta dal disco e convalida il canarino.
+Il Service-Worker si riavvia, esegue `verifyVaultIntegrity()` -> `deepVaultValidation()`, gestisce correttamente lo sblocco tramite PIN operatore (`PanzerVaultManager`) se richiesto e convalida il canarino.
 <br>
 L'applicazione si avvia normalmente senza alcun errore crittografico.
 </details>
@@ -158,12 +158,12 @@ La scrittura dei file pesanti solleva `QuotaExceededError`, intercettato da `Quo
 </details>
 
 <details>
-<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( NOVITÀ dalla v7.x+ 🪖 )</b></summary>
-<br>🔹 <b>Obiettivo Forense :</b> Verificare la reazione autonoma del <b>Service-Worker</b> in caso di <b>🔑❌💾 Rimozione dolosa della chiave master dal disco</b>, distinguendo tra rallentamenti hardware ( I/O Throttle ) e attacchi reali.
+<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.16+ 🪖 )</b></summary>
+<br>🔹 <b>Obiettivo Forense :</b> Verificare la reazione autonoma del <b>Service-Worker</b> in caso di <b>🔑❌💾 Rimozione dolosa del pacchetto wrapped_master_key dal disco</b>, distinguendo tra rallentamenti hardware ( I/O Throttle ) e attacchi reali.
 <br><br>
 🔹 <b>Procedura Operativa di Test :</b>
 <br>1. Nei DevTools di Chrome, navigare nel pannello <b>Application</b> -> <b>IndexedDB</b> -> `PWA_Vault` -> `keys`.
-<br>2. Selezionare il record <code>master_key</code> e premere il tasto <b>Canc</b>.
+<br>2. Selezionare il record <code>wrapped_master_key</code> e premere il tasto <b>Canc</b>.
 <br>3. In <b>Service-Workers</b>, cliccare su <b>Stop</b> per forzare il kill del processo e la purga della RAM.
 <br>4. Ricaricare la pagina con <b>`F5`</b>.
 <br><br>
@@ -174,17 +174,17 @@ Il sistema isola lo stato in due scenari :
 <br><br>
 🧱 <b>SCENARIO A ( Falso Positivo - I/O Stress ) :</b> Se l'I/O del dispositivo è bloccato, lo 🌡️🛡️ Scudo Termico vince la gara (`THERMAL_SHIELD_TIMEOUT`). Il Panzer solleva `VAULT_TEMPORARILY_LOCKED` attivando il <b>Bunker Shield ( Blocco HTTP 403 )</b> per congelare la sessione a scopo cautelativo, <b>MA NON esegue la purga ⛔💣</b>, preservando l'integrità dei dati cifrati in attesa di ripristino stabilità.
 <br><br>
-💥 <b>SCENARIO B ( Vero Attacco - I/O Stabile ) :</b> Se il canale risponde istantaneamente (<code>isIOStable = true</code>) confermando l'assenza della chiave per tutti e 3 i tentativi, l'anomalia dolosa è confermata al 100% 🚨 e il protocollo scatta immediatamente :
+💥 <b>SCENARIO B ( Vero Attacco - I/O Stabile ) :</b> Se il canale risponde istantaneamente confermando l'assenza del pacchetto PIN per tutti e 3 i tentativi, l'anomalia dolosa è confermata al 100% 🚨 e il protocollo scatta immediatamente :
 <br>• <b>Attivazione Black-Hole 🕳️ :</b> Sterilizzazione forense degli errori tramite <code>createCleanError()</code> (stack trace rimosso) e timing noise anti-profilazione.
 <br>• <b>💣 Purga Atomica Immediata :</b> Esegue <code>Destroy_ALL_Caches("VAULT_COMPROMISED")</code> e <code>indexedDB.deleteDatabase("PWA_Vault")</code>.
-<br>• <b>Bonifica & Blocco :</b> Azzeramento <code>encryptionKey = null</code>, broadcast <code>CORE_UPDATE_RELOAD</code> ai client e blocco delle richieste protette con <code>HTTP 403 Forbidden</code>.
+<br>• <b>Bonifica & Blocco :</b> Azzeramento chiavi volatili, broadcast <code>CORE_UPDATE_RELOAD</code> ai client e blocco delle richieste protette con <code>HTTP 403 Forbidden</code>.
 </details>
 
 <details>
 <summary><b>🔹4. 🪱🔑 Test di Violazione per Chiave Corrotta ( 💉 Iniezione di Codice ) :</b></summary>
-<br>🔹 Verifica la reazione se i byte della chiave vengono manipolati dall'esterno.
+<br>🔹 Verifica la reazione del motore se i byte del pacchetto protetto da PIN (`wrapped_master_key`) vengono manipolati o alterati dall'esterno.
 <br>
-Poiché la chiave è <b>protetta nativamente in sandbox hardware/software con `extractable: false`</b>, per simulare la corruzione è necessario iniettare un <b>Oggetto sostitutivo fasullo tramite console.</b>
+Per simulare la corruzione strutturale sul disco, è necessario iniettare un <b>Oggetto di cifratura fasullo tramite console.</b>
 <br><br>
 🔹 Nei DevTools, posizionati sulla scheda <b>Console</b>
 <br><br>
@@ -192,7 +192,7 @@ Poiché la chiave è <b>protetta nativamente in sandbox hardware/software con `e
 <br>
 Se la console blocca l'incolla 🚫📋, <b>digita manualmente a schermo</b> la stringa <b>`consenti incolla`</b> ( o <b>`allow pasting`</b> se il browser è in inglese ) e premi <b>Invio</b>.
 <br><br>
-🔹 Copia e incolla il seguente script d'iniezione e premi <b>Invio</b> :
+🔹 Copia e incolla il seguente script d'iniezione aggiornato e premi <b>Invio</b> :
 <br>
 
 ```javascript
@@ -200,9 +200,10 @@ let req = indexedDB.open("PWA_Vault", 1);
 req.onsuccess = function(e) {
     let db = e.target.result;
     let tx = db.transaction("keys", "readwrite");
-    let putReq = tx.objectStore("keys").put({ finta_chiave: "dati_corrotti_12345" }, "master_key");
+    // Iniezione di un payload cifrato PBKDF2/AES-GCM corrotto per il key wrapping
+    let putReq = tx.objectStore("keys").put({ salt: "falso_salt", iv: "falso_iv", ciphertext: "dati_corrotti_pin_wrapped" }, "wrapped_master_key");
     putReq.onsuccess = function() {
-        console.log("🪱🔑🎯 Chiave corrotta iniettata con successo nel DB!");
+        console.log("🪱🔑🎯 Pacchetto PIN Wrapped corrotto iniettato con successo nel DB!");
         db.close();
     };
 };
@@ -228,7 +229,7 @@ req.onsuccess = function(e) {
 
 [↩ Torna alla Home](home) 🏠
 
-👈 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7+](4-vantaggi-pa)**
+👈 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.9.16+](4-vantaggi-pa)**
  - 🍃 Studio comparativo sul risparmio economico, indipendenza tecnologica (No Vendor Lock-in 🚫🔒) e sicurezza dei dati dei cittadini.
 
 👉 🛡️ **[Capitolo 5:<br>Paradigma Difensivo Avanzato<br>e Logiche di Autodifesa](6-paradigma-difensivo)**
