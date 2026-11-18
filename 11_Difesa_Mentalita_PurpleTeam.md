@@ -3,8 +3,8 @@
 # 🛡️🪖 **Capitolo 11 :** 
 - 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale. 🛡️🏛️**
 
-## ⚙️ Il funzionamento sotto il cofano del **🪖 Panzer-Core-Framework** 
-- non nasce da semplici checklist teoriche, ma da una rigorosa dottrina di **🟪 Purple Teaming**. Questo capitolo documenta formamente come i classici paradigmi di attacco, manipolazione della memoria e intrusione a basso livello ( *noti nel mondo del malware writing e del game hacking* ) siano stati intercettati e convertiti in routine di hardening nativo in *Vanilla JS* per la tutela del dato pubblico.
+## ⚙️ Il funzionamento sotto il cofano del **🪖 Panzer-Core-Framework v7.9.16+** 
+- non nasce da semplici checklist teoriche, ma da una rigorosa dottrina di **🟪 Purple Teaming**. Questo capitolo documenta formalmente come i classici paradigmi di attacco, manipolazione della memoria e intrusione a basso livello ( *noti nel mondo del malware writing e del game hacking* ) siano stati intercettati e convertiti in routine di hardening nativo in *Vanilla JS* per la tutela del dato pubblico.
 
 ---
 
@@ -35,19 +35,19 @@
 
 - 🪝⌨️ I Keylogger e i software di **🚮 Memory Scraping** si affidano alla persistenza dei dati sensibili in chiaro all'interno dello **storage locale o nei cicli volatili della RAM** in attesa che intervenga il *Garbage Collector.*
 
-   - ⚙️🪖 Il motore Panzer risponde applicando un approccio *Zero-Knowledge* e contromisure a tolleranza distruttiva-rigenerativa :
+   - ⚙️🪖 Il motore Panzer v7.9.16+ risponde applicando un approccio *Zero-Knowledge* potenziato e contromisure a tolleranza distruttiva-rigenerativa :
 
-      - **✅ Isolamento della Master Key :** 🫙🔑 La chiave crittografica simmetrica **AES-GCM a 256 bit** è instanziata in modalità non esportabile ( `extractable: false` ), blindata nello stato di runtime e segregata tramite le *Structured Clone API*.
+      - **✅ Pin-Protected Key Wrapping & Master Key Isolation :** 🫙🔑 La chiave crittografica simmetrica **AES-GCM a 256 bit** non risiede in chiaro su IndexedDB, ma è protetta a riposo dal pacchetto cifrato `wrapped_master_key` derivato dai byte del PIN dell'operatore tramite **PBKDF2 (100.000 iterazioni, SHA-256)**, venendo istanziata in RAM in modalità non esportabile (`extractable: false`) e gestita tramite il ciclo di validazione del `PanzerVaultManager`.
 
       - **✅ Sterilizzazione dei Log ( Anti-Profiling ❌🏴‍☠️ ):** Ogni anomalia a runtime o fallimento del canarino 🐤 ( `CONFIG.vaultCanaryText` ) attiva l'intercettore globale. Gli stack trace vengono interamente sterilizzati e incapsulati in un oggetto `SecurityOrchestrationError` anonimo privo di metadati diagnostici. Non vengono lasciate "briciole di pane" informative all'attaccante.
 
-      - **✅ 🧽 Protocollo di Zeroization ( Purga Atomica 💣 ):** Al minimo riscontro di manomissione o alterazione della chiave, scatta il reset atomico parallelo. **Il Service Worker cancella istantaneamente le cache del Bunker** ( `CONFIG.cacheName` 🔒📦), del Magazzino volatile ( 🔓📦 `CONFIG.userCacheName` ) e l'intera struttura di `IndexedDB` ( `PWA_Vault` 🗄️ ).
+      - **✅ 🧽 Protocollo di Zeroization ( Purga Atomica 💣 ):** Al minimo riscontro di manomissione o alterazione strutturale del caveau, scatta il reset atomico parallelo. **Il Service Worker cancella istantaneamente le cache del Bunker** ( `CONFIG.cacheName` 🔒📦), del Magazzino volatile ( 🔓📦 `CONFIG.userCacheName` ) e l'intera struttura di `IndexedDB` ( `PWA_Vault` 🗄️ ).
 
       - **✅ Bonifica Ermetica della RAM :** All'interno dei blocchi di chiusura perentori `finally`, tutti i buffer temporanei allocati in RAM per l'ispezione ( `headBuffer`, `tailBuffer`, `fullBuffer` ) vengono rasi al suolo e sovrascritti fisicamente tramite il metodo nativo `.fill(0)`, *azzerando qualsiasi possibilità di recupero forense tramite dump della memoria volatile.*
 
 ---
 
-### ⚖️ Sintesi di Trincea : 🏛️ Standard PA vs 🪖 Architettura Panzer v7.x+
+### ⚖️ Sintesi di Trincea : 🏛️ Standard PA vs 🪖 Architettura Panzer v7.9.16+
 
 - ⚙️ Mentre il software commerciale standard per la PA 🏛️ mitiga il rischio *ex-post* con 🩹 patch burocratiche lasciando i dati esposti in chiaro nella RAM o bloccando l'interfaccia utente ( errore 404 ❌ ) in caso di blackout di rete, la **mentalità Purple Team 🟪** eleva la resilienza a certezza matematica. 🪖 Il Panzer incassa il colpo sulla piastra frontale dello scudo 🛡️, isola la sessione 🫙, purga la RAM 🧽 e garantisce la longevità istituzionale senza dipendenze esterne sulla ❌⛓️ Supply Chain.
 
