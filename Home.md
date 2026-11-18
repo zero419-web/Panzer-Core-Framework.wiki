@@ -11,7 +11,7 @@
 >    - 🏗️ Il progetto è ottimizzato per l'esecuzione nativa in ambienti basati su motore :
 >       - **🌐 Google Chrome / Chromium ✅** 
 >           - ⚙️ Motore: **js `V8` 🆗**
->       - **🧭 Safari Improved ☑️**
+>       - **🧭 Safari In sperimentazione ☑️**
 > 
 > - ⚠️ **Nota:** Altri motori `js` possono non essere compatibili...
 >
@@ -276,7 +276,7 @@ async function spedisciLogAllEnte(logPayload) {
  * @function stivaLogInCache
  * @async
  * @description 🏛️🔐 Salva il log forense cifrato direttamente nella Cache come risorsa volatile.
- * Inserisce il payload sotto forma di Response binaria cifrata (`encryptBlob`) associata ad un URI fittizio,
+ * Inserisce il payload sotto forma di Response binaria cifrata associata ad un URI fittizio,
  * garantendo la persistenza isolata ed effettuando la bonifica perentoria della RAM.
  * @param {Object} logPayload - Dati strutturati di telemetria e audit da blindare in conformità al CAD.
  */
@@ -306,7 +306,7 @@ async function stivaLogInCache(logPayload) {
 
         const rispostaLog = new Response(blobCifrato, { status: 200, headers: nuoveHeaders });
 
-        // 📥 STIVAGGIO ATOMICO NELLA CACHE COMO RISORSA DI TRANSITO
+        // 📥 STIVAGGIO ATOMICO NELLA CACHE COME RISORSA DI TRANSITO
         await cache.put(logUri, rispostaLog);
 
         // 🧹 BONIFICA PERENTORIA DELLA RAM (Anti-Memory Inspection Protection)
@@ -365,8 +365,8 @@ async function svuotaCodaLogDallaCache() {
             const blobCifrato = await rispostaCifrata.blob();
             
             // 🔓 DECIFRATURA:
-            let blobDecifrato = await decryptBlob(blobCifrato);
-            const bufferDecifrato = await blobDecifrato.arrayBuffer();
+            let blobDecifrato = await decryptBuffer(await blobCifrato.arrayBuffer());
+            const bufferDecifrato = typeof blobDecifrato.arrayBuffer === 'function' ? await blobDecifrato.arrayBuffer() : blobDecifrato;
             
             const decoder = new TextEncoder();
             const stringaLog = new TextDecoder().decode(bufferDecifrato);
@@ -398,14 +398,16 @@ async function svuotaCodaLogDallaCache() {
                 }
             } catch (erroreInvio) {
                 // 🚨 SE CEDE LA RETE DURANTE IL TRANSITO, IL LOG RIMANE SALVO E PROTETTO NELLA RISORSA CACHE
-                originaleConsoleError.apply(console, ["[ 🚨 PA AUDIT - RETRANSMIT NETWORK INTERRUPTED ]", errorelnvio.message]);
+                originaleConsoleError.apply(console, ["[ 🚨 PA AUDIT - RETRANSMIT NETWORK INTERRUPTED ]", erroreInvio.message]);
                 break; 
             } finally {
                 // 🧯 DISATTIVAZIONE MONITOR DI TIMEOUT E DISTRUZIONE MEMORIA RESIDUA
                 clearTimeout(timeoutId);
 
                 // 🧯 PULIZIA MOLECOLARE (Previene attacchi di Cold Boot e ispezione dei segmenti di memoria volatili)
-                new Uint8Array(bufferDecifrato).fill(0);
+                if (bufferDecifrato instanceof ArrayBuffer) {
+                    new Uint8Array(bufferDecifrato).fill(0);
+                }
                 blobDecifrato = null;
             }
         }
@@ -417,25 +419,6 @@ async function svuotaCodaLogDallaCache() {
     }
 
 }
-
-// self.addEventListener('fetch', (event) => { ...
-// 🌐 SEZIONE II: FLUSSO DI INSTRADAMENTO RETE ATTIVA (ONLINE GATEWAY)
-		// const finalStrategy = assegnaFlussoPolimorfo(cached, self.navigator);
-		// const isOnline = await checkRealOnline('fetch');
-		// if (isOnline) {
-			
-			// 🏛️ INNESTO FORMALE DEL CODICE: SVUOTAMENTO CODA LOG IN BACKGROUND
-			// Sfrutta la portante della rete reale confermata da checkRealOnline
-			if (typeof svuotaCodaLogDallaCache === "function") {
-				/**
-				 * @description event.waitUntil estende il ciclo di vita del fetch event,
-				 * consentendo la trasmissione asincrona e la bonifica dei log protetti
-				 * in cache senza causare latenza sul thread di instradamento primario.
-				 */
-				event.waitUntil(svuotaCodaLogDallaCache());
-			}
-
-			// ⚙️ DA QUI IN POI PROSEGUE INALTERATO IL CODICE ORIGINALE...
 ```
 
 </details>
