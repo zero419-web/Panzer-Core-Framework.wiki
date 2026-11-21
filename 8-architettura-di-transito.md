@@ -7,7 +7,7 @@
 >
 >    - 🏗️ **è un Concept Architetturale e Framework di Sicurezza per le Pubbliche Amministrazioni intenzionate ad adottare il Modello.**
 >
->       - 🔃 Last Revision: v8.0
+>       - 🔃 Last Revision: v8.1
 
 ---
 
@@ -1123,7 +1123,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 ## 🧪 6. Pre-Validazione Allegati via Canale Sicuro `MessageChannel` (Frontend Linkage)
 
-- Il frontend delega il controllo strutturale dei file selezionati al Service Worker tramite un **`MessageChannel` isolato e verificato** (`event.origin === self.location.origin`, `event.isTrusted === true`, `trackingId` univoco e timeout di sicurezza), riciclando la funzione del core `isValidBlob` senza esporre dati sensibili fuori dal canale dedicato.
+- Il frontend invia il file al Service Worker tramite **`MessageChannel` isolato** (`VERIFY_ATTACHMENT`), il Service Worker riceve il messaggio validando `event.isTrusted`, `event.origin` e `event.ports[0]`, esegue `isValidBlob()` e risponde su `replyPort` con l'esito (`valid`, `mimeDetected`, `error`), che la UI utilizza per abilitare/bloccare il pulsante di invio e mostrare l'esito.
 
 ---
 
@@ -1384,7 +1384,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 ## 🏎️ 7. Feedback Visivo Adattivo ( *Resilient UI Progress* )
 
-- Il Service Worker invia gli stati di avanzamento tramite `client.postMessage` solo ai client `window` visibili, mentre il ricevitore lato UI verifica rigorosamente l'origine (`event.origin === window.location.origin` e `event.isTrusted`) e applica l'aggiornamento del DOM tramite `requestAnimationFrame`.
+- Il Service Worker invia gli stati di avanzamento tramite `client.postMessage` (`UPLOAD_PROGRESS`) solo ai client `window` visibili, mentre il ricevitore lato UI verifica `event.isTrusted` ed `event.origin === window.location.origin` e utilizza `payload.inviati`, `payload.totali`, `payload.percentuale` e `payload.limiteConcorrenza` per aggiornare barra di stato e profilo di rete.
 
 ---
 
@@ -1529,7 +1529,7 @@ if (navigator.serviceWorker) {
 
 ## 📊 8. Ispezione Forense della Coda Locale (Bunker Cache Inventory)
 
-- Lo scambio di inventario avviene su **`MessageChannel` isolato** con validazione stretta di `origin` e `isTrusted`, restituendo esclusivamente i metadati sanitizzati senza esporre i payload cifrati.
+- La UI invia `GET_BUNKER_INVENTORY` su un **`MessageChannel` isolato**, il Service Worker riceve il messaggio verificando `event.isTrusted`, `event.origin` e `event.ports[0]`, estrae i metadati dalle chiavi in cache (`idPratica`, `tipoModulo`, `timestampStivaggio`) e li invia su `replyPort`; la UI legge `inventario.items` per popolare badge ed elenco.
 
 ---
 
@@ -2404,7 +2404,7 @@ const PANZER_LOCAL_AI_VALIDATOR = Object.freeze({
 
 ## ​🪖👮 11-1. VALUTAZIONE IA LOCALE<br> ZERO-TRUST WITH MP-AI PANZER GUARD 🤖🔐
 
-- Il pattugliamento sul DOM, sui `MutationObserver`, su `fetch` e sul rilevamento DevTools opera nel contesto **UI/Window**, mentre i segnali verso il **Service Worker** transitano su un canale **`MessageChannel`** verificato (`origin` e `isTrusted`).
+- Il pattugliamento sul DOM, sui `MutationObserver`, su `fetch` e sul rilevamento DevTools opera nel contesto **UI/Window**, mentre i segnali verso il **Service Worker** transitano su un canale **`MessageChannel`** verificato (`origin`, `isTrusted` e `nonce` di sessione). Il Service Worker riceve il messaggio, valida i parametri e aggiorna lo stato di guardia in memoria volatile (`PANZER_MPAI_SW_CHANNEL.verifiedSignals`) per consentire/bloccare l'esecuzione del validatore IA `PANZER_LOCAL_AI_VALIDATOR.analizzaContenuto()`.
 
 <details>
 <summary><b>🔹Code Example UI - MP-AI PANZER GUARD (Window Context) 📊🔡</b>
@@ -2426,6 +2426,7 @@ const MPAI_Guard_UI = (function () {
   });
 
   let initialized = false;
+  let guardAlertActive = false;
 
   function initDevToolsDetector() {
     let devtoolsOpen = false;
@@ -2437,10 +2438,14 @@ const MPAI_Guard_UI = (function () {
 
       if ((widthThreshold || heightThreshold) && !devtoolsOpen) {
         devtoolsOpen = true;
+        guardAlertActive = true;
         console.warn(`${CONFIG.badge} 🚨 ATTENZIONE! Apertura DevTools rilevata! Stato del Panzer sotto sorveglianza speciale! 👁️‍🗨️`);
+        inviaSegnaleSicuroAlSW({ status: 'DEVTOOLS_OPEN', alert: true });
       } else if (!(widthThreshold || heightThreshold) && devtoolsOpen) {
         devtoolsOpen = false;
+        guardAlertActive = false;
         console.log(`${CONFIG.badge} ✅ DevTools chiusi. Ripristinato pattugliamento standard di bordo. 🚜`);
+        inviaSegnaleSicuroAlSW({ status: 'PATTUGLIAMENTO_RAM_OK', alert: false });
       }
     };
 
@@ -2454,8 +2459,10 @@ const MPAI_Guard_UI = (function () {
         mutation.addedNodes.forEach((node) => {
           if (node.tagName === 'SCRIPT') {
             if (!node.hasAttribute('data-mpai-approved')) {
+              guardAlertActive = true;
               console.error(`${CONFIG.badge} 🛑 TENTATIVO DI INIEZIONE BLOCATO! Script non autorizzato rimosso:`, node);
               if (node.parentNode) node.parentNode.removeChild(node);
+              inviaSegnaleSicuroAlSW({ status: 'SCRIPT_INJECTION_BLOCKED', alert: true });
             } else {
               console.log(`${CONFIG.badge} 🟢 Script approvato ed autorizzato dall'MP-AI. 📜`);
             }
@@ -2482,7 +2489,9 @@ const MPAI_Guard_UI = (function () {
       console.log(`${CONFIG.badge} 🔎 Ispezione traffico di rete Fetch -> ${url}`);
 
       if (url.startsWith('javascript:') || url.startsWith('data:text/html')) {
+        guardAlertActive = true;
         console.error(`${CONFIG.badge} ⛔ MINACCIA RILEVATA! Richiesta Fetch malevola bloccata: ${url}`);
+        await inviaSegnaleSicuroAlSW({ status: 'MALICIOUS_FETCH_BLOCKED', alert: true });
         return Promise.reject(new Error('🪖👮 MP-AI Security Policy: Fetch Request Intercepted & Blocked!'));
       }
 
@@ -2539,6 +2548,7 @@ const MPAI_Guard_UI = (function () {
     initDevToolsDetector();
     initAntiInjection();
     initFetchInterceptor();
+    inviaSegnaleSicuroAlSW({ status: 'PATTUGLIAMENTO_RAM_OK', alert: guardAlertActive });
     initialized = true;
   }
 
@@ -2563,8 +2573,15 @@ if (document.readyState === 'loading') {
 
 ```javascript
 /**
- * 🪖👮 Ricezione sicura dei segnali MP-AI nel Service Worker (canale MessageChannel verificato)
+ * 🪖👮 Ricezione sicura dei segnali MP-AI nel Service Worker e utilizzo in PANZER_LOCAL_AI_VALIDATOR
  */
+const PANZER_MPAI_SW_STATE = {
+  lastSignalStatus: 'INIT',
+  alertActive: false,
+  verifiedNonce: null,
+  updatedAt: 0
+};
+
 const PANZER_MPAI_SW_CHANNEL = Object.freeze({
   handleSecureSignal: (event) => {
     if (!event.isTrusted || !event.origin || event.origin !== self.location.origin) {
@@ -2578,12 +2595,20 @@ const PANZER_MPAI_SW_CHANNEL = Object.freeze({
     const verified = Boolean(data.mpaiVerified && typeof data.nonce === 'string' && data.nonce.length > 0);
 
     if (verified) {
-      console.info("🪖👮 SW: Segnale MP-AI ricevuto su canale verificato:", data.payload && data.payload.status);
+      PANZER_MPAI_SW_STATE.verifiedNonce = data.nonce;
+      PANZER_MPAI_SW_STATE.lastSignalStatus = (data.payload && data.payload.status) || 'VERIFIED';
+      PANZER_MPAI_SW_STATE.alertActive = Boolean(data.payload && data.payload.alert);
+      PANZER_MPAI_SW_STATE.updatedAt = Date.now();
+      console.info("🪖👮 SW: Segnale MP-AI ricevuto e registrato:", PANZER_MPAI_SW_STATE.lastSignalStatus);
     }
 
     if (replyPort) {
       try {
-        replyPort.postMessage({ trackingId: data.trackingId, ack: verified });
+        replyPort.postMessage({
+          trackingId: data.trackingId,
+          ack: verified,
+          alertActive: PANZER_MPAI_SW_STATE.alertActive
+        });
         replyPort.close();
       } catch (_) {}
     }
@@ -2603,6 +2628,10 @@ const PANZER_LOCAL_AI_VALIDATOR = Object.freeze({
         let estrattoTestuale = null;
 
         try {
+            if (PANZER_MPAI_SW_STATE.alertActive || !PANZER_MPAI_SW_STATE.verifiedNonce) {
+                throw new Error("MPAI_GUARD_LOCKED_OR_ALERT_ACTIVE");
+            }
+
             if (!idPratica || typeof idPratica !== 'string' || !plainBuffer || plainBuffer.byteLength === 0) {
                 throw new Error("ERR_VAL_IA_PARAMETRI_INVALIDI");
             }
@@ -2634,6 +2663,7 @@ const PANZER_LOCAL_AI_VALIDATOR = Object.freeze({
                     engine: "Web_Local_LLM_Native",
                     approved: true,
                     mpaiVerified: true,
+                    guardStatus: PANZER_MPAI_SW_STATE.lastSignalStatus,
                     timestamp: Date.now()
                 });
             }
@@ -2654,6 +2684,7 @@ const PANZER_LOCAL_AI_VALIDATOR = Object.freeze({
                 engine: "Local_Static_Heuristics",
                 approved: true,
                 mpaiVerified: true,
+                guardStatus: PANZER_MPAI_SW_STATE.lastSignalStatus,
                 timestamp: Date.now()
             });
 
@@ -2683,7 +2714,7 @@ const PANZER_LOCAL_AI_VALIDATOR = Object.freeze({
 ## 🏛️🗺️ 12. GEOFENCING PASSIVO SILENZIOSO<br>( 🏷️ ENDER TAG )
 
 - 🧩 **IL Modulo di Isolamento Territoriale dei payload cifrati.**   
-Il sistema applica un vincolo geografico granulare al blocco binario prima del salvataggio in cache, verificandone la conformità in fase di ripristino ed eseguendo un fallimento controllato ( soft-fail ❌💨 ) senza sollevare eccezioni fatali. L'acquisizione GPS avviene dal contesto UI e viene trasmessa al Service Worker tramite canale sicuro `MessageChannel`.
+Il sistema applica un vincolo geografico granulare al blocco binario prima del salvataggio in cache, verificandone la conformità in fase di ripristino ed eseguendo un fallimento controllato ( soft-fail ❌💨 ) senza sollevare eccezioni fatali. L'acquisizione GPS avviene dal contesto UI e viene trasmessa al Service Worker tramite canale sicuro `MessageChannel`, che registra il `geoTag` in memoria volatile (`PANZER_GEO_SW_STATE.activeGeoTag`) e lo utilizza sia nella cifratura (`encryptBlob`) sia nella verifica in decrittazione (`decryptBuffer`).
 
 <details>
 <summary><b>🔹Code Example UI - ACQUISIZIONE GEOTAG & CANALE SICURO 🗺️📊</b>
@@ -2784,22 +2815,76 @@ const PANZER_GEO_SECURE_BRIDGE = Object.freeze({
 
 </details>
 <details>
-<summary><b>🔹Code Example ( Service Worker - GEO_ENDER 32B ) 🔐🔡</b>
+<summary><b>🔹Code Example ( Service Worker - CANALE GEOTAG, CIFRATURA & DECRITTAZIONE ) 🔐🔡</b>
 </summary>
 <br>
 
 ```javascript
 /**
- * 🔐🗺️ [SW CONTEXT] Cifratura e decrittazione con GEO_ENDER (32 Byte)
+ * 🔐🗺️ [SW CONTEXT] Registro volatile del GeoTag ricevuto tramite canale sicuro
+ * e funzioni di cifratura/decrittazione con GEO_ENDER (32 Byte).
  */
-const encryptBlob = async (blob, geoTag = "") => {
+const PANZER_GEO_SW_STATE = {
+    activeGeoTag: "X-PWA-GEO_UNKNOWN",
+    updatedAt: 0
+};
+
+const PANZER_GEO_SW_CHANNEL = Object.freeze({
+    handleGeoMessage: (event) => {
+        if (!event.isTrusted || !event.origin || event.origin !== self.location.origin) {
+            return;
+        }
+
+        const data = event.data;
+        if (!data || typeof data !== 'object' || data.action !== 'REGISTER_VERIFIED_GEOTAG') return;
+
+        const replyPort = event.ports && event.ports[0];
+
+        try {
+            const incomingTag = typeof data.geoTag === 'string' && data.geoTag.trim().length > 0
+                ? data.geoTag.trim().slice(0, 32)
+                : "X-PWA-GEO_UNKNOWN";
+
+            PANZER_GEO_SW_STATE.activeGeoTag = incomingTag;
+            PANZER_GEO_SW_STATE.updatedAt = Date.now();
+
+            if (replyPort) {
+                replyPort.postMessage({
+                    trackingId: data.trackingId,
+                    accepted: true,
+                    registeredTag: PANZER_GEO_SW_STATE.activeGeoTag
+                });
+            }
+        } catch (_) {
+            if (replyPort) {
+                try {
+                    replyPort.postMessage({ trackingId: data.trackingId, accepted: false });
+                } catch (__){}
+            }
+        } finally {
+            if (replyPort) {
+                try { replyPort.close(); } catch (_) {}
+            }
+        }
+    }
+});
+
+self.addEventListener('message', (event) => {
+    PANZER_GEO_SW_CHANNEL.handleGeoMessage(event);
+});
+
+const encryptBlob = async (blob, geoTag = PANZER_GEO_SW_STATE.activeGeoTag) => {
     if (!encryptionKey) {
         throw new Error("CRYPTO_KEY_UNAVAILABLE_IN_RAM");
     }
 
+    const effectiveGeoTag = (typeof geoTag === 'string' && geoTag.length > 0)
+        ? geoTag
+        : PANZER_GEO_SW_STATE.activeGeoTag;
+
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const encoder = new TextEncoder();
-    const geoBytes = encoder.encode(geoTag);
+    const geoBytes = encoder.encode(effectiveGeoTag);
     const geoEnder = new Uint8Array(32);
     geoEnder.set(geoBytes.subarray(0, 32));
     geoBytes.fill(0);
@@ -2841,14 +2926,18 @@ const encryptBlob = async (blob, geoTag = "") => {
 };
 Object.freeze(encryptBlob);
 
-const decryptBuffer = async (buffer, currentGeoTag = "") => {
+const decryptBuffer = async (buffer, currentGeoTag = PANZER_GEO_SW_STATE.activeGeoTag) => {
     if (!encryptionKey) {
         throw new Error("CRYPTO_KEY_UNAVAILABLE_IN_RAM");
     }
 
+    const effectiveCurrentTag = (typeof currentGeoTag === 'string' && currentGeoTag.length > 0)
+        ? currentGeoTag
+        : PANZER_GEO_SW_STATE.activeGeoTag;
+
     let data = new Uint8Array(buffer);
     const encoder = new TextEncoder();
-    const currentGeoBytes = encoder.encode(currentGeoTag);
+    const currentGeoBytes = encoder.encode(effectiveCurrentTag);
     const expectedGeoEnder = new Uint8Array(32);
     expectedGeoEnder.set(currentGeoBytes.subarray(0, 32));
     currentGeoBytes.fill(0);
