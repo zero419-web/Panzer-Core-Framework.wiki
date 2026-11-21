@@ -1,4 +1,3 @@
-![LOGO](https://img.shields.io/badge/-⚙️🪖_FrameWork_CORE_PANZER_v7.9.40%2B-4f4f00)
 ![LOGO](https://img.shields.io/badge/Capitolo_:-Technico-af0000)
 
 # ⚙️ Capitolo 2 : Architettura e Funzionamento <br> ( 🧐 Sotto il cofano )
