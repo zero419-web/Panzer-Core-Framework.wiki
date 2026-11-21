@@ -2,7 +2,7 @@
 
 # 🔥 Capitolo 4 : La Prova del Battesimo di Fuoco <br> ( Debug & Log 🐞📊 )
 
-Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.16+* all'interno delle infrastrutture della Pubblica Amministrazione richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 )**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ).
+Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.40+* all'interno delle infrastrutture della Pubblica Amministrazione richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 )**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ).
 
 > [!WARNING]
 > ➡️ **Falsi Positivi in Debug**:
@@ -12,7 +12,7 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.16+* all'intern
 > Non disabilitare le API di rete (`navigator.connection`).
 
 > [!CAUTION]
-> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.16+** : Non alterare la variabile di runtime `encryptionKey`, il pacchetto `wrapped_master_key` o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
+> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.40+** : Non alterare la variabile di runtime `encryptionKey`, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key`, lo store `sessionKeyStore` o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
 > il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino o l'errore nel modulo `PanzerVaultManager` come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
 
 ***
@@ -24,10 +24,10 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.16+* all'intern
 <summary><b>🔹📄 Log</b></summary>
 <br>
 
-| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.16+ ⚙️🪖) | ▶️ Innesco Operativo |
+| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.40+ ⚙️🪖) | ▶️ Innesco Operativo |
 | :--- | :--- |
 | `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo validazione DNA Check e salvataggio in cache. |
-| `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM al volo in RAM e bonifica buffer. |
+| `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM al volo in RAM, DNA Check sul plaintext e bonifica buffer. |
 | `🛡️🧹 SW: Bonifica RAM eseguita per: ${finalPath}` | Sovrascrittura forzata `.fill(0)` anti-Memory Inspection. |
 | `⚠️ SW Security: Firma header non valida` | Mismatch dei Magic Numbers nella Fase 1 (Testa). |
 | `⚠️ SW Security: Firma footer fallita` | Mismatch marcatore di chiusura (`%%EOF` / `IEND`) nella Fase 2 (Coda). |
@@ -36,13 +36,13 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.16+* all'intern
 | `🚨 SW: Storage Pieno!\n Emergency !\n🧹 cleanUserCache !` | Rilevato `QuotaExceededError`: avvio pulizia del solo Magazzino utente. |
 | `⚠️ SW: ErrorPage B64 Not Blob...` | Fallback su icona SVG Base64 interna in `generateErrorPage`. |
 | `🗄️🚨 SW: INTEGRITÀ CRITTOGRAFICA FALLITA! - Avvio distruzione Dati...` | Fallimento test Canary Loopback (`VAULT_SECURITY_BREACH_INTEGRITY`). |
-| `🗄️🔥 SW: Tabula rasa completata con successo.` | Completamento purga atomica di cache e database `PWA_Vault`. |
+| `🗄️🔥 SW: Tabula rasa completata con successo.` | Completamento purga atomica di cache, `sessionKeyStore` e database `PWA_Vault`. |
 | `⚠️💣 ANOMALIA CRITICA: Vault compromesso, pacchetto PIN sparito!` | Database `PWA_Vault` esistente ma record `wrapped_master_key` assente. |
 | `❌🛡️ SW: Errore durante la cifratura del file.` | Eccezione in `encryptBlob` con azzeramento immediato dei buffer RAM. |
 | `❌🛡️ SW: Fallimento decrittazione.\nDati non integri o chiave errata.` | Solleva `VAULT_LOCKED_DECRYPTION` in `decryptBuffer`. |
 | `📜📦 SW: TTL Scaduto, Del: ${request.url}` | Rimozione automatica risorse non cifrate oltre `CONFIG.userCacheTTL`. |
 | `🧹 SW: UserCache svuotata, recupera spazio critico.` | Eseguita da `cleanUserCache(true)` su `QuotaExceededError`. |
-| `🔑 SW: Inizializzazione pacchetto wrapped_master_key (PBKDF2)...` | Derivazione e wrapping sicuro della Master Key tramite PIN operatore. |
+| `🔑 SW: Inizializzazione pacchetto wrapped_master_key (PBKDF2)...` | Derivazione e wrapping sicuro della Master Key tramite PIN operatore (o `prf_wrapped_master_key` via WebAuthn PRF / HKDF-SHA256). |
 | `🛡️🔍 SW: Check di Sicurezza...` | Avvio verifica `deepVaultValidation()` all'attivazione. |
 | `🛡️✅ SW: Integrità Bunker confermata.` | Test crittografico sul canarino (`vaultCanaryText`) superato. |
 | `⚠️🛡️Security Violation: 🗄️🚫 Vault Error...` | Risposta HTTP `403` restituita quando il caveau è bloccato (`VAULT_LOCKED_NO_KEY`). |
@@ -88,11 +88,11 @@ Durante il download o la cifratura degli asset pesanti la scrittura (`cache.put`
 <details>
 <summary><b>🔹🗄️🚨💣 `VAULT_SECURITY_BREACH_INTEGRITY` ( Purga Atomica ☢️ )</b></summary>
 <br>
-🔹 ❗ Causa : Rilevata alterazione strutturale dei byte della master key protetta da PIN (`wrapped_master_key`), fallimento del test crittografico di decrittazione sul Canary Data (`CONFIG.vaultCanaryText`), oppure assenza confermata del record da IndexedDB dopo i 3 tentativi adattivi (`MAX_RETRIES = 3`).
+🔹 ❗ Causa : Rilevata alterazione strutturale dei byte della master key protetta da PIN (`wrapped_master_key`) o da Passkey (`prf_wrapped_master_key`), fallimento del test crittografico di decrittazione sul Canary Data (`CONFIG.vaultCanaryText`), oppure assenza confermata del record da IndexedDB dopo i 3 tentativi adattivi (`MAX_RETRIES = 3`).
 <br><br>
 🔹 ✅ Azione del software ( Tabula Rasa & Reset ☢️🔄 ) : Il Service-Worker attiva il protocollo distruttivo immediato (`Destroy_ALL_Caches("VAULT_COMPROMISED")`) :
 <br>
-Cancellazione radicale di tutte le cache (`CONFIG.cacheName` e `CONFIG.userCacheName`), eliminazione del database IndexedDB (`indexedDB.deleteDatabase("PWA_Vault")`), azzeramento di `encryptionKey = null`, invio del messaggio broadcast `CORE_UPDATE_RELOAD` e lancio dell'errore `VAULT_COMPROMISED_AND_CLEANED`.
+Cancellazione radicale di tutte le cache (`CONFIG.cacheName` e `CONFIG.userCacheName`), eliminazione del database IndexedDB (`indexedDB.deleteDatabase("PWA_Vault")`), azzeramento di `encryptionKey = null` e della sessione (`sessionKeyStore`), invio del messaggio broadcast `CORE_UPDATE_RELOAD` e lancio dell'errore `VAULT_COMPROMISED_AND_CLEANED`.
 
 ```mermaid
 sequenceDiagram
@@ -137,7 +137,7 @@ sequenceDiagram
 <br><br>
 🔹 <b>✅ Risultato atteso :</b>
 <br>
-Il Service-Worker si riavvia, esegue `verifyVaultIntegrity()` -> `deepVaultValidation()`, gestisce correttamente lo sblocco tramite PIN operatore (`PanzerVaultManager`) se richiesto e convalida il canarino.
+Il Service-Worker si riavvia, esegue `verifyVaultIntegrity()` -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF (`PanzerVaultManager` v2.3.8.1 / App v2.4.3.1) e convalida il canarino.
 <br>
 L'applicazione si avvia normalmente senza alcun errore crittografico.
 </details>
@@ -158,7 +158,7 @@ La scrittura dei file pesanti solleva `QuotaExceededError`, intercettato da `Quo
 </details>
 
 <details>
-<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.16+ 🪖 )</b></summary>
+<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.40+ 🪖 )</b></summary>
 <br>🔹 <b>Obiettivo Forense :</b> Verificare la reazione autonoma del <b>Service-Worker</b> in caso di <b>🔑❌💾 Rimozione dolosa del pacchetto wrapped_master_key dal disco</b>, distinguendo tra rallentamenti hardware ( I/O Throttle ) e attacchi reali.
 <br><br>
 🔹 <b>Procedura Operativa di Test :</b>
@@ -229,7 +229,7 @@ req.onsuccess = function(e) {
 
 [↩ Torna alla Home](home) 🏠
 
-👈 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.9.16+](4-vantaggi-pa)**
+👈 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.9.40+](4-vantaggi-pa)**
  - 🍃 Studio comparativo sul risparmio economico, indipendenza tecnologica (No Vendor Lock-in 🚫🔒) e sicurezza dei dati dei cittadini.
 
 👉 🛡️ **[Capitolo 5:<br>Paradigma Difensivo Avanzato<br>e Logiche di Autodifesa](6-paradigma-difensivo)**
