@@ -1,9 +1,9 @@
-![LOGO](https://img.shields.io/badge/-⚙️🪖_FrameWork_CORE_PANZER_v7.9.16%2B-4f4f00)
+![LOGO](https://img.shields.io/badge/-⚙️🪖_FrameWork_CORE_PANZER_v7.9.40%2B-4f4f00)
 ![LOGO](https://img.shields.io/badge/Capitolo_:-Technico-af0000)
 
 # ⚙️ Capitolo 2 : Architettura e Funzionamento <br> ( 🧐 Sotto il cofano )
 
-- Il funzionamento del Motore <br>🪖 *Panzer v7.9.16+ (SDK v2.3.7 / App v2.4.2)* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"** e sul nuovo meccanismo di **Pin-Protected Key Wrapping (PBKDF2 + AES-GCM)** progettato per garantire la massima tolleranza ai guasti e protezione dei dati della PA.
+- Il funzionamento del Motore <br>🪖 *Panzer v7.9.40+ (SDK v2.3.8.1 / App v2.4.3.1)* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sulla persistenza di sessione con TTL (`sessionKeyStore`) e sul meccanismo di **Key Wrapping (PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)** progettato per garantire la massima tolleranza ai guasti e protezione dei dati della PA.
 
 > [!NOTE]
 > 🔀🎭 Il **Regolatore di Flusso Polimorfo** si attiva a ogni singola richiesta dell'utente tramite la routine `assegnaFlussoPolimorfo`, decidendo in tempo reale se instradare la richiesta via `Network-First` o `Stale-While-Revalidate` ( **SWR** ) in base ai *profili hardware* estratti da `getNetworkProfile`.
@@ -17,7 +17,7 @@
 
 ## ⚖️ Analisi Comparativa: 
 - Standard Minimi di Sicurezza
-  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.16+
+  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.40+
 
 
 ```mermaid
@@ -46,17 +46,17 @@ graph LR
     PA --> PA_TELE[📊 Telemetria e Log]:::pa
     PA_TELE --> PA_TELE_VULN[💬 Log di debug dispersi e attivi in produzione<br>Briciole di pane informative per reverse engineering]:::pa
 
-    %% Ramo Architettura Panzer v7.9.16+
-    ROOT --> PZ[🪖 Motore Panzer v7.9.16+<br>Architettura Zero-Trust Resiliente]:::panzer
+    %% Ramo Architettura Panzer v7.9.40+
+    ROOT --> PZ[🪖 Motore Panzer v7.9.40+<br>Architettura Zero-Trust Resiliente]:::panzer
     
     PZ --> PZ_MEM[🧠 Gestione Memoria Volatile]:::panzer
-    PZ_MEM --> PZ_MEM_SEC[🔐 <b>Pin-Protected Key Wrapping:</b> Master Key protetta a riposo<br>tramite PBKDF2 + AES-GCM e purga atomica ☢️ dei buffer]:::panzer
+    PZ_MEM --> PZ_MEM_SEC[🔐 <b>Key Wrapping & Session TTL:</b> Master Key protetta a riposo<br>tramite PBKDF2 / WebAuthn PRF + AES-GCM, sessionKeyStore e purga ☢️]:::panzer
     
     PZ --> PZ_NET[🌐 Resilienza di Rete]:::panzer
     PZ_NET --> PZ_NET_SEC[🛡️ <b>Offline Bunker Mode:</b> Dynamic Adaptive Network Resiliency<br>con UI di fallback e protocollo 🕳️ Black Hole]:::panzer
     
     PZ --> PZ_INTEG[📦 Integrità Applicativa]:::panzer
-    PZ_INTEG --> PZ_INTEG_SEC[🔍 <b>Validazione Binaria</b>: Controllo tramite Magic Numbers<br>e ispezione stream PDF fino a 50MB]:::panzer
+    PZ_INTEG --> PZ_INTEG_SEC[🔍 <b>Validazione Binaria</b>: Controllo tramite Magic Numbers,<br>DNA Check su plaintext e ispezione PDF fino a 50MB]:::panzer
 
     PZ --> PZ_TELE[📊 Telemetria e Log]:::panzer
     PZ_TELE --> PZ_TELE_SEC[⚙️ <b>Telemetria Forense & Sterilizzazione Log 🕳️🏴‍☠️</b>]:::panzer
@@ -112,7 +112,7 @@ graph TD
     %% RAMO INTERNET FALLITO / LIE-FI
     C -- 🐢 No / Internet Troppo Lento --> G(🔀 Sezione III: Fallback in Cassaforte)
     G --> H[🗄️ Prende la copia cifrata dal database principale]
-    H --> I[🔐 Decifra i dati in memoria RAM con decryptBuffer e 🧹 bonifica i buffer]
+    H --> I[🔐 Decifra in RAM con decryptBuffer + DNA Check e 🧹 bonifica i buffer]
     I --> J[⚠️ Mostra la pagina salvata all'utente]
     class G recupero;
     class H recupero;
@@ -263,19 +263,19 @@ graph LR
 - ⚙️ Il sistema opera una separazione netta dello storage logico locale, protetto da crittografia hardware-assisted e IndexedDB (`PWA_Vault`):
 
 > [!IMPORTANT]
-> ➡️ **Sicurezza Volatile in RAM & Pin-Protected Key Wrapping :**
+> ➡️ **Sicurezza Volatile in RAM, Key Wrapping & Session TTL :**
 >
-> - 🔑 La **Master Key** non risiede più in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** con 100.000 iterazioni, SHA-256).
+> - 🔑 La **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** con 100.000 iterazioni, SHA-256) e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale), affiancata dal `sessionKeyStore` con TTL a 10 minuti per la continuità durante l'ibernazione del Service Worker.
 > - 🕳️ **Protocollo Black-Hole :** Ogni anomalia runtime viene catturata tramite `createCleanError`, sterilizzando gli stack trace per prevenire reverse engineering.
 > - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣: I buffer temporanei di transito e cifratura (`encryptBlob`, `decryptBuffer`) vengono sovrascritti forzatamente tramite `.fill(0)` 🧹 (Anti-Memory Inspection).
 
 <details>
-<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.16+`)</b></summary>
-<br>Area protetta per i file core e d'infrastruttura. Le risorse subiscono cifratura simmetrica AES-GCM a 256 bit. In lettura offline, il Service Worker decifra al volo, bonifica la RAM e serve il file con header personalizzati.
+<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.40+`)</b></summary>
+<br>Area protetta per i file core e d'infrastruttura. Le risorse subiscono cifratura simmetrica AES-GCM a 256 bit. In lettura offline, il Service Worker decifra al volo, esegue il DNA Check sul plaintext, bonifica la RAM e serve il file con header personalizzati.
 </details>
 
 <details>
-<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.16+`)</b></summary>
+<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.40+`)</b></summary>
 <br>Area sussidiaria per risorse utente dinamiche, vincolate al Time-To-Live (TTL) di 7 giorni (`CONFIG.userCacheTTL`).
 </details>
 
@@ -289,11 +289,11 @@ Il motore implementa una logica di tolleranza ai guasti di tipo distruttivo-rige
 </details>
 <details>
 <summary><b>🔹🗄️🔥 Tabula Rasa Immediata & Evacuazione Core:</b></summary>
-<br>In caso di aggiornamento radicale o violazione (`Destroy_ALL_Caches`), il sistema purga i database e invia un broadcast `CORE_UPDATE_RELOAD` a tutti i client.
+<br>In caso di aggiornamento radicale o violazione (`Destroy_ALL_Caches`), il sistema purga i database, reimposta stato e sessione e invia un broadcast `CORE_UPDATE_RELOAD` a tutti i client.
 </details>
 
 ***
-## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.16+)
+## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.40+)
 
 ```mermaid
 graph TD
