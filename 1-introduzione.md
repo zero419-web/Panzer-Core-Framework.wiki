@@ -1,6 +1,6 @@
 ![LOGO](https://img.shields.io/badge/Capitolo_:-Legislativo-1f4e79)
 
-# 📄 Capitolo 1 : <br> Introduzione al 🪖 Core Panzer v7.9.16+
+# 📄 Capitolo 1 : <br> Introduzione al 🪖 Core Panzer v7.9.40+
 
 > [!NOTE]
 > 📚🏛️ **Documenti Semplificati** <br> **( RTD / Dipendenti PA ) :**
@@ -13,7 +13,7 @@
 
 - ⚙️🌐 La stragrande maggioranza delle applicazioni web della **Pubblica Amministrazione** fallisce o restituisce errori bloccanti non appena la connessione internet dell'ufficio subisce un micro-taglio, un rallentamento o fenomeni di captive portal ( 🤥 *Lie-Fi* ). 
 
-- ⚙️🪖 Il Core **Panzer v7.9.16+** (supportato da SDK v2.3.7 e App v2.4.2), nasce per dimostrare che è possibile programmare interfacce pubbliche resilienti che **non crashano mai 🚫💥**, spostando il baricentro dell'applicazione e delle routine di sicurezza direttamente sul client ( *edge computing* ), azzerando il debito tecnologico e blindando l'integrità del dato contro ogni profilo di minaccia.
+- ⚙️🪖 Il Core **Panzer v7.9.40+** (supportato da SDK v2.3.8.1 e App v2.4.3.1), nasce per dimostrare che è possibile programmare interfacce pubbliche resilienti che **non crashano mai 🚫💥**, spostando il baricentro dell'applicazione e delle routine di sicurezza direttamente sul client ( *edge computing* ), azzerando il debito tecnologico e blindando l'integrità del dato contro ogni profilo di minaccia.
 
 ---
 ## 💡 PWA e Service Worker, Spiegati in Parole Semplici :
@@ -46,9 +46,9 @@
 
 <details>
 <summary><b>🔹 🛡️🔐 Massimi Standard di Sicurezza dei Dati ( CAD ) :</b></summary>
-<br>In linea con i requisiti del Codice dell'Amministrazione Digitale, la versione corrente introduce il meccanismo di <b>🔑 Pin-Protected Key Wrapping (PBKDF2 + AES-GCM)</b>: la Master Key non è solo non esportabile in RAM, ma viene cifrata a riposo su IndexedDB tramite un pacchetto protetto (<code>wrapped_master_key</code>) derivato dai byte del PIN dell'operatore (100.000 iterazioni PBKDF2, SHA-256). I flussi di sessione e il timer di inattività a 10 minuti sono gestiti dal modulo <i>PanzerVaultManager</i>. Al termine di ogni elaborazione, i buffer binari vengono bonificati forzatamente ( <code>Uint8Array.fill(0)</code> ) per azzerare il rischio di ispezione della memoria.
+<br>In linea con i requisiti del Codice dell'Amministrazione Digitale, l'architettura integra il meccanismo di <b>🔑 Key Wrapping (PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)</b> e la persistenza di sessione con TTL (<code>sessionKeyStore</code>, 10 minuti): la Master Key non è solo non esportabile in RAM, ma viene cifrata a riposo su IndexedDB tramite un pacchetto protetto (<code>wrapped_master_key</code>) derivato dai byte del PIN dell'operatore (100.000 iterazioni PBKDF2, SHA-256) e tramite credenziale Passkey (<code>prf_wrapped_master_key</code> derivato via HKDF-SHA256 con dominio <code>PANZER_WEBAUTHN_PRF_KEK_V1</code> e salt casuale). I flussi di sessione, il timer di inattività a 10 minuti e i fallback multilivello sono gestiti dal modulo <i>PanzerVaultManager</i>. Al termine di ogni elaborazione, i buffer binari vengono bonificati forzatamente ( <code>Uint8Array.fill(0)</code> ) per azzerare il rischio di ispezione della memoria.
 <br>
-<b>NOVITÀ 🪖 v7.6+ / v7.9.16+ :</b> Il sistema adotta il protocollo di sterilizzazione degli errori ( 🕳️ Black-Hole ), che annulla l'esposizione di stack trace, impedendo attacchi di <i>🏴‍☠️ side-channel profiling</i>.
+<b>NOVITÀ 🪖 v7.6+ / v7.9.40+ :</b> Il sistema adotta il protocollo di sterilizzazione degli errori ( 🕳️ Black-Hole ), che annulla l'esposizione di stack trace, impedendo attacchi di <i>🏴‍☠️ side-channel profiling</i>, e affianca il DNA Check anche sul plaintext decifrato estratto dal Bunker.
 </details>
 
 <details>
@@ -65,4 +65,4 @@
 [↩ Torna alla Home](home) 🏠
 
 👉 ⚙️ **[Capitolo 2:<br>Architettura e Funzionamento<br>( *Bunker Mode* 🛡️📦) ](2-funzionamento)**
- - 🔀🎛️ Flussi logici di intercettazione, crittografia AES-GCM del Vault e logica dei timeout di rete.
+ - 🔀🎛️ Flussi logici di intercettazione, crittografia AES-GCM (PIN & WebAuthn PRF) del Vault e logica dei timeout di rete.
