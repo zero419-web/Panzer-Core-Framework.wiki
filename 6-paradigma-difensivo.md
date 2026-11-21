@@ -3,7 +3,7 @@
 # 🛡️ Capitolo 5 : Paradigma Difensivo Avanzato e Logiche di Autodifesa
 
 - 📷🌐 Nel panorama dello sviluppo web classico orientato alla Pubblica Amministrazione, il client ( *il browser del cittadino o dell'operatore* ) viene comunemente considerato un terminale passivo o un ambiente intrinsecamente protetto dalle sandbox native del sistema operativo.
-   - A partire da **⚙️ Core Panzer v7.9.16+ 🪖**, questo assunto viene radicalmente superato introducendo il protocollo **🕳️ "Black-Hole"** di sterilizzazione forense e il sistema di protezione a riposo basato su PIN (`wrapped_master_key`) per elevare la difesa 🔐 **Zero-Trust.**
+   - Con **⚙️ Core Panzer v7.9.40+ 🪖** (affiancato da SDK v2.3.8.1 e App v2.4.3.1), questo assunto viene radicalmente superato introducendo il protocollo **🕳️ "Black-Hole"** di sterilizzazione forense, la sessione cifrata persistente con TTL (`sessionKeyStore`) e il sistema di protezione a riposo basato su PIN (`wrapped_master_key`) e Passkey (`prf_wrapped_master_key` via WebAuthn PRF + HKDF-SHA256) per elevare la difesa 🔐 **Zero-Trust.**
 
 - ⚙️ Il framework adotta una filosofia 🔐 *Zero-Trust* spinta alle estreme conseguenze applicative, presumendo che l'ambiente d'esecuzione locale sia **☣️ ostile per definizione**. Il codice client-side è strutturato per resistere a tentativi di reverse engineering, manipolazione dello stato logico in memoria RAM, esfiltrazione dei dati dallo storage o tentativi di deviazione del flusso di esecuzione ( *hooking* 🪝🏴‍☠️ ).
 
@@ -11,7 +11,7 @@
 
 ## 🛠️ 1. Ingegneria Inversa del Rischio : Dal Low-Level al Web Native
 
-- La sicurezza di *⚙️🪖 Core Panzer v7.9.16+* non si basa su astrazioni documentali, ma sulla comprensione fisica dei vettori di vulnerabilità 🎯.
+- La sicurezza di *⚙️🪖 Core Panzer v7.9.40+* non si basa su astrazioni documentali, ma sulla comprensione fisica dei vettori di vulnerabilità 🎯.
 
 - I classici paradigmi di compromissione a basso livello vengono intercettati e neutralizzati a runtime tramite istruzioni native in 🍦 Vanilla JavaScript:
 
@@ -21,20 +21,20 @@
 
 - Nel contesto PWA 📲, questo si traduce nel tentativo di **iniettare script malevoli ( XSS avanzati o estensioni malevole del browser )** per modificare le funzioni di validazione del client.
 
-- 🛡️ **Schermatura Panzer v7.9.16+ 🪖 :** Controllo di integrità atomico guidato dal Service Worker immutabile. Ogni transizione di stato logico dell'applicazione è deterministica e isolata dal contesto globale del window object.
+- 🛡️ **Schermatura Panzer v7.9.40+ 🪖 :** Controllo di integrità atomico guidato dal Service Worker immutabile. Ogni transizione di stato logico dell'applicazione è deterministica e isolata dal contesto globale del window object.
 
 ### 🟥 Vettore : Esfiltrazione dalla RAM / Storage Carving 🗄️
 
 - I software che centralizzano le sessioni sul server o salvano dati in chiaro nei cookie o nel LocalStorage espongono l'utente al furto dei token e delle informazioni sensibili residenti fisicamente sul disco.
 
-- 🛡️ **Schermatura Panzer v7.9.16+ 🪖 :** Implementazione dell'approccio *Zero-Knowledge* potenziato e del **Pin-Protected Key Wrapping (PBKDF2 + AES-GCM)**.
-I dati risiedono in locale all'interno di `IndexedDB` cifrati con 🔑 **AES-GCM ( 256 bit )**, protetti a riposo da un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN dell'operatore (*100.000 iterazioni PBKDF2*).
+- 🛡️ **Schermatura Panzer v7.9.40+ 🪖 :** Implementazione dell'approccio *Zero-Knowledge* potenziato, del **Key Wrapping (PIN PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)** e del `sessionKeyStore` con TTL a 10 minuti.
+I dati risiedono in locale all'interno di `IndexedDB` (`PWA_Vault`) cifrati con 🔑 **AES-GCM ( 256 bit )**, protetti a riposo da un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN dell'operatore (*100.000 iterazioni PBKDF2, SHA-256*) e da credenziale Passkey (`prf_wrapped_master_key` derivato via HKDF-SHA256 con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale), con fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e DNA Check sul plaintext decifrato.
    - 🧼 Ogni buffer di memoria in transito viene bonificato forzatamente tramite <code>Uint8Array.fill(0)</code> post-elaborazione.
    - In caso di eccezioni, il protocollo <b>🕳️ Black-Hole</b> sterilizza l'errore per impedire che i dettagli tecnici possano fornire vettori di attacco per l'esfiltrazione.
 
 ---
 
-## 🧪 2. Il Canarino Volatile 🐤 ( *Atomic Integrity Control & 🕳️ Black-Hole - 🪖 v7.9.16+* )
+## 🧪 2. Il Canarino Volatile 🐤 ( *Atomic Integrity Control & 🕳️ Black-Hole - 🪖 v7.9.40+* )
 
 - 🔍 Per rilevare manipolazioni della **RAM** o tentativi di manomissione, il framework utilizza la **Canary String** 💎. 
 
@@ -51,9 +51,9 @@ graph TD
 ```
 ---
 
-## 🚨 3. Gestione Inattività (Timer 10 Minuti) & Protocollo di ZEROIZATION 🧹
+## 🚨 3. Gestione Inattività (Timer 10 Minuti), Session TTL & Protocollo di ZEROIZATION 🧹
 
-- ⏱️ **Protezione Inattività (Vault Lock & Richiesta PIN) :** Allo scadere del timer di inattività di 10 minuti gestito da `PanzerVaultManager`, il sistema si isola in modalità protetta (`Vault Locked`), azzerando la Master Key in RAM per prevenire accessi non autorizzati da postazione incustodita. Questa fase **non distrugge i dati**, ma richiede semplicemente il **rinserimento del PIN** dell'operatore per decifrare il pacchetto `wrapped_master_key` e ripristinare la sessione operativa.
+- ⏱️ **Protezione Inattività (Vault Lock, Session TTL & Richiesta PIN/Passkey) :** Allo scadere del timer di inattività di 10 minuti gestito da `PanzerVaultManager` (e in coordinamento con la scadenza TTL del `sessionKeyStore` in IndexedDB per l'ibernazione del Service Worker), il sistema si isola in modalità protetta (`Vault Locked`), azzerando la Master Key in RAM per prevenire accessi non autorizzati da postazione incustodita. Questa fase **non distrugge i dati**, ma richiede semplicemente il **rinserimento del PIN** o la verifica tramite **Passkey (WebAuthn PRF)** dell'operatore per decifrare il pacchetto protetto e ripristinare la sessione operativa.
 - 💥 **Purga Atomica (Zeroization Reale) :** Scatta esclusivamente in caso di anomalie critiche, manomissioni dolose, fallimento del test Canary o corruzioni strutturali irreversibili. Il motore attiva il "Black-Hole" 🕳️, purga tutte le cache (`Destroy_ALL_Caches`), cancella il database IndexedDB (`PWA_Vault`) e ripristina lo stato sterile.
 
 ```mermaid
