@@ -3,7 +3,7 @@
 # 🛡️ Capitolo 5 : Paradigma Difensivo Avanzato e Logiche di Autodifesa
 
 - 📷🌐 Nel panorama dello sviluppo web classico orientato alla Pubblica Amministrazione, il client ( *il browser del cittadino o dell'operatore* ) viene comunemente considerato un terminale passivo o un ambiente intrinsecamente protetto dalle sandbox native del sistema operativo.
-   - Con **⚙️ Core Panzer v7.9.42+ 🪖** (affiancato da SDK v2.3.8.2, App v2.4.3.4 e Visore Sandbox v1.0.1.0), questo assunto viene radicalmente superato introducendo il protocollo **🕳️ "Black-Hole"** di sterilizzazione forense, la sessione cifrata persistente con TTL (`sessionKeyStore`) e il sistema di protezione a riposo basato su PIN (`wrapped_master_key`) e Passkey (`prf_wrapped_master_key` via WebAuthn PRF + HKDF-SHA256) per elevare la difesa 🔐 **Zero-Trust.**
+   - Con **⚙️ Core Panzer v7.9.42+ 🪖** ( *affiancato da SDK v2.3.8.2, App v2.4.3.4 e Visore Sandbox v1.0.1.0* ), questo assunto viene radicalmente superato introducendo il protocollo **🕳️ "Black-Hole"** di sterilizzazione forense, la sessione cifrata persistente con TTL (`sessionKeyStore`) e il sistema di protezione a riposo basato su PIN (`wrapped_master_key`) e Passkey (`prf_wrapped_master_key` via WebAuthn PRF + HKDF-SHA256) per elevare la difesa 🔐 **Zero-Trust.**
 
 - ⚙️ Il framework adotta una filosofia 🔐 *Zero-Trust* spinta alle estreme conseguenze applicative, presumendo che l'ambiente d'esecuzione locale sia **☣️ ostile per definizione**. Il codice client-side è strutturato per resistere a tentativi di reverse engineering, manipolazione dello stato logico in memoria RAM, esfiltrazione dei dati dallo storage o tentativi di deviazione del flusso di esecuzione ( *hooking* 🪝🏴‍☠️ ).
 
@@ -11,7 +11,7 @@
 
 ## 🛠️ 1. Ingegneria Inversa del Rischio : Dal Low-Level al Web Native
 
-- La sicurezza di *⚙️🪖 Core Panzer v7.9.42+* non si basa su astrazioni documentali, ma sulla comprensione fisica dei vettori di vulnerabilità 🎯.
+- La sicurezza di *⚙️🪖 Core Panzer v7.x+* non si basa su astrazioni documentali, ma sulla comprensione fisica dei vettori di vulnerabilità 🎯.
 
 - I classici paradigmi di compromissione a basso livello vengono intercettati e neutralizzati a runtime tramite istruzioni native in 🍦 Vanilla JavaScript:
 
@@ -21,20 +21,20 @@
 
 - Nel contesto PWA 📲, questo si traduce nel tentativo di **iniettare script malevoli ( XSS avanzati o estensioni malevole del browser )** per modificare le funzioni di validazione del client.
 
-- 🛡️ **Schermatura Panzer v7.9.42+ 🪖 :** Controllo di integrità atomico guidato dal Service Worker immutabile, configurazioni congelate (`Object.freeze` / `deepFreeze`), montaggio DOM sicuro senza `innerHTML` (`replaceChildren()` e `DocumentFragment`) e visore isolato in `iframe` (`js/sandbox_viewer.js` v1.0.1.0). Ogni transizione di stato logico dell'applicazione è deterministica e isolata dal contesto globale del window object.
+- 🛡️ **Schermatura Panzer v7.9.x+ 🪖 :** Controllo di integrità atomico guidato dal Service Worker immutabile, configurazioni congelate (`Object.freeze` / `deepFreeze`), montaggio DOM sicuro senza `innerHTML` (`replaceChildren()` e `DocumentFragment`) e visore isolato in `iframe` (`js/sandbox_viewer.js` v1.0.1.0). Ogni transizione di stato logico dell'applicazione è deterministica e isolata dal contesto globale del window object.
 
 ### 🟥 Vettore : Esfiltrazione dalla RAM / Storage Carving 🗄️
 
 - I software che centralizzano le sessioni sul server o salvano dati in chiaro nei cookie o nel LocalStorage espongono l'utente al furto dei token e delle informazioni sensibili residenti fisicamente sul disco.
 
-- 🛡️ **Schermatura Panzer v7.9.42+ 🪖 :** Implementazione dell'approccio *Zero-Knowledge* potenziato, del **Key Wrapping (PIN PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)** e del `sessionKeyStore` con TTL a 10 minuti.
+- 🛡️ **Schermatura Panzer v7.9.x+ 🪖 :** Implementazione dell'approccio *Zero-Knowledge* potenziato, del **Key Wrapping (PIN PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)** e del `sessionKeyStore` con TTL a 10 minuti.
 I dati risiedono in locale all'interno di `IndexedDB` (`PWA_Vault`) cifrati con 🔑 **AES-GCM ( 256 bit )**, protetti a riposo da un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN dell'operatore (*100.000 iterazioni PBKDF2, SHA-256*) e da credenziale Passkey (`prf_wrapped_master_key` derivato via HKDF-SHA256 con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale), con fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e DNA Check sul plaintext decifrato.
    - 🧼 Ogni buffer di memoria in transito (inclusi i buffer del visore sandbox alla chiusura) viene bonificato forzatamente tramite <code>Uint8Array.fill(0)</code> post-elaborazione.
    - In caso di eccezioni, il protocollo <b>🕳️ Black-Hole</b> sterilizza l'errore per impedire che i dettagli tecnici possano fornire vettori di attacco per l'esfiltrazione.
 
 ---
 
-## 🧪 2. Il Canarino Volatile 🐤 ( *Atomic Integrity Control & 🕳️ Black-Hole - 🪖 v7.9.42+* )
+## 🧪 2. Il Canarino Volatile 🐤 ( *Atomic Integrity Control & 🕳️ Black-Hole - 🪖 v7.9.x+* )
 
 - 🔍 Per rilevare manipolazioni della **RAM** o tentativi di manomissione, il framework utilizza la **Canary String** 💎. 
 
