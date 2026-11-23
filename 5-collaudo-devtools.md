@@ -2,7 +2,7 @@
 
 # 🔥 Capitolo 4 : La Prova del Battesimo di Fuoco <br> ( Debug & Log 🐞📊 )
 
-Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.40+* all'interno delle infrastrutture della Pubblica Amministrazione richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 )**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ).
+Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.42+* all'interno delle infrastrutture della Pubblica Amministrazione richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 )**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ).
 
 > [!WARNING]
 > ➡️ **Falsi Positivi in Debug**:
@@ -12,8 +12,8 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.40+* all'intern
 > Non disabilitare le API di rete (`navigator.connection`).
 
 > [!CAUTION]
-> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.40+** : Non alterare la variabile di runtime `encryptionKey`, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key`, lo store `sessionKeyStore` o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
-> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino o l'errore nel modulo `PanzerVaultManager` come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
+> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.42+** : Non alterare la variabile di runtime `encryptionKey`, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key`, lo store `sessionKeyStore` o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
+> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.8.2` / `APP v2.4.3.4`) come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
 
 ***
 
@@ -24,7 +24,7 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.40+* all'intern
 <summary><b>🔹📄 Log</b></summary>
 <br>
 
-| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.40+ ⚙️🪖) | ▶️ Innesco Operativo |
+| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.42+ ⚙️🪖) | ▶️ Innesco Operativo |
 | :--- | :--- |
 | `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo validazione DNA Check e salvataggio in cache. |
 | `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM al volo in RAM, DNA Check sul plaintext e bonifica buffer. |
@@ -42,7 +42,7 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.40+* all'intern
 | `❌🛡️ SW: Fallimento decrittazione.\nDati non integri o chiave errata.` | Solleva `VAULT_LOCKED_DECRYPTION` in `decryptBuffer`. |
 | `📜📦 SW: TTL Scaduto, Del: ${request.url}` | Rimozione automatica risorse non cifrate oltre `CONFIG.userCacheTTL`. |
 | `🧹 SW: UserCache svuotata, recupera spazio critico.` | Eseguita da `cleanUserCache(true)` su `QuotaExceededError`. |
-| `🔑 SW: Inizializzazione pacchetto wrapped_master_key (PBKDF2)...` | Derivazione e wrapping sicuro della Master Key tramite PIN operatore (o `prf_wrapped_master_key` via WebAuthn PRF / HKDF-SHA256). |
+| `🔑 SW: Inizializzazione pacchetto wrapped_master_key (PBKDF2)...` | Derivazione e wrapping sicuro della Master Key tramite PIN operatore (o `prf_wrapped_master_key` via WebAuthn PRF / HKDF-SHA256 con fallback multilivello). |
 | `🛡️🔍 SW: Check di Sicurezza...` | Avvio verifica `deepVaultValidation()` all'attivazione. |
 | `🛡️✅ SW: Integrità Bunker confermata.` | Test crittografico sul canarino (`vaultCanaryText`) superato. |
 | `⚠️🛡️Security Violation: 🗄️🚫 Vault Error...` | Risposta HTTP `403` restituita quando il caveau è bloccato (`VAULT_LOCKED_NO_KEY`). |
@@ -96,15 +96,15 @@ Cancellazione radicale di tutte le cache (`CONFIG.cacheName` e `CONFIG.userCache
 
 ```mermaid
 sequenceDiagram
-    participant SW as ⚙️ Guardiano (SW)
+    participant SW as ⚙️ Guardiano (SW v7.9.42+)
     participant CA as 💾 Magazzino (Cache)
-    participant DB as 🗄️ Caveau (DB)
-    participant FE as 🖥️ Schermo (App)
+    participant DB as 🗄️ Caveau (PWA_Vault)
+    participant FE as 🖥️ Schermo (App v2.4.3.4)
 
     Note over SW: Rilevato pericolo/corruzione (VAULT_SECURITY_BREACH_INTEGRITY)
     SW->>CA: 🧹 Destroy_ALL_Caches()
     SW->>DB: 🧨 indexedDB.deleteDatabase("PWA_Vault")
-    SW->>SW: 🧠 encryptionKey = null & .fill(0)
+    SW->>SW: 🧠 encryptionKey = null, sessionKeyStore reset & .fill(0)
     SW->>FE: 📢 postMessage({ type: 'CORE_UPDATE_RELOAD', msg: 'DESTROY_ALL_CACHE' })
 ```
 
@@ -137,9 +137,9 @@ sequenceDiagram
 <br><br>
 🔹 <b>✅ Risultato atteso :</b>
 <br>
-Il Service-Worker si riavvia, esegue `verifyVaultIntegrity()` -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF (`PanzerVaultManager` v2.3.8.1 / App v2.4.3.1) e convalida il canarino.
+Il Service-Worker si riavvia, esegue `verifyVaultIntegrity()` -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF (`PanzerVaultManager` v2.3.8.2 / App v2.4.3.4 con fallback multilivello) e convalida il canarino.
 <br>
-L'applicazione si avvia normalmente senza alcun errore crittografico.
+L'applicazione si avvia normalmente senza alcun errore crittografico (e il visore `js/sandbox_viewer.js` v1.0.1.0 opera in `iframe` isolato senza `innerHTML` e con bonifica RAM alla chiusura).
 </details>
 
 <details>
@@ -158,7 +158,7 @@ La scrittura dei file pesanti solleva `QuotaExceededError`, intercettato da `Quo
 </details>
 
 <details>
-<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.40+ 🪖 )</b></summary>
+<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.42+ 🪖 )</b></summary>
 <br>🔹 <b>Obiettivo Forense :</b> Verificare la reazione autonoma del <b>Service-Worker</b> in caso di <b>🔑❌💾 Rimozione dolosa del pacchetto wrapped_master_key dal disco</b>, distinguendo tra rallentamenti hardware ( I/O Throttle ) e attacchi reali.
 <br><br>
 🔹 <b>Procedura Operativa di Test :</b>
@@ -229,7 +229,7 @@ req.onsuccess = function(e) {
 
 [↩ Torna alla Home](home) 🏠
 
-👈 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.9.40+](4-vantaggi-pa)**
+👈 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.x+](4-vantaggi-pa)**
  - 🍃 Studio comparativo sul risparmio economico, indipendenza tecnologica (No Vendor Lock-in 🚫🔒) e sicurezza dei dati dei cittadini.
 
 👉 🛡️ **[Capitolo 5:<br>Paradigma Difensivo Avanzato<br>e Logiche di Autodifesa](6-paradigma-difensivo)**
