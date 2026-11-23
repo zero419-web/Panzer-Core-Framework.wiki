@@ -1,13 +1,13 @@
 ![LOGO](https://img.shields.io/badge/Capitolo_:-Legislativo-1f4e79)
 
-# 🏛️ Perché la PA deve adottare l'Architettura Panzer v7.9.40+
+# 🏛️ Perché la PA deve adottare l'Architettura Panzer v7.x+
 
-- Per un **Ente Pubblico**, l'adozione dell'architettura basata sul motore core **Panzer v7.9.40+** 🪖 (affiancato da SDK v2.3.8.1 e App v2.4.3.1), rappresenta una decisione strategica in linea con le direttive **Nazionali ed Europee**, ora ulteriormente rafforzata dal protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, dalla sessione cifrata con TTL (`sessionKeyStore`) e dalla protezione a riposo via PIN (`PBKDF2`) e Passkey (`WebAuthn PRF` / `HKDF-SHA256`) per la massima protezione del dato sensibile.
+- Per un **Ente Pubblico**, l'adozione dell'architettura basata sul motore core **Panzer v7.x+** 🪖 ( *affiancato da SDK v2.x e App v2.x / Visore v1.x* ), rappresenta una decisione strategica in linea con le direttive **Nazionali ed Europee**, ora ulteriormente rafforzata dal protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, dalla sessione cifrata con TTL (`sessionKeyStore`) e dalla protezione a riposo via PIN (`PBKDF2`) e Passkey (`WebAuthn PRF` / `HKDF-SHA256`) per la massima protezione del dato sensibile.
 
 >[!NOTE]
 > **⚙️ Tutto il progetto :**
->  — incluso il codice del **Service-Worker** 📄 `ServiceWorker.js` (`v7.9.40+`),    
-il **⚙️🧩 Modulo DEMO Front-end / `app.js` (`v2.4.3.1`) & `SDK.js` (`v2.3.8.1`)** e l'intera **💼 documentazione tecnica di questa Wiki 📚**.
+>  — incluso il codice del **Service-Worker** 📄 `ServiceWorker.js` (`v7.x+`),    
+il **⚙️🧩 Modulo DEMO Front-end / `app.js` (`v2.x`) & `SDK.js` (`v2.x`) & `sandbox_viewer.js` (`v1.x`)** e l'intera **💼 documentazione tecnica di questa Wiki 📚**.
 > 
 > ♻️ è tutto rilasciato in modalità aperta per garantire il massimo riuso.
 
@@ -21,7 +21,7 @@ il **⚙️🧩 Modulo DEMO Front-end / `app.js` (`v2.4.3.1`) & `SDK.js` (`v2.3.
 </details>
 
 <details>
-<summary><b>🔹 🪖 La soluzione basata sul Core Panzer v7.9.40+ :</b></summary>
+<summary><b>🔹 🪖 La soluzione basata sul Core Panzer v7.x+ :</b></summary>
 <br>Rilasciato interamente sotto licenza <b>🇪🇺📜 EUPL v1.2</b> ( <i>estesa anche ai contenuti di questa Wiki</i> 📚 ), il codice sorgente promuove la sovranità tecnologica della Pubblica Amministrazione. 🇮🇹🏛️
 <br><br>
 🔹 🚫💰 L'Ente non paga alcun canone di licenza d'uso.
@@ -66,7 +66,7 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 </details>
 
 <details>
-<summary><b>🔹 🛡️💨 Protezione Volatile dei Dati ( 🚫🕵️ Anti-Memory Inspection & 🕳️ Black-Hole - dalla ⚙️🪖 v7.6+ alla v7.9.40+ ) :</b></summary>
+<summary><b>🔹 🛡️💨 Protezione Volatile dei Dati ( 🚫🕵️ Anti-Memory Inspection & 🕳️ Black-Hole - dalla ⚙️🪖 v7.6+ alla v7.9.x+ ) :</b></summary>
 <br>🔹 ⚙️🪖 Il motore applica il principio di <i>Accountability</i> e di minimizzazione del rischio previsto dal GDPR. 🚫💸
 <br><br>
 🔹 🔑 La Master Key di cifratura simmetrica AES-GCM a 256 bit è protetta a riposo su IndexedDB tramite <code>wrapped_master_key</code> (PBKDF2) e <code>prf_wrapped_master_key</code> (WebAuthn PRF + HKDF-SHA256), affiancata dal <code>sessionKeyStore</code> con TTL a 10 minuti, in formato nativo non esportabile ( 🚫🚚 <code>extractable: false</code> ) e isolata nello stato di runtime.
@@ -85,7 +85,7 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 
 ## 📊💰 Tabella Comparativa di Sostenibilità
 
-| 🧠 Funzionalità | 🏛️ Software PA Tradizionale | ​📲 PWA con Motore ( Core ⚙️🪖 Panzer v7.9.40+ ) |
+| 🧠 Funzionalità | 🏛️ Software PA Tradizionale | ​📲 PWA con Motore ( Core ⚙️🪖 Panzer v7.x+ ) |
 | :--- | :--- | :--- |
 | **💰 Costo Licenza** | Canone Annuo Ricorrente ❌ | 🟢 Gratis al 100% ( Codice e Wiki sotto licenza copyleft **EUPL-1.2** 🇪🇺 ) |
 | **📡 Digital Divide & Rete** | Crash o blocco immediato dell'app / Schermo Bianco ❌ | 🔀🎭 **Erogazione Polimorfa** e Continuità Operativa in *Bunker-Mode* 🏰🛡️ |
@@ -97,7 +97,7 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 ***
 >[!NOTE]
 > 🏛️ *Nota di Sviluppo per l'Ente :*  
-> Il **Framework 🪖 Panzer v7.9.40+ è un ⚙️ motore infrastrutturale lato client incentrato sull'erogazione resiliente**, sulla sicurezza dei file di sistema e sulla protezione locale della stiva.
+> Il **Framework 🪖 Panzer v7.x+ è un ⚙️ motore infrastrutturale lato client incentrato sull'erogazione resiliente**, sulla sicurezza dei file di sistema e sulla protezione locale della stiva.
 >
 > **🎛️ Le eventuali logiche verticali** di raccolta dati utente, database applicativi transitori e i relativi flussi di **📡🔄 trasmissione/sincronizzazione** dal client verso i database del server **rimangono interamente a carico del software applicativo verticale che l'Ente 🏛️ Integrerà e Svilupperà sopra l'Engine.**
 
