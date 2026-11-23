@@ -105,7 +105,7 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 >   - 🫙 RAM Isolation 🧹
 >   - 🐤 Canary String 💎
 >   - 🔬🧬 SW Forensics 🕵️
->   - 🔒👁️ Sandboxed Viewer (`js/sandbox_viewer.js` + `Uint8Array.fill(0)`)
+>   - 🔒👁️ Sandboxed Viewer ( `js/sandbox_viewer.js` )
 >   - ❌⏱️ Anti-Timing Attack
 >   - 🚫🕳️🏴‍☠️ Anti-Profiling
 >
