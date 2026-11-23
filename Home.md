@@ -75,7 +75,7 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 
 ## ℹ️ **Introduzione :**<br>⚙️ **CORE : Panzer v7.9.42+** 🪖
 
-![LOGO](https://img.shields.io/badge/Logo-⚙️🪖_CORE_PANZER_v7.9.40+-1f4e79)
+![LOGO](https://img.shields.io/badge/Logo-⚙️🪖_CORE_PANZER_v7.x+-1f4e79)
 <p align="center"><img src="https://raw.githubusercontent.com/zero419-web/Panzer-Core-Framework/main/sw_logo.svg" width="200" alt="Core Panzer v7.x+ - Logo"></p>
 
 ---
