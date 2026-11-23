@@ -18,7 +18,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v2.9.4`
+>   - **📚 Wiki:** `v2.9.6`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
 Applica la filosofia:        
@@ -592,7 +592,7 @@ Un *software indurito 🪨* al massimo dal suo stesso creatore secondo la dura l
 👉 💡 **[Capitolo 3 :<br>Note Finali ed Esempi di Utilizzo nella PA](3-utilizzo)**
  - 🏛️📵 Casi d'uso reali per la **digitalizzazione degli Enti Locali** e gestione dei servizi offline sul territorio.
 
-👉 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.9.42+](4-vantaggi-pa)**
+👉 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.x+](4-vantaggi-pa)**
  - 🍃 **Studio comparativo sul risparmio economico** 💰, indipendenza tecnologica 🇮🇹 ( No Vendor Lock-in 🚫🔒 ) e 🛡️💾**sicurezza dei dati dei cittadini.** 👥
 
 👉 🔥 **[Capitolo 4 :<br>La Prova del Battesimo di Fuoco<br>( *Debug & Log* 🐞📊 )](5-collaudo-devtools)**
