@@ -18,7 +18,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v2.9.0`
+>   - **📚 Wiki:** `v2.9.2`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
 Applica la filosofia:        
@@ -73,7 +73,7 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 
 ---
 
-## ℹ️ **Introduzione :**<br>⚙️ **CORE : Panzer v7.9.40+** 🪖
+## ℹ️ **Introduzione :**<br>⚙️ **CORE : Panzer v7.9.42+** 🪖
 
 ![LOGO](https://img.shields.io/badge/Logo-⚙️🪖_CORE_PANZER_v7.9.40+-1f4e79)
 <p align="center"><img src="https://raw.githubusercontent.com/zero419-web/Panzer-Core-Framework/main/sw_logo.svg" width="200" alt="Core Panzer v7.x+ - Logo"></p>
@@ -85,10 +85,11 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 >   - `( Stable )`
 >     - **Service Worker :**
 >       - ⚙️ **CORE:** 
->         - `🪖 Panzer v7.9.40+`
+>         - `🪖 Panzer v7.9.42+`
 >     - **Client SDK & App :**
 >       - 🌀 **SDK:** `v2.3.8.1`
->       - 📊 **APP:** `v2.4.3.1`
+>       - 📊 **APP:** `v2.4.3.3`
+>       - 🔒👁️ **Visore:** `v1.0.0.4`
 >
 > - 📄 **Licenza :**
 >   - 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
@@ -118,7 +119,7 @@ La continuità operativa e la 🛡️💾 **Protezione del dato sensibile della 
 - 🔐 **Filosofia Zero-Trust Radicale ( Mai fidarsi, verificare sempre )**
 Nelle architetture **PWA tradizionali**, il Service-Worker si fida cecamente delle risposte del Network o dell'integrità dei Database locali.
    
-### **Il Paradigma di** *Panzer v7.9.40+* 🪖 **:**
+### **Il Paradigma di** *Panzer v7.9.42+* 🪖 **:**
 
    - 🫙🔑 **Isolamento della Chiave, Pin-Protected Key Wrapping & WebAuthn PRF :**
       - La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB (`PWA_Vault`) mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN tramite **PBKDF2 (100.000 iterazioni, SHA-256)** e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale). Il modulo `PanzerVaultManager` gestisce la sessione (timer di inattività a 10 minuti, `sessionKeyStore` con TTL in IndexedDB per sopravvivere all'ibernazione del Service Worker) e i fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN).
