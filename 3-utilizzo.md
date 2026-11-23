@@ -3,7 +3,7 @@
 # 💡 Capitolo 3 : Note Finali ed Esempi di Utilizzo :
 
 - 🎛️🏗️ La logica infrastrutturale di questo motore può essere liberamente copiata, estesa e **riutilizzata dai programmatori della PA 👨‍💻🏛️** per svariati contesti critici.
-Il Core **🪖 Panzer v7.9.40+** ( con protocollo di sterilizzazione forense **"🕳️ Black-Hole"**, persistenza di sessione con TTL `sessionKeyStore` e protezione a riposo via `wrapped_master_key` / `prf_wrapped_master_key` ) garantisce la continuità operativa anche nelle aree del territorio italiano 🇮🇹 soggette a **forte digital divide**, barriere architettoniche o mura schermate ( Risk Assessment e approccio 🔐 Zero-Trust ).
+Il Core **🪖 Panzer v7.x+** ( con protocollo di sterilizzazione forense **"🕳️ Black-Hole"**, persistenza di sessione con TTL `sessionKeyStore` e protezione a riposo via `wrapped_master_key` / `prf_wrapped_master_key` ) garantisce la continuità operativa anche nelle aree del territorio italiano 🇮🇹 soggette a **forte digital divide**, barriere architettoniche o mura schermate ( Risk Assessment e approccio 🔐 Zero-Trust ).
 
 ***
 
@@ -12,7 +12,7 @@ Il Core **🪖 Panzer v7.9.40+** ( con protocollo di sterilizzazione forense **"
 - Un Comune deve distribuire l'interfaccia di raccolta e consultazione per i pasti scolastici in un plesso situato in una zona montana isolata o con segnale cellulare instabile e intermittente ( fenomeno del *Lie-Fi* 📶🛜 ).
 
 <details>
-<summary><b>🔹 🪖 Soluzione Panzer v7.9.40+ :</b></summary>
+<summary><b>🔹 🪖 Soluzione Panzer v7.x+ :</b></summary>
 <br>🔹 👨‍🔧 L'operatore apre la PWA dal tablet d'ordinanza e sblocca il caveau tramite PIN o Passkey WebAuthn PRF nel modulo <code>PanzerVaultManager</code>. La routine di instradamento <code>🎭 assegnaFlussoPolimorfo</code> intercetta la connettività degradata.
 <br><br>
 🔹 ⏳❌ Il sistema commuta d'ufficio sul flusso <code>Stale-While-Revalidate ( SWR )</code>, erogando l'interfaccia dalla stiva locale.
@@ -22,7 +22,7 @@ Il Core **🪖 Panzer v7.9.40+** ( con protocollo di sterilizzazione forense **"
 
 > [!NOTE]
 > 📝 Nota di Sviluppo per l'Ente:
-> Il framework 🪖 Panzer v7.9.40+ (SDK v2.3.8.1 / App v2.4.3.1)
+> Il framework 🪖 Panzer v7.x+ ( *SDK v2.x / App v2.x / Visore 1.x* )
 >   - ✅ garantisce l'immunità ai crash del frontend e la disponibilità offline dell'applicazione.
 > 
 >   - 🎛️ L'eventuale logica di memorizzazione locale dei dati inseriti dall'utente ( es. via IndexedDB applicativo ) ...
@@ -54,7 +54,7 @@ Il Core **🪖 Panzer v7.9.40+** ( con protocollo di sterilizzazione forense **"
 
 ### 🚨 3. Linee Guida per il Riuso e Sviluppo ( Conformità 📜 AgID / CAD ) :
 
-- 👨‍💻🏛️ Per gli sviluppatori della Pubblica Amministrazione che intendono implementare il `⚙️🪖 Core Panzer v7.9.40+` su altri servizi digitali dell'Ente:
+- 👨‍💻🏛️ Per gli sviluppatori della Pubblica Amministrazione che intendono implementare il `⚙️🪖 Core Panzer v7.x+` su altri servizi digitali dell'Ente:
 
 <details>
 <summary><b>🔹 🌐 Scope e Intercettazione Proxy :</b></summary>
