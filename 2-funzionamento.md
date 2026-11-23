@@ -182,7 +182,7 @@ Ispezione forense del segmento iniziale del file (fino a 4096 byte). Verifica la
 <details>
 <summary><b>🔹 ⚓ FASE 2 (CODA) : Marcatori di Chiusura (Anti-Append Attacks & PAdES) :</b></summary>
 <br>
-Ispezione chirurgica degli ultimi byte (`maxFooterBytes`) per intercettare attacchi di accodamento ( *Append Attacks* ) verificando i marcatori standard di chiusura (es. `%%EOF` per i PDF, `IEND` per i PNG).
+Ispezione chirurgica degli ultimi byte (`maxFooterBytes`): `(4096 byte per image, 16384 byte per pdf, 8192 byte per universal)` per intercettare attacchi di accodamento ( *Append Attacks* ) verificando i marcatori standard di chiusura (es. `%%EOF` per i PDF, `IEND` per i PNG).
 </details>
 
 <details>
