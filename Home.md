@@ -350,7 +350,7 @@ function blindaTelemetriaPA() {
     });
 
     // 💥 Intercettazione errori sincroni/runtime non catturati
-    window.addEventListener("error", function(event) {
+    self.addEventListener("error", function(event) {
         event.preventDefault();
         const dettaglio = event.error instanceof Error
             ? serializzaArgomentiLog([event.error])
@@ -359,7 +359,7 @@ function blindaTelemetriaPA() {
     });
 
     // 💥 Intercettazione Promise rifiutate non gestite
-    window.addEventListener("unhandledrejection", function(event) {
+    self.addEventListener("unhandledrejection", function(event) {
         event.preventDefault();
         accodaEventoDiagnostico("FATAL_SECURITY", serializzaArgomentiLog([event.reason]));
     });
