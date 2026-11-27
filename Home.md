@@ -149,7 +149,7 @@ L'assenza totale di librerie o framework di terze parti azzera la superficie d'a
 
 ---
 > [!WARNING]
-> 📦🚨 **PROTOCOLLO DI BLINDATURA IN PRODUZIONE — PROFILO AD ALTA AFFIDABILITÀ DIFENSIVA** <br> ( *OVERRIDE NATIVO DEGLI INTERCETTORI GLOBALI E DEFENSE-IN-DEPTH* )
+> 📦🚨 **PROTOCOLLO DI BLINDATURA IN PRODUZIONE** <br> ( *OVERRIDE NATIVO DEGLI INTERCETTORI GLOBALI E DEFENSE-IN-DEPTH* )
 > 
 > Al fine di garantire la massima aderenza ai paradigmi di sicurezza logica    
 > 🔐 **Zero-Trust**, **Defense-in-Depth** e **Fail-Closed** e ridurre i rischi di esposizione informativa, manipolazione dei flussi applicativi o fuga di dati diagnostici sensibili tramite la        
