@@ -149,17 +149,16 @@ L'assenza totale di librerie o framework di terze parti azzera la superficie d'a
 
 ---
 > [!WARNING]
-> 📦🚨 **PROTOCOLLO DI BLINDATURA IN PRODUZIONE** <br> ( *OVERRIDE NATIVO DEGLI INTERCETTORI GLOBALI* )
+> 📦🚨 **PROTOCOLLO DI BLINDATURA IN PRODUZIONE — PROFILO AD ALTA AFFIDABILITÀ DIFENSIVA** <br> ( *OVERRIDE NATIVO DEGLI INTERCETTORI GLOBALI E DEFENSE-IN-DEPTH* )
 > 
-> Al fine di garantire la massima conformità ai paradigmi di sicurezza logica    
-> 🔐 **Zero-Trust** e impedire operazioni non autorizzate di **Reverse Engineering**, manipolazione dei flussi o la fuga di informazioni sensibili tramite la        
+> Al fine di garantire la massima aderenza ai paradigmi di sicurezza logica    
+> 🔐 **Zero-Trust**, **Defense-in-Depth** e **Fail-Closed** e ridurre i rischi di esposizione informativa, manipolazione dei flussi applicativi o fuga di dati diagnostici sensibili tramite la        
 > 📊🛠️ **Console del Browser** in ambiente di produzione :
 >
-> 🏛️ **Tale architettura consente  all'Istruttore Informatico 🧑‍💻 dell'Amministrazione o ai tecnici ispettivi** degli organi preposti ( **AgID / Developers Italia / ACN** ) 🏛️  
+> 🏛️ **Tale architettura consente all'Istruttore Informatico 🧑‍💻 dell'Amministrazione o ai tecnici ispettivi** degli organi preposti ( **AgID / Developers Italia / ACN** ) 🏛️  
 > di eseguire il collaudo visivo e l'audit completo nei **DevTools** 🛠️ e, successivamente, **attivare la blindatura nativa** dell'applicazione per l'esercizio pubblico.
 >
-> ℹ️ **L'Ente in fase di deployment definitivo deve applicare perentoriamente questo interruttore di inibizione globale.** O usare inibitori simili, per la **blindatura di sicurezza.**
-> 
+> ℹ️ **L'Ente in fase di deployment definitivo deve applicare perentoriamente questo interruttore di inibizione globale** (o presidi equivalenti validati): nel modello di sicurezza applicativa, nessun controllo lato client può garantire da solo una blindatura assoluta contro un attaccante con pieno controllo del dispositivo locale, pertanto questo modulo opera come **barriera difensiva a strati** e va sempre affiancato a **Content Security Policy (CSP)** rigorose, segregazione delle chiavi nel `ServiceWorker`, autenticazione/integrità server-side e controllo degli accessi all'endpoint di auditing.
 
 <details>
 <summary><b>🔹 ⚙️🔨🏛️ Logica di inibizione a carico dell'Ente e dell'Appaltatore ( OVERRIDE DEI CANALI DI TELEMETRIA E LOGGING FORENSE ) :</b></summary>
@@ -168,110 +167,243 @@ L'assenza totale di librerie o framework di terze parti azzera la superficie d'a
 ```javascript
 // Logiche per il REGISTRO FORENSE !
 /**
- * @description 💾 Memorizzazione globale dei descrittori nativi prima di eseguire l'override.
- * Garantisce che le funzioni di rete e di pulizia possano rompere la ricorsione in ogni momento,
- * isolando i flussi diagnostici standard dalle sottomissioni remote verso l'Ente.
+ * @description 💾 Acquisizione e vincolo dei descrittori nativi della console prima dell'override.
+ * Mantiene un riferimento diagnostico interno non ricorsivo e non riassegnabile,
+ * evitando che il codice applicativo o script esterni alterino i canali di controllo.
  */
-const originaleConsoleWarn = console.warn;
-const originaleConsoleError = console.error;
+const originaleConsoleWarn = console.warn.bind(console);
+const originaleConsoleError = console.error.bind(console);
 
 /**
  * @fileoverview 📄 REGISTRO DI CONFIGURAZIONE INTERNA E PARAMETRICI DI CONTROLLO
  * @module PA_Audit_Bunker/Config
  * @description Definisce i vincoli strutturali, l'endpoint telematico di destinazione,
- * i tracciati URI fittizi delle risorse in cache ed i profili di tolleranza di rete.
- * Rispetta i dettami di interoperabilità e resilienza richiesti dai capitolati della PA.
+ * i tracciati URI fittizi delle risorse in cache, i limiti anti-flood e i profili di rete.
+ * Congelato con Object.freeze per impedire manomissioni a runtime dei parametri operativi.
  */
-const AUDIT_CONFIG = {
+const AUDIT_CONFIG = Object.freeze({
     /** * @description Endpoint istituzionale per il conferimento dei tracciati di auditing. */
-    endpointTelemetria: "https://sicurezza.comune.local/api/v1/telemetry",
+    endpointTelemetria: "[https://sicurezza.comune.local/api/v1/telemetry](https://sicurezza.comune.local/api/v1/telemetry)",
 
     /** * @description Prefisso fittizio normalizzato per il transito e lo stivaggio molecolare dei log. */
     pathFintoLog: "pa_audit_bunker/log_",
 
+    /** * @description Parametri di contenimento: soglia batch, debounce e tetto massimo eventi in RAM. */
+    batchSize: 10,
+    flushDebounceMs: 5000,
+    maxQueueSize: 250,
+    maxPayloadChars: 8192,
+
     /** * @description Intestazioni formali per la validazione strict dei payload e dello stato crittografico. */
-    headersFormali: {
+    headersFormali: Object.freeze({
         origin: "Cache-Bunker-Panzer",
         contentType: "application/json",
         headerCifrato: "X-PWA-Encrypted",
         headerData: "X-PWA-Date",
         headerProvenienza: "X-PA-Audit-Origin"
+    })
+});
+
+// 🛡️ Stato interno isolato per anti-ricorsione, mutex di invio, batching e contenimento memoria
+let isLogging = false;
+let isFlushing = false;
+let flushTimerId = null;
+let droppedEventsCount = 0;
+const codaEventiMemoria = [];
+
+/**
+ * @function bloccaProprieta
+ * @description 🔒 Definisce o blocca una proprietà con attributi non scrivibili e non riconfigurabili
+ * (writable: false, configurable: false) per ostacolare la riattivazione o l'alterazione dei metodi.
+ * @param {Object} target - Oggetto di destinazione.
+ * @param {string} prop - Nome della proprietà o del metodo.
+ * @param {*} value - Valore o funzione da vincolare.
+ */
+function bloccaProprieta(target, prop, value) {
+    Object.defineProperty(target, prop, {
+        value,
+        writable: false,
+        configurable: false,
+        enumerable: true
+    });
+}
+
+/**
+ * @function serializzaArgomentiLog
+ * @description 🧩 Serializza in modo deterministico e sicuro argomenti misti (Error, oggetti, BigInt,
+ * riferimenti circolari), limitando la lunghezza per prevenire esaurimento memoria o log-injection.
+ * @param {Array<*>} args - Argomenti rilevati.
+ * @returns {string} Payload testuale normalizzato.
+ */
+function serializzaArgomentiLog(args) {
+    const seen = new WeakSet();
+    const serialized = args.map((arg) => {
+        if (arg instanceof Error) {
+            return JSON.stringify({
+                name: arg.name,
+                message: arg.message,
+                stack: arg.stack
+            });
+        }
+        if (typeof arg === "bigint") {
+            return `${arg.toString()}n`;
+        }
+        if (typeof arg === "object" && arg !== null) {
+            try {
+                return JSON.stringify(arg, (_key, value) => {
+                    if (typeof value === "bigint") return `${value.toString()}n`;
+                    if (typeof value === "object" && value !== null) {
+                        if (seen.has(value)) return "[Circular]";
+                        seen.add(value);
+                    }
+                    return value;
+                });
+            } catch {
+                return String(arg);
+            }
+        }
+        return String(arg);
+    }).join(" ");
+
+    return serialized.length > AUDIT_CONFIG.maxPayloadChars
+        ? `${serialized.slice(0, AUDIT_CONFIG.maxPayloadChars)}...[TRUNCATED]`
+        : serialized;
+}
+
+/**
+ * @function accodaEventoDiagnostico
+ * @description 📦 Registra l'evento in una coda in-memory controllata con guardia anti-ricorsione,
+ * tetto massimo anti-flood e trigger di invio a batch o debounce.
+ * @param {"WARN_SECURITY_INSPECTION" | "FATAL_SECURITY"} livello
+ * @param {string} messaggio
+ */
+function accodaEventoDiagnostico(livello, messaggio) {
+    if (isLogging) return;
+    isLogging = true;
+
+    try {
+        if (codaEventiMemoria.length >= AUDIT_CONFIG.maxQueueSize) {
+            codaEventiMemoria.shift();
+            droppedEventsCount += 1;
+        }
+
+        codaEventiMemoria.push({
+            timestamp: Date.now(),
+            livello: `${livello}_BUNKER_ARMED`,
+            droppedBefore: droppedEventsCount,
+            payload: messaggio
+        });
+        droppedEventsCount = 0;
+
+        if (codaEventiMemoria.length >= AUDIT_CONFIG.batchSize) {
+            if (flushTimerId !== null) {
+                clearTimeout(flushTimerId);
+                flushTimerId = null;
+            }
+            void spedisciBatchAllEnte();
+        } else if (flushTimerId === null) {
+            flushTimerId = setTimeout(() => {
+                flushTimerId = null;
+                void spedisciBatchAllEnte();
+            }, AUDIT_CONFIG.flushDebounceMs);
+        }
+    } catch {
+        originaleConsoleError.apply(console, [
+            "[ 🚨 PA AUDIT - QUEUE FAULT ]",
+            "ERR_QUEUE_APPEND_FAILED"
+        ]);
+    } finally {
+        isLogging = false;
     }
-};
+}
 
 /**
  * @function blindaTelemetriaPA
- * @description ⚙️🔨🏛️ Inibisce i canali di logging ordinari per prevenire l'esposizione di dati 
- * sensibili in ambiente di produzione (Anti-Data-Leakage). Forza l'intercettazione e l'elevazione
- * forense delle anomalie verso la cache e l'endpoint di controllo.
+ * @description ⚙️🔨🏛️ Inibisce i canali diagnostici ordinari e vincola i metodi della console
+ * contro la sovrascrittura, intercettando warning, errori, eccezioni non gestite e rejection.
  */
 function blindaTelemetriaPA() {
-    // ⚠️ Inibizione perentoria dei canali diagnostici standard per prevenire data leakage in locale
-    console.log = function() {};
-    console.info = function() {};
+    // ⚠️ Inibizione perentoria e non sovrascrivibile dei canali diagnostici standard
+    bloccaProprieta(console, "log", function() {});
+    bloccaProprieta(console, "info", function() {});
+    bloccaProprieta(console, "debug", function() {});
+    bloccaProprieta(console, "trace", function() {});
 
     /**
      * @method console.warn
      * @description ⚠️ Intercettore globale dei messaggi di avviso e anomalie di transito.
-     * Incapsula la traccia sul canale nativo e devia il payload sul buffer criptato di cache.
+     * Incapsula la traccia sul canale nativo e accoda il payload serializzato per la cifratura.
      */
-    console.warn = function(...args) {
+    bloccaProprieta(console, "warn", function(...args) {
         originaleConsoleWarn.apply(console, ["[⚠️ WARNING PA ADAPTER]", ...args]);
-        const messaggioWarn = args.join(" ");
-        if (typeof spedisciLogAllEnte === "function") {
-            spedisciLogAllEnte({
-                timestamp: Date.now(),
-                livello: "WARN_SECURITY_INSPECTION",
-                payload: messaggioWarn
-            });
-        }
-    };
+        accodaEventoDiagnostico("WARN_SECURITY_INSPECTION", serializzaArgomentiLog(args));
+    });
 
     /**
      * @method console.error
      * @description 🚨 Intercettore globale delle eccezioni fatali e delle violazioni di integrità.
      * Vincola l'Ente alla tracciabilità perentoria dei crash ai fini della responsabilità oggettiva.
      */
-    console.error = function(...args) {
+    bloccaProprieta(console, "error", function(...args) {
         originaleConsoleError.apply(console, ["[ 🚨 CRITICAL PA ADAPTER ]", ...args]);
-        const messaggioErrore = args.join(" ");
-        if (typeof spedisciLogAllEnte === "function") {
-            spedisciLogAllEnte({
-                timestamp: Date.now(),
-                livello: "FATAL_SECURITY",
-                payload: messaggioErrore
-            });
-        }
-    };
+        accodaEventoDiagnostico("FATAL_SECURITY", serializzaArgomentiLog(args));
+    });
+
+    // 💥 Intercettazione errori sincroni/runtime non catturati
+    window.addEventListener("error", function(event) {
+        event.preventDefault();
+        const dettaglio = event.error instanceof Error
+            ? serializzaArgomentiLog([event.error])
+            : `${event.message || "Uncaught error"} @ ${event.filename || ""}:${event.lineno || 0}:${event.colno || 0}`;
+        accodaEventoDiagnostico("FATAL_SECURITY", dettaglio);
+    });
+
+    // 💥 Intercettazione Promise rifiutate non gestite
+    window.addEventListener("unhandledrejection", function(event) {
+        event.preventDefault();
+        accodaEventoDiagnostico("FATAL_SECURITY", serializzaArgomentiLog([event.reason]));
+    });
 }
 
 /**
- * @function spedisciLogAllEnte
+ * @function spedisciBatchAllEnte
  * @async
- * @description 🏛️🔐 Riceve la telemetria forense, eleva il metadato e la blinda d'ufficio
- * all'interno del magazzino cache criptato del Panzer prima di ogni transito di rete.
- * @param {Object} logPayload - Oggetto strutturato contenente i metadati dell'evento.
+ * @description 🏛️🔐 Estrae atomicamente il batch accumulato, lo blinda nel magazzino cache criptato
+ * del Panzer con approccio fail-closed e avvia il flush verso l'endpoint dell'Ente.
  */
-async function spedisciLogAllEnte(logPayload) {
-    try {
-        // 🔒 Elevazione del livello di sicurezza prima della storicizzazione locale
-        logPayload.livello += "_BUNKER_ARMED";
+async function spedisciBatchAllEnte() {
+    if (isFlushing || codaEventiMemoria.length === 0) return;
+    isFlushing = true;
 
+    const batchCorrente = codaEventiMemoria.splice(0, codaEventiMemoria.length);
+
+    try {
         // 💾 PERSISTENZA BLINDATA IN CACHE D'UFFICIO
         if (typeof stivaLogInCache === "function") {
-            await stivaLogInCache(logPayload);
+            await stivaLogInCache({
+                batchTimestamp: Date.now(),
+                count: batchCorrente.length,
+                events: batchCorrente
+            });
+
+            // 📡 TELEMETRIA DI RETE ADATTIVA: Svuotamento del batch stivato
+            if (typeof svuotaCodaLogDallaCache === "function") {
+                await svuotaCodaLogDallaCache();
+            }
         } else {
             originaleConsoleError.apply(console, [
-                "[🚨 PA AUDIT - VAULT LOCKOUT]", 
+                "[🚨 PA AUDIT - VAULT LOCKOUT]",
                 "Sottosistema di persistenza volatile in Cache non accessibile!"
             ]);
         }
     } catch (criticalError) {
         // Blocco di emergenza assoluta: usa il descrittore nativo sterilizzato per il protocollo Black-Hole
         originaleConsoleError.apply(console, [
-            "[ 🚨 PA AUDIT - CATASTROPHIC FAILURE ]", 
+            "[ 🚨 PA AUDIT - CATASTROPHIC FAILURE ]",
             "Impossibile blindare la telemetria nel bunker criptato: ERR_SECURITY_ORCHESTRATION_DATA_MUTED"
         ]);
+    } finally {
+        isFlushing = false;
     }
 }
 
@@ -279,50 +411,56 @@ async function spedisciLogAllEnte(logPayload) {
  * @function stivaLogInCache
  * @async
  * @description 🏛️🔐 Salva il log forense cifrato direttamente nella Cache come risorsa volatile.
- * Inserisce il payload sotto forma di Response binaria cifrata associata ad un URI fittizio,
- * garantendo la persistenza isolata ed effettuando la bonifica perentoria della RAM.
+ * Opera in modalità fail-closed se la funzione di cifratura non è disponibile, garantendo la
+ * bonifica perentoria del buffer binario in RAM al termine dell'operazione.
  * @param {Object} logPayload - Dati strutturati di telemetria e audit da blindare in conformità al CAD.
  */
 async function stivaLogInCache(logPayload) {
+    let bufferGrezzo = null;
     try {
+        if (typeof encryptBlob !== "function" || typeof normalize !== "function") {
+            throw new Error("ERR_MISSING_CRYPTO_OR_NORMALIZER");
+        }
+
         // ⚓ APERTURA DEL MAGAZZINO CACHE NATIVO DEL 🪖 PANZER v7+
         const cache = await caches.open(CONFIG.cacheName);
         const timestamp = Date.now();
-        
+
         // 🔗 GENERAZIONE E NORMALIZZAZIONE STRICT DELL'URI VIRTUALIZZATO
         const logUri = normalize(`${CONFIG.ROOT}${AUDIT_CONFIG.pathFintoLog}${timestamp}.json`);
 
-        // 🧠 ENCODING DEL PAYLOAD IN STREAM BINARIO PER PREVENIRE TRACCIABILITÀ IN CHIARO IN RAM
-        const stringaLog = JSON.stringify(logPayload);
+        // 🧠 ENCODING DEL PAYLOAD IN STREAM BINARIO PER BONIFICA ESPLICITA DEL BUFFER
         const encoder = new TextEncoder();
-        const bufferGrezzo = encoder.encode(stringaLog);
+        bufferGrezzo = encoder.encode(JSON.stringify(logPayload));
         const blobGrezzo = new Blob([bufferGrezzo], { type: AUDIT_CONFIG.headersFormali.contentType });
 
         // 🔐 CIFRATURA MOLECOLARE AES-GCM 256-BIT (FUNZIONE NATIVA CORE PANZER)
         const blobCifrato = await encryptBlob(blobGrezzo);
+        if (!blobCifrato) {
+            throw new Error("ERR_ENCRYPTION_RETURNED_EMPTY");
+        }
 
         // 📜 INIEZIONE METADATI E INTESTAZIONI FORMALI DI TRACCIABILITÀ
         const nuoveHeaders = new Headers();
-        nuoveHeaders.set('Content-Type', AUDIT_CONFIG.headersFormali.contentType);
-        nuoveHeaders.set(AUDIT_CONFIG.headersFormali.headerCifrato, 'true');
+        nuoveHeaders.set("Content-Type", AUDIT_CONFIG.headersFormali.contentType);
+        nuoveHeaders.set(AUDIT_CONFIG.headersFormali.headerCifrato, "true");
         nuoveHeaders.set(AUDIT_CONFIG.headersFormali.headerData, timestamp.toString());
 
         const rispostaLog = new Response(blobCifrato, { status: 200, headers: nuoveHeaders });
 
         // 📥 STIVAGGIO ATOMICO NELLA CACHE COME RISORSA DI TRANSITO
         await cache.put(logUri, rispostaLog);
-
-        // 🧹 BONIFICA PERENTORIA DELLA RAM (Anti-Memory Inspection Protection)
-        bufferGrezzo.fill(0);
-
-        // 📡 TELEMETRIA DI RETE ADATTIVA: Innesco automatico immediato dello svuotamento della coda
-        await svuotaCodaLogDallaCache();
-
-        } catch (errore) {
+    } catch (errore) {
         originaleConsoleError.apply(console, [
-            "[ 🚨 PA AUDIT - CACHE STOWAGE FAULT ]", 
+            "[ 🚨 PA AUDIT - CACHE STOWAGE FAULT ]",
             "ERR_CACHE_STOWAGE_DENIED"
         ]);
+    } finally {
+        // 🧹 BONIFICA PERENTORIA DEL BUFFER BINARIO (Anti-Memory Inspection Protection)
+        if (bufferGrezzo instanceof Uint8Array) {
+            bufferGrezzo.fill(0);
+        }
+        bufferGrezzo = null;
     }
 }
 
@@ -334,12 +472,16 @@ async function stivaLogInCache(logPayload) {
  * Sfrutta ESCLUSIVAMENTE la profilazione dinamica interna del Panzer per determinare lo stato online reale.
  */
 async function svuotaCodaLogDallaCache() {
+    if (typeof getNetworkProfile !== "function" || typeof decryptBuffer !== "function") {
+        return;
+    }
+
     // 📊 PROFILAZIONE FISICA DEL CANALE INTERNO DEL PANZER
     const profile = getNetworkProfile(self.navigator);
-    
-    // 🚫 CONTROLLO DETERMINISTICO NATIVO: Se il profilo non esiste o coincide con i parametri hardware 
+
+    // 🚫 CONTROLLO DETERMINISTICO NATIVO: Se il profilo non esiste o coincide con i parametri hardware
     // del blocco radio 'Verylow' (ovvero quando il sistema rileva lo stato offline reale), abortisce istantaneamente.
-    if (!profile || profile.limit === CONFIG.networkResilient.profiles['Verylow'].limit) {
+    if (!profile || profile.limit === CONFIG.networkResilient.profiles["Verylow"].limit) {
         return;
     }
 
@@ -349,7 +491,7 @@ async function svuotaCodaLogDallaCache() {
         const chiaviInCache = await cache.keys();
 
         // 🕵️‍♂️ SCANSIONE CICLICA PER L'ISOLAMENTO DEGLI ASSET COMPATIBILI COI LOG TELEMETRICI
-        const logPendenti = chiaviInCache.filter(req => req.url.includes(`/${AUDIT_CONFIG.pathFintoLog}`));
+        const logPendenti = chiaviInCache.filter((req) => req.url.includes(`/${AUDIT_CONFIG.pathFintoLog}`));
 
         // 🏁 ZERO LOG CORRISPONDENTI: RILASCIO IMMEDIATO DEL THREAD LOCK
         if (logPendenti.length === 0) return;
@@ -357,7 +499,7 @@ async function svuotaCodaLogDallaCache() {
         for (const richiesta of logPendenti) {
             // 🌐 AGGIORNAMENTO RUNTIME PROFILO: Verifica se la rete è precipitata nel frattempo
             const controlloProfiloCorrente = getNetworkProfile(self.navigator);
-            if (!controlloProfiloCorrente || controlloProfiloCorrente.limit === CONFIG.networkResilient.profiles['Verylow'].limit) {
+            if (!controlloProfiloCorrente || controlloProfiloCorrente.limit === CONFIG.networkResilient.profiles["Verylow"].limit) {
                 break;
             }
 
@@ -366,23 +508,28 @@ async function svuotaCodaLogDallaCache() {
 
             // 📦 ESTRAZIONE BLOB CRITTOGRAFATO DALLA RISORSA DI TRANSITO
             const blobCifrato = await rispostaCifrata.blob();
-            
-            // 🔓 DECIFRATURA:
-            let blobDecifrato = await decryptBuffer(await blobCifrato.arrayBuffer());
-            const bufferDecifrato = typeof blobDecifrato.arrayBuffer === 'function' ? await blobDecifrato.arrayBuffer() : blobDecifrato;
-            
-            const decoder = new TextEncoder();
-            const stringaLog = new TextDecoder().decode(bufferDecifrato);
-            const oggettoLog = JSON.parse(stringaLog);
 
-            // ✍️ MARCATURA FORENSE: Tracciabilità delle transizioni di stato del pacchetto
-            oggettoLog.livello += "_RETRANSMITTED_FROM_CACHE_RESOURCE";
-
-            // ⏱️ RESILIENZA: Gestione del timeout adattivo ricavato dal profilo reale
+            let bufferDecifrato = null;
+            let blobDecifrato = null;
+            const timeoutMs = Number(controlloProfiloCorrente.timeout) > 0
+                ? Number(controlloProfiloCorrente.timeout) * 1000
+                : 10000;
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), profile.timeout * 1000);
+            const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
             try {
+                // 🔓 DECIFRATURA:
+                blobDecifrato = await decryptBuffer(await blobCifrato.arrayBuffer());
+                bufferDecifrato = typeof blobDecifrato?.arrayBuffer === "function"
+                    ? await blobDecifrato.arrayBuffer()
+                    : blobDecifrato;
+
+                const stringaLog = new TextDecoder().decode(bufferDecifrato);
+                const oggettoLog = JSON.parse(stringaLog);
+
+                // ✍️ MARCATURA FORENSE: Tracciabilità delle transizioni di stato del pacchetto
+                oggettoLog.livello = `${oggettoLog.livello || "AUDIT"}_RETRANSMITTED_FROM_CACHE_RESOURCE`;
+
                 // 📡 TRASMISSIONE VERSO L'ENDPOINT DELL'ENTE PUBBLICO
                 const rispostaRete = await fetch(AUDIT_CONFIG.endpointTelemetria, {
                     method: "POST",
@@ -398,29 +545,33 @@ async function svuotaCodaLogDallaCache() {
                 if (rispostaRete.ok) {
                     // ELIMINAZIONE DEFINITIVA DALLA CACHE: Avviene SOLO dopo la certezza matematica del 200 OK
                     await cache.delete(richiesta);
+                } else {
+                    break;
                 }
             } catch (erroreInvio) {
                 // 🚨 SE CEDE LA RETE DURANTE IL TRANSITO, IL LOG RIMANE SALVO E PROTETTO NELLA RISORSA CACHE
                 originaleConsoleError.apply(console, ["[ 🚨 PA AUDIT - RETRANSMIT NETWORK INTERRUPTED ]", erroreInvio.message]);
-                break; 
+                break;
             } finally {
                 // 🧯 DISATTIVAZIONE MONITOR DI TIMEOUT E DISTRUZIONE MEMORIA RESIDUA
                 clearTimeout(timeoutId);
 
-                // 🧯 PULIZIA MOLECOLARE (Previene attacchi di Cold Boot e ispezione dei segmenti di memoria volatili)
+                // 🧯 PULIZIA MOLECOLARE (Riduce residui nei buffer binari in memoria)
                 if (bufferDecifrato instanceof ArrayBuffer) {
                     new Uint8Array(bufferDecifrato).fill(0);
+                } else if (ArrayBuffer.isView(bufferDecifrato)) {
+                    new Uint8Array(bufferDecifrato.buffer, bufferDecifrato.byteOffset, bufferDecifrato.byteLength).fill(0);
                 }
+                bufferDecifrato = null;
                 blobDecifrato = null;
             }
         }
     } catch (erroreGenerale) {
         originaleConsoleError.apply(console, [
-            "[ 🚨 PA AUDIT - CACHE ENGINE CRITICAL ]", 
+            "[ 🚨 PA AUDIT - CACHE ENGINE CRITICAL ]",
             "ERR_CACHE_ENGINE_FAULT"
         ]);
     }
-
 }
 ```
 
