@@ -18,7 +18,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v2.9.7`
+>   - **📚 Wiki:** `v2.9.9`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
 Applica la filosofia:        
@@ -73,7 +73,7 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 
 ---
 
-## ℹ️ **Introduzione :**<br>⚙️ **CORE : Panzer v7.9.42+** 🪖
+## ℹ️ **Introduzione :**<br>⚙️ **CORE : Panzer v7.9.47+** 🪖
 
 ![LOGO](https://img.shields.io/badge/Logo-⚙️🪖_CORE_PANZER_v7.x+-1f4e79)
 <p align="center"><img src="https://raw.githubusercontent.com/zero419-web/Panzer-Core-Framework/main/sw_logo.svg" width="200" alt="Core Panzer v7.x+ - Logo"></p>
@@ -85,7 +85,7 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 >   - `( Stable )`
 >     - **Service Worker :**
 >       - ⚙️ **CORE:** 
->         - `🪖 Panzer v7.9.42+`
+>         - `🪖 Panzer v7.9.47+`
 >     - **Client SDK, App & Viewer :**
 >       - 🌀 **SDK:** `v2.3.8.2`
 >       - 📊 **APP:** `v2.4.3.4`
@@ -102,6 +102,7 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 >   - 🔐 Zero-Trust
 >   - 🔑 AES-GCM 256-bit (PIN Key Wrapping PBKDF2 + WebAuthn PRF / HKDF-SHA256)
 >   - ⏳ Session Key Store con TTL (10 min)
+>   - 🧬🗄️ Integrità `userCache` vincolata a contesto & salt (`X-PWA-Hash`) con fallback `isValidBlob`
 >   - 🫙 RAM Isolation 🧹
 >   - 🐤 Canary String 💎
 >   - 🔬🧬 SW Forensics 🕵️
@@ -120,10 +121,13 @@ La continuità operativa e la 🛡️💾 **Protezione del dato sensibile della 
 - 🔐 **Filosofia Zero-Trust Radicale ( Mai fidarsi, verificare sempre )**
 Nelle architetture **PWA tradizionali**, il Service-Worker si fida cecamente delle risposte del Network o dell'integrità dei Database locali.
    
-### **Il Paradigma di** *Panzer v7.9.42+* 🪖 **:**
+### **Il Paradigma di** *Panzer v7.9.47+* 🪖 **:**
 
    - 🫙🔑 **Isolamento della Chiave, Pin-Protected Key Wrapping & WebAuthn PRF :**
       - La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB (`PWA_Vault`) mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN tramite **PBKDF2 (100.000 iterazioni, SHA-256)** e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale). Il modulo `PanzerVaultManager` (`SDK v2.3.8.2` / `APP v2.4.3.4`) gestisce la sessione (timer di inattività a 10 minuti, `sessionKeyStore` con TTL in IndexedDB per sopravvivere all'ibernazione del Service Worker), i fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e il visore isolato `js/sandbox_viewer.js` (`v1.0.1.0`) con bonifica RAM e DOM senza `innerHTML`.
+
+   - 🧬🗄️ **Integrità e Coerenza del Magazzino (`userCache`):**
+      - In scrittura (`processAndStore`), le risorse non cifrate destinate a `userCache` ricevono un'impronta `X-PWA-Hash` (`getHash`) legata al payload, al contesto (`path`, `type`, `date`, `lastMod`) e a un salt deterministico derivato dalla `encryptionKey` in RAM. In lettura e sulle varianti immagine, a Caveau sbloccato viene verificata l'impronta (con rimozione protetta in caso di manomissione), mentre a Caveau bloccato resta attivo il controllo forense `isValidBlob`.
 
    - 🚧⏱️ **Sbarramento - ( Anti-Timing Attack ) :** 
       - 💾 Il database locale non viene considerato infallibile.
@@ -134,7 +138,7 @@ Questo meccanismo esclude i falsi positivi causati da freeze hardware dell'I/O e
    - 📦🚀 Ogni risorsa in transito verso il Cache Storage o verso il rendering a schermo deve superare la validazione forense (incluso il controllo sul plaintext decifrato estratto dal Bunker) prima di ricevere il visto di conformità 📄🪪 :
       - 1 ( 🚫🔖👃 *Anti-MIME-Sniffing* ).
       - 2 ( 🚫🪝⚔️ *Anti-Append Attack* ).
-      - 3 ( 🕵️⚙️📄 *Analisi Euristica PDF* — con sbarramenti estesi fino a 50MB ). <br><br> ℹ️ **Nota :** `migliorata dalla versione 7.8+, perfezionata nella v7.9.16+ e allineata alla v7.9.42+ di Panzer 🪖.`
+      - 3 ( 🕵️⚙️📄 *Analisi Euristica PDF* — con sbarramenti estesi fino a 50MB ). <br><br> ℹ️ **Nota :** `migliorata dalla versione 7.8+, perfezionata nella v7.9.16+ e allineata alla v7.9.47+ di Panzer 🪖.`
 
 - 🫙🔀 **Isolamento Compartimentato** dei Flussi e Continuità Cautelativa
 Il ciclo di vita degli eventi di fetch è segregato all'interno del Fetch Strict Layer, un'architettura di instradamento a `5` sezioni indipendenti.
@@ -142,7 +146,7 @@ Il ciclo di vita degli eventi di fetch è segregato all'interno del Fetch Strict
 
 - 🇮🇹🏛️ **Indipendenza e Longevità Istituzionale ( CAD & AgID ).**
 
-Il ⚙️🪖 motore **Panzer v7.9.42+** (supportato da SDK v2.3.8.2, App v2.4.3.4 e Sandbox Viewer v1.0.1.0) è ingegnerizzato seguendo il principio di sovranità tecnologica :
+Il ⚙️🪖 motore **Panzer v7.9.47+** (supportato da SDK v2.3.8.2, App v2.4.3.4 e Sandbox Viewer v1.0.1.0) è ingegnerizzato seguendo il principio di sovranità tecnologica :
 
 - **🟢 Zero Vendor Lock-in :** 100% codice nativo Vanilla JS. 🍦   
 L'assenza totale di librerie o framework di terze parti azzera la superficie d'attacco sulla Supply Chain ⛓️, **garantendo conformità assoluta all'Art. 69 del CAD per il riuso software nella PA** e superando i rigidi capitolati di ispezione e censimento su **Developers Italia.**
@@ -642,20 +646,20 @@ function inizializzaAuditServiceWorker() {
 
 ```mermaid
 timeline
-    title ⚡ Ciclo Operativo di ⚙️🪖 Panzer-Core-Framework (⚙️ Core: 🪖 Panzer v7.9.42+) 📦
+    title ⚡ Ciclo Operativo di ⚙️🪖 Panzer-Core-Framework (⚙️ Core: 🪖 Panzer v7.9.47+) 📦
     Fase 1 : 🌐 Caricamento della Root : ⚙️ Identificazione di CONFIG.ROOT : 🚷 Intercettazione Proxy Globale
     Fase 2 : 🔄 Attivazione del SW : 🔬 deepVaultValidation & sessionKeyStore : 🛡️ Canary Check (Vettore KANARY) : 🔑 Sblocco via PIN (PBKDF2) o Passkey (WebAuthn PRF)
     Fase 3 : 📱 Navigazione Utente : 🚥 getNetworkProfile (Analisi RTT/Downlink) : 🏎️ Fetch asincrona parallela
-    Fase 4 : 🏭 Operazioni di Sfondo : 🎯 Validazione isValidBlob : 🔑 Cifratura Hardware : ⏳ Hot Update / TTL 7d
+    Fase 4 : 🏭 Operazioni di Sfondo : 🎯 Validazione isValidBlob & getHash : 🔑 Cifratura Hardware : ⏳ Hot Update / TTL 7d
     Fase 5 : 🪨 Scenario d'Emergenza : 🏦 Bunker Mode immediato : 📜 Decrittazione & DNA Check : ❌ Fallback su Error Page 503
 ```
 
 ## 🛡️ Modulo di Sicurezza Avanzata e Conformità AgID.
 
-- **Dalla v7.9.16+ fino alla v7.9.42+ del Motore Panzer** ⚙️🪖, l'engine introduce la **Protezione dei Dati a livello locale ai massimi standard previsti dal CAD e dall'AgID** per la gestione delle informazioni nei servizi pubblici digitali:
+- **Dalla v7.9.16+ fino alla v7.9.47+ del Motore Panzer** ⚙️🪖, l'engine introduce la **Protezione dei Dati a livello locale ai massimi standard previsti dal CAD e dall'AgID** per la gestione delle informazioni nei servizi pubblici digitali:
 
 - 🔐 **Isolamento dei Flussi ( Zero-Trust ) :**    
-Separazione netta tra il magazzino di cache utente volatile in chiaro e il    
+Separazione netta tra il magazzino di cache utente volatile con impronta di integrità (`X-PWA-Hash`) e il    
 🛡️⚙️ Bunker Core cifrato.
 
 - 🇪🇺📜 **Licenza EUPL v1.2 :**    
@@ -685,7 +689,7 @@ Il codice è interamente conforme al modello di riuso software ( 📜 *Art. 69 C
 <br>
 
 🔹 🗄️ Separazione dei Magazzini :
-Isolamento logico stringente tra l'area protetta dei file di sistema ( `📦🛡️ Bunker` ) e quella volatile delle risorse utente ( `📦🔓 Magazzino` ), con routine automatiche di auto-rigenerazione e tabula rasa controllata via `postMessage` in caso di corruzione del Vault.
+Isolamento logico stringente tra l'area protetta dei file di sistema ( `📦🛡️ Bunker` ) e quella volatile delle risorse utente ( `📦🔓 Magazzino` ) con verifica d'impronta `X-PWA-Hash` a Caveau sbloccato e fallback forense `isValidBlob` a Caveau bloccato, con routine automatiche di auto-rigenerazione e tabula rasa controllata via `postMessage` in caso di corruzione del Vault.
 
 </details>
 
@@ -699,7 +703,7 @@ Isolamento logico stringente tra l'area protetta dei file di sistema ( `📦🛡
 
 ```mermaid
 mindmap
-  root((⚙️ Core: 🪖 Panzer v7.9.42+))
+  root((⚙️ Core: 🪖 Panzer v7.9.47+))
     🌐 Scope Globale
       ⚙️ CONFIG.ROOT
       🚷 Intercettazione Proxy
@@ -709,6 +713,7 @@ mindmap
       📥 Smart Sync Differito
     🕵️‍♂️ SW Forensics
       🔬🛡️ DNA Check
+      🧬 getHash & X-PWA-Hash
       📊 CONFIG.minSizeMap
       📜 Magic Numbers Hex
     🏦 Vault Sec
@@ -738,7 +743,7 @@ mindmap
     - 🟣 **Purple-Team Driven** 🦾
 
 - 🫡 Il nome riflette fedelmente la filosofia ingegneristica del   
-⚙️ Core : **🪖 Panzer** la *versione v7.9.42+* è un motore **🛡️ Corazzato** progettato per la **Resilienza applicativa istituzionale 🏛️**, privo di fronzoli o dipendenze esterne    
+⚙️ Core : **🪖 Panzer** la *versione v7.9.47+* è un motore **🛡️ Corazzato** progettato per la **Resilienza applicativa istituzionale 🏛️**, privo di fronzoli o dipendenze esterne    
 ( **Zero-Framework** 🚫📦 ).
   
 - 🔢 Opera secondo una rigida dottrina di     
@@ -811,7 +816,7 @@ Un *software indurito 🪨* al massimo dal suo stesso creatore secondo la dura l
 
 👉 🚀☢️ **[Capitolo 9 :<br>La Difesa Oltre il Confine 🛰️](PoC-oltre-il-confine)**
  - 🌀🧪 **Concept: Sistema di difesa attiva** progettato per operare in modalità *Out-of-Sandbox* 🔝🫙 per la **salvaguardia dell'integrità del framework :**   
-**Panzer v7.9.42+ 🪖**
+**Panzer v7.9.47+ 🪖**
 
 👉 🏛️🔮 **[PA Futuro Digitale](PA-Futuro-Digitale)**
  - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
