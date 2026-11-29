@@ -14,26 +14,34 @@
 
    - **✅ Il Contro-Altare Difensivo (`assegnaFlussoPolimorfo`):** Il framework priva l'attaccante di una risposta deterministica del network. Tramite il campionamento hardware di `navigator.connection` ( tramite `getNetworkProfile` ), il motore commuta istantaneamente la strategia di erogazione su 5 profili telemetrici distinti ( da *Ultrafast* a *Verylow* ).
 
-   - **✅ Lo Sbarramento Temporale ( Anti-Timing Attacks ):** Prima dell'elaborazione pesante dell'analisi euristica ( come nei chunk PDF di `isValidBlob` ), la routine `waitTillIdle` calcola lo sfasamento (`driftEventLoop`) dell'Event Loop della CPU applicando pause adattive (`pausaBaseMinima + (driftEventLoop * 25)` fino a `timeoutMs`). In `deepVaultValidation`, il `thermalShieldRace` introduce un timeout casuale con jitter (`250ms–600ms * attempt`), mentre `injectTimingNoise` aggiunge padding e jitter stocastico (incluso nel calcolo/verifica impronta `getHash` in caso di errore), riducendo l'esposizione a correlazioni temporali e attacchi side-channel sulle routine crittografiche.
+   - **✅ Lo Sbarramento Temporale ( Anti-Timing Attacks ):** Prima dell'elaborazione pesante dell'analisi euristica ( come nei chunk PDF di `isValidBlob` ), la routine `waitTillIdle` calcola lo sfasamento (`driftEventLoop`) dell'Event Loop della CPU applicando pause adattive (`pausaBaseMinima + (driftEventLoop * 25)` fino a `timeoutMs`). In `deepVaultValidation`, il `thermalShieldRace` introduce un timeout casuale con jitter (`250ms–600ms * attempt`), mentre `injectTimingNoise` aggiunge padding e jitter stocastico, riducendo l'esposizione a correlazioni temporali e attacchi side-channel sulle routine crittografiche.
 
 ---
 
-### 🔬 2. Dai Code Cave, Append-Malware e Cache Tampering ➡️ Alla Validazione Strict via SW Forensics (`isValidBlob` & `getHash`)
+### 🔬 2. Dai Code Cave e Append-Malware ➡️ Alla Validazione Strict via SW Forensics (`isValidBlob`)
 
-- 👥 I programmatori di malware utilizzano la tecnica dei **⛳ Code Cave** ( *spazi vuoti all'interno di eseguibili legittimi* ), degli **🪝 Append Attacks** ( *accodamento di byte malevoli oltre i marcatori di chiusura del file, come il Footer* ) o della manipolazione locale delle cache per nascondere codice dannoso o alterare risorse senza che vengano rilevate.
+- 👥 I programmatori di malware utilizzano la tecnica dei **⛳ Code Cave** ( *spazi vuoti all'interno di eseguibili legittimi* ) o gli **🪝 Append Attacks** ( *accodamento di byte malevoli oltre i marcatori di chiusura del file, come il Footer* ) per nascondere codice dannoso senza alterare l'estensione nominale del documento.
 
-   - ✅ La routine `isValidBlob()` opera come un ispettore balistico compartimentato in scomparti stagni per validare l'integrità del dato prima dell'ammissione nella cassaforte o nel Magazzino, affiancata dalla verifica d'impronta `getHash` (`X-PWA-Hash`) su `userCache`:
+   - ✅ La routine `isValidBlob()` opera come un ispettore balistico compartimentato in scomparti stagni per validare l'integrità del dato prima dell'ammissione nella cassaforte :
       - 1.  **🤯 HEAD ( *Anti-MIME-Sniffing* ):** Campionamento iniziale guidato da `maxHeaderBytes` (**4096 byte** di default per PDF, immagini e modalità universale, esteso fino a `maxSvgBytes` / `maxRasterBytes` a **65536 byte** per SVG e immagini raster). Converte i byte binari in stringhe esadecimali per verificare la corrispondenza biometrica con `magicNumbers.header` ( e firme riconosciute come CAdES ), stroncando sul nascere lo spoofing del tipo di file (* inclusi i formati crittografici CAdES* `.p7m` ).
 
       - 2.  **👣 TAIL ( *Anti-Append Attack* ):** Ispezione chirurgica della porzione terminale del file tramite `maxFooterBytes` (**4096 byte** per `image`, **16384 byte** per `pdf`, **8192 byte** per `universal`). Verifica la presenza dei marcatori di chiusura ( es. `IEND` per PNG o `%%EOF` per i documenti digitali ), garantendo la compatibilità con i PDF firmati in formato **PAdES** a incremento strutturale e intercettando payload occultati.
 
      - 3.  **🪵 BODY ( *Analisi Euristica Anti-Script* ):** Scansione a blocchi del flusso binario PDF (`CHUNK_SIZE` di default **1048576 byte** con sovrapposizione `OVERLAP_SIZE` di **4096 byte**). Il motore ispeziona la struttura (`pdfStructureOnly`) e decomprime gli stream `/flatedecode` tramite `DecompressionStream` (entro il tetto `MAX_DECOMPRESSED_STREAM_SIZE` di **50 MB**) alla ricerca di pattern ostili configurati in `CONFIG.minSizeMap.pdf.pdfMaliciousPatterns` ( es. `/javascript`, `/js`, `/launch`, `/submitform`, `/importdata`, `/uricall` ). Se viene individuato un pattern non conforme, l'ammissione al Bunker viene negata d'ufficio.
 
-     - 4.  **🧬🗄️ IMPRONTA & ANTI-TAMPERING SU `userCache` (`getHash` & `X-PWA-Hash`):** In scrittura (`processAndStore`), le risorse non cifrate salvate nel Magazzino ricevono l'header `X-PWA-Hash` calcolato con `getHash` (`mode: 'sign'`) sul payload vincolato a contesto (`path`, `type`, `date`, `lastMod`) e a un salt deterministico derivato dalla `encryptionKey` in RAM (`PANZER_USERCACHE_SALT_V1` con IV fisso dedicato). In lettura e sulle varianti immagine, se il Caveau è sbloccato l'impronta viene verificata a tempo costante (`mode: 'verify'`) e in caso di discrepanza la risorsa viene eliminata in sicurezza (`try/catch`); se il Caveau è bloccato, il controllo ripiega sul DNA check `isValidBlob`.
+---
+
+### 🧬🗄️ 3. Dalla Manomissione di Cache al Controllo Separato su `userCache` (`getHash` & `X-PWA-Hash`)
+
+- 🗃️ Oltre all'ispezione forense dei contenuti tramite `isValidBlob`, il framework introduce un meccanismo **distinto e dedicato** per prevenire manomissioni, sostituzioni o riutilizzi impropri delle risorse salvate nel Magazzino (`userCache`):
+
+   - **✅ Firma e Verifica Vincolata a Contesto & Salt (`getHash` + `X-PWA-Hash`):** In scrittura (`processAndStore`), sulle risorse destinate a `userCache` viene calcolata un'impronta tramite `getHash` (`mode: 'sign'`) legata al payload, al contesto (`path`, `type`, `date`, `lastMod`) e a un salt deterministico derivato dalla `encryptionKey` in RAM (`PANZER_USERCACHE_SALT_V1` con IV fisso dedicato), salvata nell'header `X-PWA-Hash`.
+
+   - **✅ Verifica in Lettura / Varianti, Fallback a `isValidBlob` e Rimozione Protetta:** In lettura e sulle varianti immagine di `userCache`, se il Caveau è sbloccato viene verificata l'impronta (`mode: 'verify'`); se il Caveau è bloccato (o manca `X-PWA-Hash`), subentra il controllo forense `isValidBlob`. In caso di risorsa manomessa o non valida, viene tentata l'eliminazione protetta (`try/catch`) da `userCache`.
 
 ---
 
-### 🕳️ 3. Dai Keylogger e Memory Scraping ➡️ All'Isolamento del Vault e Protocollo "Black-Hole"
+### 🕳️ 4. Dai Keylogger e Memory Scraping ➡️ All'Isolamento del Vault e Protocollo "Black-Hole"
 
 - 🪝⌨️ I Keylogger e i software di **🚮 Memory Scraping** si affidano alla persistenza dei dati sensibili in chiaro all'interno dello **storage locale o nei cicli volatili della RAM** in attesa che intervenga il *Garbage Collector.*
 
@@ -45,13 +53,13 @@
 
       - **✅ 🧽 Protocollo di Zeroization ( Purga Atomica 💣 ):** Al minimo riscontro di manomissione o alterazione strutturale del caveau, scatta il reset atomico parallelo. **Il Service Worker cancella istantaneamente le cache del Bunker** ( `CONFIG.cacheName` 🔒📦), del Magazzino volatile ( 🔓📦 `CONFIG.userCacheName` ), azzera `encryptionKey` e `sessionKeyStore` e cancella il database `IndexedDB` ( `PWA_Vault` 🗄️ ).
 
-      - **✅ Bonifica Ermetica della RAM & Visore Isolato :** All'interno dei blocchi di chiusura perentori `finally` e alla chiusura del visore sandbox (`js/sandbox_viewer.js` v1.0.1.0, in `iframe` isolato `sandbox="allow-scripts"` senza script inline e senza `innerHTML` tramite `replaceChildren()` e `DocumentFragment`), i buffer allocati in RAM per l'ispezione, il calcolo hash o la visualizzazione ( in `isValidBlob` e `getHash`: `headerBuffer`, `tailBuffer`, `activeBuffers`, buffer dei chunk PDF `chunkBuffer` / `chunkBuffersToClean` e buffer di digest/salt; in `app.js`: `activeRawBuffer` ove non già staccato dal worker ) vengono sovrascritti fisicamente tramite il metodo nativo `.fill(0)`, *azzerando qualsiasi possibilità di recupero forense tramite dump della memoria volatile.*
+      - **✅ Bonifica Ermetica della RAM & Visore Isolato :** All'interno dei blocchi di chiusura perentori `finally` e alla chiusura del visore sandbox (`js/sandbox_viewer.js` v1.0.1.0, in `iframe` isolato `sandbox="allow-scripts"` senza script inline e senza `innerHTML` tramite `replaceChildren()` e `DocumentFragment`), i buffer allocati in RAM per l'ispezione o la visualizzazione ( in `isValidBlob`: `headerBuffer`, `tailBuffer`, `activeBuffers` e i buffer dei chunk PDF `chunkBuffer` / `chunkBuffersToClean`; in `app.js`: `activeRawBuffer` ove non già staccato dal worker ) vengono sovrascritti fisicamente tramite il metodo nativo `.fill(0)`, *azzerando qualsiasi possibilità di recupero forense tramite dump della memoria volatile.*
 
 ---
 
 ### ⚖️ Sintesi di Trincea : 🏛️ Standard PA vs 🪖 Architettura Panzer v7.9.47+
 
-- ⚙️ Mentre il software commerciale standard per la PA 🏛️ mitiga il rischio *ex-post* con 🩹 patch burocratiche lasciando i dati esposti in chiaro nella RAM o bloccando l'interfaccia utente ( errore 404 ❌ ) in caso di blackout di rete, la **mentalità Purple Team 🟪** eleva la resilienza a certezza matematica. 🪖 Il Panzer incassa il colpo sulla piastra frontale dello scudo 🛡️, isola la sessione 🫙, verifica l'integrità anche su `userCache` 🧬, purga la RAM 🧽 e garantisce la longevità istituzionale senza dipendenze esterne sulla ❌⛓️ Supply Chain.
+- ⚙️ Mentre il software commerciale standard per la PA 🏛️ mitiga il rischio *ex-post* con 🩹 patch burocratiche lasciando i dati esposti in chiaro nella RAM o bloccando l'interfaccia utente ( errore 404 ❌ ) in caso di blackout di rete, la **mentalità Purple Team 🟪** eleva la resilienza a certezza matematica. 🪖 Il Panzer incassa il colpo sulla piastra frontale dello scudo 🛡️, isola la sessione 🫙, purga la RAM 🧽 e garantisce la longevità istituzionale senza dipendenze esterne sulla ❌⛓️ Supply Chain.
 
 ---
 
