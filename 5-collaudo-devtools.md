@@ -2,7 +2,7 @@
 
 # 🔥 Capitolo 4 : La Prova del Battesimo di Fuoco <br> ( Debug & Log 🐞📊 )
 
-Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.42+* all'interno delle infrastrutture della Pubblica Amministrazione richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 )**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ).
+Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.47+* all'interno delle infrastrutture della Pubblica Amministrazione richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 )**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ), inclusi i controlli d'integrità su `userCache` tramite `getHash` / `X-PWA-Hash` (a Caveau sbloccato) e fallback forense `isValidBlob` (a Caveau bloccato).
 
 > [!WARNING]
 > ➡️ **Falsi Positivi in Debug**:
@@ -12,7 +12,7 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.42+* all'intern
 > Non disabilitare le API di rete (`navigator.connection`).
 
 > [!CAUTION]
-> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.42+** : Non alterare la variabile di runtime `encryptionKey`, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key`, lo store `sessionKeyStore` o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
+> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.47+** : Non alterare la variabile di runtime `encryptionKey`, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key`, lo store `sessionKeyStore` o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
 > il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.8.2` / `APP v2.4.3.4`) come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
 
 ***
@@ -24,10 +24,12 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.42+* all'intern
 <summary><b>🔹📄 Log</b></summary>
 <br>
 
-| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.42+ ⚙️🪖) | ▶️ Innesco Operativo |
+| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.47+ ⚙️🪖) | ▶️ Innesco Operativo |
 | :--- | :--- |
 | `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo validazione DNA Check e salvataggio in cache. |
-| `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM al volo in RAM, DNA Check sul plaintext e bonifica buffer. |
+| `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM al volo in RAM, DNA Check sul plaintext e bonifica buffer (oppure verifica `X-PWA-Hash` / `isValidBlob` su `userCache`). |
+| `🧬❌ SW: Impronta userCache non valida o manomessa per: ${finalPath}` | Mismatch o assenza dell'impronta `X-PWA-Hash` a Caveau sbloccato, con rimozione protetta (`try/catch`) e risposta `404`. |
+| `🧬❌ SW: Variante userCache non valida o manomessa: ${altPath}` | Variante immagine in `userCache` non conforme all'impronta `X-PWA-Hash` o a `isValidBlob`, rimossa in sicurezza prima di proseguire. |
 | `🛡️🧹 SW: Bonifica RAM eseguita per: ${finalPath}` | Sovrascrittura forzata `.fill(0)` anti-Memory Inspection. |
 | `⚠️ SW Security: Firma header non valida` | Mismatch dei Magic Numbers nella Fase 1 (Testa). |
 | `⚠️ SW Security: Firma footer fallita` | Mismatch marcatore di chiusura (`%%EOF` / `IEND`) nella Fase 2 (Coda). |
@@ -65,14 +67,14 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.42+* all'intern
 <details>
 <summary><b>🔹📦🔓 ( Magazzino ), ( mappato in `CONFIG.userCacheName` )</b></summary>
 <br>🔹 Indica la gestione delle risorse utente sussidiarie. 
-È un'area di storage dinamica, volatile, non cifrata e sacrificabile in caso di emergenza, vincolata al ciclo di vita di `CONFIG.userCacheTTL` (7 giorni).
+È un'area di storage dinamica, volatile e sacrificabile in caso di emergenza, vincolata al ciclo di vita di `CONFIG.userCacheTTL` (7 giorni), protetta in scrittura da impronta `X-PWA-Hash` (`getHash` con contesto e salt derivato dalla chiave in RAM) e verificata in lettura/varianti tramite `X-PWA-Hash` a Caveau sbloccato o `isValidBlob` a Caveau bloccato.
 </details>
 
 ***
 
 ## 🚨 Protocollo di Emergenza e Purga :
 
-- 🤨 In presenza di anomalie hardware o tentativi di manipolazione ( es: iniezione di chiavi corrotte 🔑🪱 ), il motore esegue il protocollo distruttivo definito nel diagramma sottostante:
+- 🤨 In presenza di anomalie hardware o tentativi di manipolazione ( es: iniezione di chiavi corrotte 🔑🪱 o alterazione di risorse in `userCache` ), il motore esegue il protocollo distruttivo o di rimozione selettiva definito di seguito:
 
 <details>
 <summary><b>🔹💾🚨 Scattato `QuotaExceededError` ( Memoria Piena )</b></summary>
@@ -96,7 +98,7 @@ Cancellazione radicale di tutte le cache (`CONFIG.cacheName` e `CONFIG.userCache
 
 ```mermaid
 sequenceDiagram
-    participant SW as ⚙️ Guardiano (SW v7.9.42+)
+    participant SW as ⚙️ Guardiano (SW v7.9.47+)
     participant CA as 💾 Magazzino (Cache)
     participant DB as 🗄️ Caveau (PWA_Vault)
     participant FE as 🖥️ Schermo (App v2.4.3.4)
@@ -158,7 +160,7 @@ La scrittura dei file pesanti solleva `QuotaExceededError`, intercettato da `Quo
 </details>
 
 <details>
-<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.42+ 🪖 )</b></summary>
+<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.47+ 🪖 )</b></summary>
 <br>🔹 <b>Obiettivo Forense :</b> Verificare la reazione autonoma del <b>Service-Worker</b> in caso di <b>🔑❌💾 Rimozione dolosa del pacchetto wrapped_master_key dal disco</b>, distinguendo tra rallentamenti hardware ( I/O Throttle ) e attacchi reali.
 <br><br>
 🔹 <b>Procedura Operativa di Test :</b>
@@ -209,6 +211,20 @@ req.onsuccess = function(e) {
 };
 ```
 
+</details>
+
+<details>
+<summary><b>🔹5. 🧬🗄️ Test di Manomissione Risorsa in `userCache` (`X-PWA-Hash` & Fallback `isValidBlob`) :</b></summary>
+<br>🔹 Verifica che l'alterazione di una risorsa o del suo header `X-PWA-Hash` nel Magazzino venga intercettata a Caveau sbloccato con rimozione protetta (`try/catch`), e che a Caveau bloccato resti attiva la verifica `isValidBlob`.
+<br><br>
+🔹 <b>Procedura Operativa di Test :</b>
+<br>1. A Caveau sbloccato, verifica che una risorsa salvata in `userCache` abbia l'header `X-PWA-Hash`.
+<br>2. Simula la manomissione sostituendo o alterando il payload/header della risorsa in `userCache` e richiedila nuovamente.
+<br>3. Ripeti la richiesta a Caveau bloccato (`encryptionKey === null`) su una risorsa non valida per verificare il fallback su `isValidBlob`.
+<br><br>
+🔹 <b>✅ Risultato Atteso :</b>
+<br>• A Caveau sbloccato, `getHash(..., { mode: 'verify' })` rileva la discordanza, registra l'avviso su `userCache`, elimina la risorsa con `try/catch` e restituisce `404`.
+<br>• A Caveau bloccato, il flusso passa a `isValidBlob(...)`, rimuove in sicurezza l'eventuale risorsa corrotta/avvelenata e restituisce `404`.
 </details>
 
 ***
