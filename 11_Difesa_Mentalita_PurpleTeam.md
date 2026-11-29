@@ -3,7 +3,7 @@
 # 🛡️🪖 **Capitolo 11 :** 
 - 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale. 🛡️🏛️**
 
-## ⚙️ Il funzionamento sotto il cofano del **🪖 Panzer-Core-Framework v7.9.42+** 
+## ⚙️ Il funzionamento sotto il cofano del **🪖 Panzer-Core-Framework v7.9.47+** 
 - non nasce da semplici checklist teoriche, ma da una rigorosa dottrina di **🟪 Purple Teaming**. Questo capitolo documenta formalmente come i classici paradigmi di attacco, manipolazione della memoria e intrusione a basso livello ( *noti nel mondo del malware writing e del game hacking* ) siano stati intercettati e convertiti in routine di hardening nativo in *Vanilla JS* per la tutela del dato pubblico.
 
 ---
@@ -14,20 +14,22 @@
 
    - **✅ Il Contro-Altare Difensivo (`assegnaFlussoPolimorfo`):** Il framework priva l'attaccante di una risposta deterministica del network. Tramite il campionamento hardware di `navigator.connection` ( tramite `getNetworkProfile` ), il motore commuta istantaneamente la strategia di erogazione su 5 profili telemetrici distinti ( da *Ultrafast* a *Verylow* ).
 
-   - **✅ Lo Sbarramento Temporale ( Anti-Timing Attacks ):** Prima dell'elaborazione pesante dell'analisi euristica ( come nei chunk PDF di `isValidBlob` ), la routine `waitTillIdle` calcola lo sfasamento (`driftEventLoop`) dell'Event Loop della CPU applicando pause adattive (`pausaBaseMinima + (driftEventLoop * 25)` fino a `timeoutMs`). In `deepVaultValidation`, il `thermalShieldRace` introduce un timeout casuale con jitter (`250ms–600ms * attempt`), mentre `injectTimingNoise` aggiunge padding e jitter stocastico, riducendo l'esposizione a correlazioni temporali e attacchi side-channel sulle routine crittografiche.
+   - **✅ Lo Sbarramento Temporale ( Anti-Timing Attacks ):** Prima dell'elaborazione pesante dell'analisi euristica ( come nei chunk PDF di `isValidBlob` ), la routine `waitTillIdle` calcola lo sfasamento (`driftEventLoop`) dell'Event Loop della CPU applicando pause adattive (`pausaBaseMinima + (driftEventLoop * 25)` fino a `timeoutMs`). In `deepVaultValidation`, il `thermalShieldRace` introduce un timeout casuale con jitter (`250ms–600ms * attempt`), mentre `injectTimingNoise` aggiunge padding e jitter stocastico (incluso nel calcolo/verifica impronta `getHash` in caso di errore), riducendo l'esposizione a correlazioni temporali e attacchi side-channel sulle routine crittografiche.
 
 ---
 
-### 🔬 2. Dai Code Cave e Append-Malware ➡️ Alla Validazione Strict via SW Forensics (`isValidBlob`)
+### 🔬 2. Dai Code Cave, Append-Malware e Cache Tampering ➡️ Alla Validazione Strict via SW Forensics (`isValidBlob` & `getHash`)
 
-- 👥 I programmatori di malware utilizzano la tecnica dei **⛳ Code Cave** ( *spazi vuoti all'interno di eseguibili legittimi* ) o gli **🪝 Append Attacks** ( *accodamento di byte malevoli oltre i marcatori di chiusura del file, come il Footer* ) per nascondere codice dannoso senza alterare l'estensione nominale del documento.
+- 👥 I programmatori di malware utilizzano la tecnica dei **⛳ Code Cave** ( *spazi vuoti all'interno di eseguibili legittimi* ), degli **🪝 Append Attacks** ( *accodamento di byte malevoli oltre i marcatori di chiusura del file, come il Footer* ) o della manipolazione locale delle cache per nascondere codice dannoso o alterare risorse senza che vengano rilevate.
 
-   - ✅ La routine `isValidBlob()` opera come un ispettore balistico compartimentato in scomparti stagni per validare l'integrità del dato prima dell'ammissione nella cassaforte :
+   - ✅ La routine `isValidBlob()` opera come un ispettore balistico compartimentato in scomparti stagni per validare l'integrità del dato prima dell'ammissione nella cassaforte o nel Magazzino, affiancata dalla verifica d'impronta `getHash` (`X-PWA-Hash`) su `userCache`:
       - 1.  **🤯 HEAD ( *Anti-MIME-Sniffing* ):** Campionamento iniziale guidato da `maxHeaderBytes` (**4096 byte** di default per PDF, immagini e modalità universale, esteso fino a `maxSvgBytes` / `maxRasterBytes` a **65536 byte** per SVG e immagini raster). Converte i byte binari in stringhe esadecimali per verificare la corrispondenza biometrica con `magicNumbers.header` ( e firme riconosciute come CAdES ), stroncando sul nascere lo spoofing del tipo di file (* inclusi i formati crittografici CAdES* `.p7m` ).
 
       - 2.  **👣 TAIL ( *Anti-Append Attack* ):** Ispezione chirurgica della porzione terminale del file tramite `maxFooterBytes` (**4096 byte** per `image`, **16384 byte** per `pdf`, **8192 byte** per `universal`). Verifica la presenza dei marcatori di chiusura ( es. `IEND` per PNG o `%%EOF` per i documenti digitali ), garantendo la compatibilità con i PDF firmati in formato **PAdES** a incremento strutturale e intercettando payload occultati.
 
      - 3.  **🪵 BODY ( *Analisi Euristica Anti-Script* ):** Scansione a blocchi del flusso binario PDF (`CHUNK_SIZE` di default **1048576 byte** con sovrapposizione `OVERLAP_SIZE` di **4096 byte**). Il motore ispeziona la struttura (`pdfStructureOnly`) e decomprime gli stream `/flatedecode` tramite `DecompressionStream` (entro il tetto `MAX_DECOMPRESSED_STREAM_SIZE` di **50 MB**) alla ricerca di pattern ostili configurati in `CONFIG.minSizeMap.pdf.pdfMaliciousPatterns` ( es. `/javascript`, `/js`, `/launch`, `/submitform`, `/importdata`, `/uricall` ). Se viene individuato un pattern non conforme, l'ammissione al Bunker viene negata d'ufficio.
+
+     - 4.  **🧬🗄️ IMPRONTA & ANTI-TAMPERING SU `userCache` (`getHash` & `X-PWA-Hash`):** In scrittura (`processAndStore`), le risorse non cifrate salvate nel Magazzino ricevono l'header `X-PWA-Hash` calcolato con `getHash` (`mode: 'sign'`) sul payload vincolato a contesto (`path`, `type`, `date`, `lastMod`) e a un salt deterministico derivato dalla `encryptionKey` in RAM (`PANZER_USERCACHE_SALT_V1` con IV fisso dedicato). In lettura e sulle varianti immagine, se il Caveau è sbloccato l'impronta viene verificata a tempo costante (`mode: 'verify'`) e in caso di discrepanza la risorsa viene eliminata in sicurezza (`try/catch`); se il Caveau è bloccato, il controllo ripiega sul DNA check `isValidBlob`.
 
 ---
 
@@ -35,7 +37,7 @@
 
 - 🪝⌨️ I Keylogger e i software di **🚮 Memory Scraping** si affidano alla persistenza dei dati sensibili in chiaro all'interno dello **storage locale o nei cicli volatili della RAM** in attesa che intervenga il *Garbage Collector.*
 
-   - ⚙️🪖 Il motore Panzer v7.9.42+ (con SDK v2.3.8.2, App v2.4.3.4 e Visore Sandbox v1.0.1.0) risponde applicando un approccio *Zero-Knowledge* potenziato e contromisure a tolleranza distruttiva-rigenerativa :
+   - ⚙️🪖 Il motore Panzer v7.9.47+ (con SDK v2.3.8.2, App v2.4.3.4 e Visore Sandbox v1.0.1.0) risponde applicando un approccio *Zero-Knowledge* potenziato e contromisure a tolleranza distruttiva-rigenerativa :
 
       - **✅ Pin-Protected Key Wrapping, WebAuthn PRF & Master Key Isolation :** 🫙🔑 La chiave crittografica simmetrica **AES-GCM a 256 bit** (`encryptionKey`) non risiede in chiaro su IndexedDB, ma è protetta a riposo tramite `wrapped_master_key` (con `vault_salt`) derivato dai byte del PIN dell'operatore (**PBKDF2**, 100.000 iterazioni, SHA-256) e tramite **WebAuthn PRF** (`prf_wrapped_master_key`, `prf_salt`, `prf_credential_id` derivato via **HKDF-SHA256** con info `"PANZER_WEBAUTHN_PRF_KEK_V1"` e salt casuale, con fallback multilivello su authenticator esterni e PIN), affiancata dal `sessionKeyStore` (`session_wrap_key` e `session_wrapped_key` con `SESSION_TTL_MS` a 10 minuti) per resistere all'ibernazione del Service Worker e istanziata in RAM in modalità non esportabile (`extractable: false`) sotto il controllo del `PanzerVaultManager`.
 
@@ -43,13 +45,13 @@
 
       - **✅ 🧽 Protocollo di Zeroization ( Purga Atomica 💣 ):** Al minimo riscontro di manomissione o alterazione strutturale del caveau, scatta il reset atomico parallelo. **Il Service Worker cancella istantaneamente le cache del Bunker** ( `CONFIG.cacheName` 🔒📦), del Magazzino volatile ( 🔓📦 `CONFIG.userCacheName` ), azzera `encryptionKey` e `sessionKeyStore` e cancella il database `IndexedDB` ( `PWA_Vault` 🗄️ ).
 
-      - **✅ Bonifica Ermetica della RAM & Visore Isolato :** All'interno dei blocchi di chiusura perentori `finally` e alla chiusura del visore sandbox (`js/sandbox_viewer.js` v1.0.1.0, in `iframe` isolato `sandbox="allow-scripts"` senza script inline e senza `innerHTML` tramite `replaceChildren()` e `DocumentFragment`), i buffer allocati in RAM per l'ispezione o la visualizzazione ( in `isValidBlob`: `headerBuffer`, `tailBuffer`, `activeBuffers` e i buffer dei chunk PDF `chunkBuffer` / `chunkBuffersToClean`; in `app.js`: `activeRawBuffer` ove non già staccato dal worker ) vengono sovrascritti fisicamente tramite il metodo nativo `.fill(0)`, *azzerando qualsiasi possibilità di recupero forense tramite dump della memoria volatile.*
+      - **✅ Bonifica Ermetica della RAM & Visore Isolato :** All'interno dei blocchi di chiusura perentori `finally` e alla chiusura del visore sandbox (`js/sandbox_viewer.js` v1.0.1.0, in `iframe` isolato `sandbox="allow-scripts"` senza script inline e senza `innerHTML` tramite `replaceChildren()` e `DocumentFragment`), i buffer allocati in RAM per l'ispezione, il calcolo hash o la visualizzazione ( in `isValidBlob` e `getHash`: `headerBuffer`, `tailBuffer`, `activeBuffers`, buffer dei chunk PDF `chunkBuffer` / `chunkBuffersToClean` e buffer di digest/salt; in `app.js`: `activeRawBuffer` ove non già staccato dal worker ) vengono sovrascritti fisicamente tramite il metodo nativo `.fill(0)`, *azzerando qualsiasi possibilità di recupero forense tramite dump della memoria volatile.*
 
 ---
 
-### ⚖️ Sintesi di Trincea : 🏛️ Standard PA vs 🪖 Architettura Panzer v7.9.42+
+### ⚖️ Sintesi di Trincea : 🏛️ Standard PA vs 🪖 Architettura Panzer v7.9.47+
 
-- ⚙️ Mentre il software commerciale standard per la PA 🏛️ mitiga il rischio *ex-post* con 🩹 patch burocratiche lasciando i dati esposti in chiaro nella RAM o bloccando l'interfaccia utente ( errore 404 ❌ ) in caso di blackout di rete, la **mentalità Purple Team 🟪** eleva la resilienza a certezza matematica. 🪖 Il Panzer incassa il colpo sulla piastra frontale dello scudo 🛡️, isola la sessione 🫙, purga la RAM 🧽 e garantisce la longevità istituzionale senza dipendenze esterne sulla ❌⛓️ Supply Chain.
+- ⚙️ Mentre il software commerciale standard per la PA 🏛️ mitiga il rischio *ex-post* con 🩹 patch burocratiche lasciando i dati esposti in chiaro nella RAM o bloccando l'interfaccia utente ( errore 404 ❌ ) in caso di blackout di rete, la **mentalità Purple Team 🟪** eleva la resilienza a certezza matematica. 🪖 Il Panzer incassa il colpo sulla piastra frontale dello scudo 🛡️, isola la sessione 🫙, verifica l'integrità anche su `userCache` 🧬, purga la RAM 🧽 e garantisce la longevità istituzionale senza dipendenze esterne sulla ❌⛓️ Supply Chain.
 
 ---
 
