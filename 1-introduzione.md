@@ -13,7 +13,7 @@
 
 - ⚙️🌐 La stragrande maggioranza delle applicazioni web della **Pubblica Amministrazione** fallisce o restituisce errori bloccanti non appena la connessione internet dell'ufficio subisce un micro-taglio, un rallentamento o fenomeni di captive portal ( 🤥 *Lie-Fi* ). 
 
-- ⚙️🪖 Il Core **Panzer v7.x+** ( *supportato da SDK v2.x e App v2.x* ), nasce per dimostrare che è possibile programmare interfacce pubbliche resilienti che **non crashano mai 🚫💥**, spostando il baricentro dell'applicazione e delle routine di sicurezza direttamente sul client ( *edge computing* ), azzerando il debito tecnologico e blindando l'integrità del dato contro ogni profilo di minaccia.
+- ⚙️🪖 Il Core **Panzer v7.x+** ( *supportato da SDK v2.x, App v2.x e Sandbox Viewer v1.x* ), nasce per dimostrare che è possibile programmare interfacce pubbliche resilienti che **non crashano mai 🚫💥**, spostando il baricentro dell'applicazione e delle routine di sicurezza direttamente sul client ( *edge computing* ), azzerando il debito tecnologico e blindando l'integrità del dato contro ogni profilo di minaccia.
 
 ---
 ## 💡 PWA e Service Worker, Spiegati in Parole Semplici :
@@ -31,8 +31,8 @@
 </details>
 
 <details>
-<summary><b>🔹 🔬🧬 Cos'è la SW Forensics e il DNA Check:</b></summary>
-<br>È il sistema di controllo interno del Service-Worker che analizza scientificamente ogni file ricevuto dalla rete prima di memorizzarlo o mostrarlo all'utente. <br> Come un reparto di scientifica digitale, ne verifica la dimensione minima (con sbarramenti estesi fino a 50MB) e la firma binaria reale ( <i>Magic Numbers Hex</i> ). <br> Se un file è corrotto, tronco o alterato da reti 🛜 Wi-Fi pubbliche difettose, il Service-Worker lo blocca d'ufficio per impedire il malfunzionamento dell'interfaccia.
+<summary><b>🔹 🔬🧬 Cos'è la SW Forensics, il DNA Check e l'Integrità del Magazzino :</b></summary>
+<br>È il sistema di controllo interno del Service-Worker che analizza scientificamente ogni file ricevuto dalla rete prima di memorizzarlo o mostrarlo all'utente. <br> Come un reparto di scientifica digitale, ne verifica la dimensione minima (con sbarramenti estesi fino a 50MB) e la firma binaria reale ( <i>Magic Numbers Hex</i> ), associando inoltre alle risorse del Magazzino locale (<code>userCache</code>) un'impronta d'integrità vincolata a contesto e salt (<code>X-PWA-Hash</code>). <br> Se un file è corrotto, tronco o alterato da reti 🛜 Wi-Fi pubbliche difettose, il Service-Worker lo blocca d'ufficio per impedire il malfunzionamento dell'interfaccia, consentendo comunque la consultazione protetta dei documenti tramite il <b>Visore Sandbox isolato</b> (<code>js/sandbox_viewer.js</code>).
 </details>
 
 ***
@@ -46,9 +46,9 @@
 
 <details>
 <summary><b>🔹 🛡️🔐 Massimi Standard di Sicurezza dei Dati ( CAD ) :</b></summary>
-<br>In linea con i requisiti del Codice dell'Amministrazione Digitale, l'architettura integra il meccanismo di <b>🔑 Key Wrapping (PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)</b> e la persistenza di sessione con TTL (<code>sessionKeyStore</code>, 10 minuti): la Master Key non è solo non esportabile in RAM, ma viene cifrata a riposo su IndexedDB tramite un pacchetto protetto (<code>wrapped_master_key</code>) derivato dai byte del PIN dell'operatore (100.000 iterazioni PBKDF2, SHA-256) e tramite credenziale Passkey (<code>prf_wrapped_master_key</code> derivato via HKDF-SHA256 con dominio <code>PANZER_WEBAUTHN_PRF_KEK_V1</code> e salt casuale). I flussi di sessione, il timer di inattività a 10 minuti e i fallback multilivello sono gestiti dal modulo <i>PanzerVaultManager</i>. Al termine di ogni elaborazione, i buffer binari vengono bonificati forzatamente ( <code>Uint8Array.fill(0)</code> ) per azzerare il rischio di ispezione della memoria.
+<br>In linea con i requisiti del Codice dell'Amministrazione Digitale, l'architettura integra il meccanismo di <b>🔑 Key Wrapping (PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)</b> e la persistenza di sessione con TTL (<code>sessionKeyStore</code>, 10 minuti): la Master Key non è solo non esportabile in RAM, ma viene cifrata a riposo su IndexedDB tramite un pacchetto protetto (<code>wrapped_master_key</code>) derivato dai byte del PIN dell'operatore (100.000 iterazioni PBKDF2, SHA-256) e tramite credenziale Passkey (<code>prf_wrapped_master_key</code> derivato via HKDF-SHA256 con dominio <code>PANZER_WEBAUTHN_PRF_KEK_V1</code> e salt casuale). I flussi di sessione, il controllo all'avvio/refresh, il timer di inattività a 10 minuti e i fallback multilivello sono gestiti dal modulo <i>PanzerVaultManager</i>. Al termine di ogni elaborazione e nella gestione della sessione, i buffer binari e i byte grezzi vengono bonificati forzatamente ( <code>Uint8Array.fill(0)</code> ) per azzerare il rischio di ispezione della memoria, affiancando la consultazione isolata dei file nel <b>Visore Sandbox</b> (<code>js/sandbox_viewer.js</code>) con bonifica DOM nativa senza <code>innerHTML</code>.
 <br>
-<b>NOVITÀ 🪖 v7.6+ / v7.9.x+ :</b> Il sistema adotta il protocollo di sterilizzazione degli errori ( 🕳️ Black-Hole ), che annulla l'esposizione di stack trace, impedendo attacchi di <i>🏴‍☠️ side-channel profiling</i>, e affianca il DNA Check anche sul plaintext decifrato estratto dal Bunker.
+<b>NOVITÀ 🪖 v7.6+ / v7.9.x+ :</b> Il sistema adotta il protocollo di sterilizzazione degli errori ( 🕳️ Black-Hole ), che annulla l'esposizione di stack trace, impedendo attacchi di <i>🏴‍☠️ side-channel profiling</i>, affianca il DNA Check anche sul plaintext decifrato estratto dal Bunker e sigilla le risorse non cifrate del Magazzino (<code>userCache</code>) con impronta <code>X-PWA-Hash</code> legata a contesto e salt.
 </details>
 
 <details>
