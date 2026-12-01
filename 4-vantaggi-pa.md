@@ -2,7 +2,7 @@
 
 # 🏛️ Perché la PA deve adottare l'Architettura Panzer v7.x+
 
-- Per un **Ente Pubblico**, l'adozione dell'architettura basata sul motore core **Panzer v7.x+** 🪖 ( *affiancato da SDK v2.x e App v2.x / Visore v1.x* ), rappresenta una decisione strategica in linea con le direttive **Nazionali ed Europee**, ora ulteriormente rafforzata dal protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, dalla sessione cifrata con TTL (`sessionKeyStore`) e dalla protezione a riposo via PIN (`PBKDF2`) e Passkey (`WebAuthn PRF` / `HKDF-SHA256`) per la massima protezione del dato sensibile.
+- Per un **Ente Pubblico**, l'adozione dell'architettura basata sul motore core **Panzer v7.x+** 🪖 ( *affiancato da SDK v2.x e App v2.x / Visore v1.x* ), rappresenta una decisione strategica in linea con le direttive **Nazionali ed Europee**, ora ulteriormente rafforzata dal protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, dalla sessione cifrata con TTL e bonifica esplicita dei byte grezzi (`sessionKeyStore`), dall'impronta d'integrità vincolata a contesto/salt (`X-PWA-Hash` su `userCache`), dalla consultazione isolata tramite Visore Sandbox (`js/sandbox_viewer.js`) e dalla protezione a riposo via PIN (`PBKDF2`) e Passkey (`WebAuthn PRF` / `HKDF-SHA256`) per la massima protezione del dato sensibile.
 
 >[!NOTE]
 > **⚙️ Tutto il progetto :**
@@ -51,7 +51,7 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 
 <details>
 <summary><b>🔹 🍃 Green IT ed Efficientamento dei Server ( Per l'RTD 🟢 ) :</b></summary>
-<br>🔹 🎛️ Delegando la logica di controllo, i vincoli della <code>minSizeMap</code> e la stiva di cache direttamente al browser del client ( edge computing 💻 ), <b>si riduce drasticamente il consumo di banda internet e il carico computazionale sui server dell'Ente</b>, ottimizzando le spese di allocazione delle infrastrutture Cloud e riducendo l'impatto energetico complessivo. 🔋
+<br>🔹 🎛️ Delegando la logica di controllo, i vincoli della <code>minSizeMap</code>, la verifica d'impronta <code>X-PWA-Hash</code> e la stiva di cache direttamente al browser del client ( edge computing 💻 ), <b>si riduce drasticamente il consumo di banda internet e il carico computazionale sui server dell'Ente</b>, ottimizzando le spese di allocazione delle infrastrutture Cloud e riducendo l'impatto energetico complessivo. 🔋
 </details>
 
 ***
@@ -69,7 +69,7 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 <summary><b>🔹 🛡️💨 Protezione Volatile dei Dati ( 🚫🕵️ Anti-Memory Inspection & 🕳️ Black-Hole - dalla ⚙️🪖 v7.6+ alla v7.9.x+ ) :</b></summary>
 <br>🔹 ⚙️🪖 Il motore applica il principio di <i>Accountability</i> e di minimizzazione del rischio previsto dal GDPR. 🚫💸
 <br><br>
-🔹 🔑 La Master Key di cifratura simmetrica AES-GCM a 256 bit è protetta a riposo su IndexedDB tramite <code>wrapped_master_key</code> (PBKDF2) e <code>prf_wrapped_master_key</code> (WebAuthn PRF + HKDF-SHA256), affiancata dal <code>sessionKeyStore</code> con TTL a 10 minuti, in formato nativo non esportabile ( 🚫🚚 <code>extractable: false</code> ) e isolata nello stato di runtime.
+🔹 🔑 La Master Key di cifratura simmetrica AES-GCM a 256 bit è protetta a riposo su IndexedDB tramite <code>wrapped_master_key</code> (PBKDF2) e <code>prf_wrapped_master_key</code> (WebAuthn PRF + HKDF-SHA256), affiancata dal <code>sessionKeyStore</code> con TTL a 10 minuti e bonifica esplicita dei byte grezzi (<code>rawBytes</code>), in formato nativo non esportabile ( 🚫🚚 <code>extractable: false</code> ) e isolata nello stato di runtime. Sul Magazzino locale (<code>userCache</code>), l'impronta <code>X-PWA-Hash</code> vincolata a contesto e salt (con fallback forense <code>isValidBlob</code> a Caveau bloccato) tutela ulteriormente l'integrità dei file, mentre il <b>Visore Sandbox</b> (<code>js/sandbox_viewer.js</code>) isola la consultazione dei documenti in <code>iframe</code> (<code>sandbox="allow-scripts"</code>) senza <code>innerHTML</code> e con zeroization preventiva della RAM alla chiusura.
 <br><br>
 🔹 🪧🛡️ Subito dopo l'erogazione degli asset core protetti ( 🏷️ contrassegnati dall'header reale <code>X-PWA-Source: Bunker-Decrypted</code> e verificati anche tramite DNA Check sul plaintext ), i buffer temporanei in memoria RAM vengono sovrascritti forzatamente tramite <code>Uint8Array.fill(0)</code> 🧹, azzerando i rischi di ispezione della memoria a seguito di <b>📵 furto o smarrimento del dispositivo dell'Ente.</b>
 <br><br>
@@ -92,7 +92,7 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 | **🔋 Sostenibilità Hardware** | Richiede hardware recente e frequenti upgrade forzati ❌ | 🍃 Ottimizzato per dispositivi obsoleti, smartphone vecchi e CPU datate |
 | **🔩 Manutenzione & Dipendenze** | Aggiornamenti continui di framework pesanti e patch obbligatorie ❌ | **Zero-Framework 🚫⛓️** ( Codice nativo standard 🍦 Vanilla JS a debito zero 🧪 ) |
 | **📜 Conformità Normativa** | Relazioni di valutazione complesse e rischio lock-in tecnologico ❌ | Piena aderenza agli **Art. 68/69 del CAD** ( Pronto per il Riuso PA 🏛️📋 ) |
-| **🔐 Sicurezza a Runtime** | Persistenza dati sensibili in chiaro nella cache del browser ❌ | Cifratura **🔑 AES-GCM 256-bit** (PIN + WebAuthn PRF), `sessionKeyStore`, bonifica RAM `.fill(0)` 🧽 e Black-Hole Sterilization 🕳️ |
+| **🔐 Sicurezza a Runtime** | Persistenza dati sensibili in chiaro nella cache del browser ❌ | Cifratura **🔑 AES-GCM 256-bit** (PIN + WebAuthn PRF), `sessionKeyStore`, `X-PWA-Hash`, Sandbox Viewer, bonifica RAM `.fill(0)` 🧽 e Black-Hole Sterilization 🕳️ |
 
 ***
 >[!NOTE]
