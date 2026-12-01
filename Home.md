@@ -78,6 +78,30 @@ La presente documentazione utilizza la terminologia standard del paradigma:
 ![LOGO](https://img.shields.io/badge/Logo-⚙️🪖_CORE_PANZER_v7.x+-1f4e79)
 <p align="center"><img src="https://raw.githubusercontent.com/zero419-web/Panzer-Core-Framework/main/sw_logo.svg" width="200" alt="Core Panzer v7.x+ - Logo"></p>
 
+<details>
+<summary>🛡️ <b>Espandi l'Analisi Araldica del Logo ( La Filosofia Difensiva del Core in SVG Animato )</b></summary>
+
+### 📐 Simbologia, Vettori e Dinamiche di Difesa Attiva nel Logo Panzer
+
+Il logo di **Panzer-Core-Framework** non è un semplice elemento grafico statico, ma un'architettura in **puro SVG animato** che traduce visivamente la postura e lo stato operativo delle contromisure crittografiche implementate nel codice:
+
+*   **🇮🇹 Il Tricolore sventolante sulla Torretta/Elmetto:** Posizionato in cima alla struttura difensiva, simboleggia l'**Orgoglio Tecnico e la Sovranità Digitale Nazionale**. Rappresenta la blindatura informatica a protezione esclusiva degli operatori dello Stato sul campo (`Polizia Locale, Protezione Civile, Sanità`) e la ferma volontà di abbattere il *Vendor Lock-in*, offrendo codice italiano, trasparente e ispezionabile riga per riga.
+
+*   **🪖 La Concertina Militare Viola (`Il Perimetro del Purple Team`):** Il perimetro esterno dello scudo è circondato da punte viola che richiamano la concertina (il filo spinato militare ad alta sicurezza). Il colore **viola** dichiara esplicitamente la postura da **Purple Team**: la fusione sinergica tra la mentalità offensiva ( *Red Team* 🔴 ) e la blindatura difensiva ( *Blue Team* 🔵 ). Il perimetro del client è attivamente difeso perché progettato prevedendo esattamente le tecniche di attacco ed esfiltrazione locali.
+
+*   **🔴 La Linea Rossa Tratteggiata e Lampeggiante:** L'animazione pulsante che attraversa lo scudo delimita la zona del caveau. Finché il **Canarino è vivo** e il sistema rileva l'integrità dei dati, la linea pulsa regolarmente, indicando che la Master Key è attiva in RAM e il *Bunker Mode* è operativo.
+
+*   **🐤 Il Canarino Giallo e l'Evaporazione della Zona Rossa:** Appoggiato sopra la cassaforte, il canarino è il custode del loopback di controllo periodico (`CONFIG.vaultCanaryText`). La logica è binaria e spietata: *finché il canarino canta, tutto è al sicuro*. Al terzo tentativo di PIN errato o in caso di manomissione forense del database locale, **la zona delimitata dalla linea rossa evapora istantaneamente**. Scatta l'autodistruzione automatica ( 💣☢️ **Tabula Rasa** ): IndexedDB, Cache Storage e chiavi in RAM vengono polverizzati, lasciando l'attaccante a mani vuote.
+
+*   **🎯 Il Caveau ( Vault 🗄️ ) con Mirino Centrale:** Identifica il **Bunker locale ( `PWA_Vault su IndexedDB `)**, in cui i documenti e gli atti sensibili della PA vengono segregati e cifrati a riposo tramite algoritmo simmetrico militare **AES-GCM a 256-bit**.
+
+*   **🔑 La Chiave Blu ( Master Key RAM Store ):** Rappresenta la logica di derivazione e wrapping delle chiavi tramite standard nativi del browser ( **PBKDF2** e **WebAuthn PRF / Passkey** ), temporaneamente custodita nella RAM volatile del Service Worker con un TTL rigido di 10 minuti.
+
+---
+- ℹ️ *Un'architettura nata da una provocazione tecnica indipendente, rifinita sul campo e strutturata secondo lo standard publiccode.yml v0.7.0 per proteggere l'ultimo miglio delle istituzioni pubbliche con una sana, robusta e pulsante paranoia difensiva.*
+
+</details>
+
 ---
 
 > [!NOTE]
