@@ -2162,7 +2162,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   - 🛡️ **Integrazioni Esecutive dello Shield Perimetrale :**
 
-    - 🧽 **Protocollo di Zeroization RAM Volatile :** <br> Svuotamento e sovrascrittura binaria *in-place* ( `Uint8Array` ) dei buffer di memoria e azzeramento immediato dei campi del DOM all'invio dei form o al verificarsi di eventi critici.
+    - 🧽 **Protocollo di Zeroization RAM Volatile :** <br> Svuotamento e sovrascrizione binaria *in-place* ( `Uint8Array` ) dei buffer di memoria e azzeramento immediato dei campi del DOM all'invio dei form o al verificarsi di eventi critici.
 
     - 🪤 **Honeypot Canarino Attivo ( `__panzer_canary_node` ) :** <br> Iniezione di un nodo trappola invisibile dotato di intercettori *Property Getter/Setter*. Qualsiasi tentativo di scansione o manomissione da parte di script terzi o estensioni fa scattare l'azzeramento della RAM e la bonifica dei form.
 
@@ -2929,7 +2929,7 @@ javascript:(function() {
 ---
 
 > [!NOTE]
-> ▶️🧩 **Qui c'è il Passo 10-1. che è il passo 10. in modo automatizzato** e perfezionato quindi quello più **consigliato da utilizzare come esempio !**
+> ▶️🧩 **Qui c'è il Passo 10-1. che è il passo 10. in modo automatizzato** e perfezionato quindi quello **più consigliato da utilizzare come esempio !**
 >
 
 ### 🏛️🧱🎯 10-1. Gateway RESTful Automatizzato:
@@ -3216,7 +3216,6 @@ Object.freeze(PANZER_RESTFUL_BYPASS_GATEWAY);
 - 🧩 Pipeline di verifica e intelligenza artificiale `IA` eseguita interamente sul client ( *Local-First* 📵 ).   
    - 📦 **Prima che qualsiasi pacchetto dati venga Firmato, Ricriptato e Preparato per l'handshake di rete verso i gateway della PA** 🌩️🏛️.    
    - 🕵️ **il Service Worker ( Core Panzer v7.6+ ⚙️🪖** intercetta il flusso decifrato in RAM, 🧬🔍 ne estrae un campione semantico e lo sottopone a un'analisi euristica o basata su **modelli LLM locali** ( *WebNN/Built-in AI* 🤖 ) per verificarne la conformità strutturale.
-   - 📐 **Framing Deterministico a Doppio Header 4-Byte (Big-Endian):** Il pacchetto plaintext unificato utilizza **due intestazioni di lunghezza a 32-bit Big-Endian** (`[4B JSON_LEN][JSON][4B FILE_LEN][FILE][AI_REPORT]`), eliminando qualsiasi euristica fragile basata sulla ricerca di stringhe nel buffer binario e garantendo una scomposizione deterministica $O(1)$ lato server PHP.
 
 > [!IMPORTANT]
 > 🚨 **NOTA DI IMPLEMENTAZIONE OBBLIGATORIA !**
@@ -3287,7 +3286,7 @@ flowchart LR
     %% =============================================================
     subgraph Col3 ["🔐 COLONNA 3: TRASMISSIONE"]
         C1["🤝 Handshake di rete<br>(POST /crypto-handshake)"]
-        C2["📦 Doppio Header 4B Big-Endian:<br>[4B_JSON][JSON][4B_FILE][FILE][IA]"]
+        C2["📦 payloadUnito =<br>[4B JSON_LEN] + JSON +<br>[4B FILE_LEN] + Allegato + Report IA"]
         C3["🔒 Ricrittazione asimmetrica<br>(AES-GCM con SessionKey)"]
         C4["🚀 Spedizione telematica<br>(POST /secure-upload)"]
 
@@ -3471,9 +3470,9 @@ sequenceDiagram
     SW->>Crypto: 🔓 decryptBlob(cifratoBlob) [Chiave Locale]
     Crypto-->>SW: 🧠 Alloca in RAM: plainBuffer (File in chiaro)
 
-    Note over UI, Crypto: ⛓️ FASE 5: COALESCENZA DETERMINISTICA A DOPPIO HEADER 4-BYTE
-    Note over SW: 📐 Calcola spazi e alloca combinedPlainBuffer:<br/>1. [4B]: Header Int32BE (Lunghezza JSON)<br/>2. jsonBytes (Dati Modulo)<br/>3. [4B]: Header Int32BE (Lunghezza Allegato)<br/>4. plainBuffer (Allegato Binario)<br/>5. aiReportBytes (Esito IA)
-    SW->>SW: 🧩 Assembla pacchetto deterministico in RAM
+    Note over UI, Crypto: ⛓️ FASE 5: COALESCENZA DEI BUFFER (INTEGRAZIONE PASSO 11)
+    Note over SW: 📐 Calcola spazi e alloca combinedPlainBuffer<br/>1. [0-4B]: Header Int32BE (Lunghezza JSON)<br/>2. jsonBytes (Dati Modulo)<br/>3. [4B]: Header Int32BE (Lunghezza Allegato)<br/>4. plainBuffer (Allegato)<br/>5. aiReportBytes (Esito IA)
+    SW->>SW: 🧩 Assembla pacchetto unico in RAM
 
     Note over UI, Crypto: 🔒 FASE 6: TRANS-CIFRATURA FINALE PER IL GATEWAY
     Note over SW: 🎲 Genera ivSession (12 byte casuali)
@@ -3524,7 +3523,7 @@ const PANZER_CRYPTO_TRANSFER = Object.freeze({
         let encryptedBytes = null;
         let serverSessionKey = null;
         
-        // ➕🤖 Puntatori aggiuntivi per IA e Framing 4-Byte
+        // ➕🤖 Puntatori aggiuntivi pe IA
         let combinedPlainBuffer = null;
         let jsonBytes = null;
         let aiReportBytes = null;
@@ -3545,7 +3544,7 @@ const PANZER_CRYPTO_TRANSFER = Object.freeze({
             const handshakeRes = await fetch(`${CONFIG.ROOT}api/crypto-handshake`, { method: 'POST' });
             if (!handshakeRes.ok) return false;
 
-            // 🔑⏱️ Chiave di sessione: Conversione dall'Hex (64 char) ai 32 byte binari reali per AES-256
+            // 🔑⏱️ Chiave di sessione: Conversion dall'Hex (64 char) ai 32 byte binari reali per AES-256
             const { sessionKeyRaw } = await handshakeRes.json();
             const sessionToken = handshakeRes.headers.get('X-Session-Token');
 
@@ -3592,26 +3591,20 @@ const PANZER_CRYPTO_TRANSFER = Object.freeze({
             jsonBytes = encoder.encode(JSON.stringify(datiModulo));
             aiReportBytes = encoder.encode(JSON.stringify(reportIaLocale));
 
-            // 🏗️ Costruzione Header 1 a 4 byte (Big-Endian) contenente la lunghezza del JSON dati
+            // 🏗️ Costruzione degli Header a 4 byte (Big-Endian): lunghezza JSON dati + lunghezza Allegato binario
             const jsonHeaderBytes = new Uint8Array(4);
-            new DataView(jsonHeaderBytes.buffer).setUint32(0, jsonBytes.byteLength, false);
+            const jsonHeaderView = new DataView(jsonHeaderBytes.buffer);
+            jsonHeaderView.setUint32(0, jsonBytes.byteLength, false); // false = Big-Endian
 
-            // 🏗️ Costruzione Header 2 a 4 byte (Big-Endian) contenente la lunghezza dell'Allegato Binario
             const fileHeaderBytes = new Uint8Array(4);
-            new DataView(fileHeaderBytes.buffer).setUint32(0, plainBuffer.byteLength, false);
+            const fileHeaderView = new DataView(fileHeaderBytes.buffer);
+            fileHeaderView.setUint32(0, plainBuffer.byteLength, false); // false = Big-Endian
 
-            // ◀️ Dimensione totale del Plaintext combinato deterministico:
-            // [4B JSON_LEN] + [JSON] + [4B FILE_LEN] + [FILE] + [AI_REPORT]
-            const totalPlainLength =
-                jsonHeaderBytes.byteLength +
-                jsonBytes.byteLength +
-                fileHeaderBytes.byteLength +
-                plainBuffer.byteLength +
-                aiReportBytes.byteLength;
-
+            // ◀️ Dimensione totale del Plaintext combinato: [4B JSON_LEN] + JSON + [4B FILE_LEN] + Allegato + Report IA
+            const totalPlainLength = jsonHeaderBytes.byteLength + jsonBytes.byteLength + fileHeaderBytes.byteLength + plainBuffer.byteLength + aiReportBytes.byteLength;
             combinedPlainBuffer = new Uint8Array(totalPlainLength);
 
-            // ✍️ Scrittura sequenziale deterministica dei segmenti nel buffer unico coordinato
+            // ✍️ Scrittura sequenziale dei segmenti nel buffer unico coordinato
             let offset = 0;
             combinedPlainBuffer.set(jsonHeaderBytes, offset);
             offset += jsonHeaderBytes.byteLength;
@@ -3652,8 +3645,6 @@ const PANZER_CRYPTO_TRANSFER = Object.freeze({
                 aiReportBytes.fill(0);
                 aiReportBytes = null;
             }
-            jsonHeaderBytes.fill(0);
-            fileHeaderBytes.fill(0);
             console.log(`🛡🧹️ SW: Bonifica RAM eseguita d'ufficio.`);
 
             // 📦 Assemblaggio del buffer atomico finale pronto per la trasmissione (IV Sessione + Payload Cifrato)
@@ -3790,8 +3781,8 @@ sequenceDiagram
     OpenSSL-->>Srv: 🧠 Ritorna stringa plaintext in RAM: decryptedData
     Srv->>Session: 🗑️ Consumazione immediata: unset() del Token monouso
 
-    Note over Client, DB: ⛓️ FLUSSO C: UNPACKING DETERMINISTICO A DOPPIO HEADER 4-BYTE
-    Note over Srv: 📐 Scomposizione O(1) senza euristica:<br/>1. Legge primi 4B con unpack("Njson_len") -> jsonLength<br/>2. Isola jsonDataRaw (Dati modulo)<br/>3. Legge successivi 4B con unpack("Nfile_len") -> fileLength<br/>4. Isola millimetricamente binaryAttachment (fileLength byte)<br/>5. Estrae localAiReportRaw (tutto il resto del buffer)
+    Note over Client, DB: ⛓️ FLUSSO C: UNPACKING BINARIO & ESTRAZIONE IA (PASSO 11)
+    Note over Srv: 📐 Scomposizione deterministica a doppio Header 4-Byte Big-Endian:<br/>1. Legge primi 4 Byte con unpack("N") -> jsonLength<br/>2. Isola jsonDataRaw (Dati modulo)<br/>3. Legge 4 Byte successivi con unpack("N") -> fileLength<br/>4. Isola binaryAttachment (fileLength byte) e localAiReportRaw (residui)
 
     Note over Client, DB: 🤖 FLUSSO D: SBARRAMENTO DI COMPLIANCE & BLINDATURA DB
     Note over Srv: Array check: approved !== true OPPURE complianceScore < 0.50
@@ -3822,7 +3813,7 @@ sequenceDiagram
 /**
  * 📥🏛️ @fileoverview Gateway di Ricezione Forense e Trans-Cifratura ( Server Side PA Layer 🌩️🏛️ ) - METODO PANZER v7.6+ 🪖
  * @description Gestisce l'handshake crittografico, la decifratura AES-256-GCM, la scomposizione atomica
- * deterministica a doppio header 4-byte ( Dati + Allegato + Report IA Locale del PA 🏛️🤖 ) e lo stivaggio sicuro in database.
+ * del payload ( Dati + Allegato + Report IA Locale del PA 🏛️🤖 ) e lo stivaggio sicuro in database.
  * Implementa: CPU Thermal Shield (timing jitter), Anti-Profiling degli errori e Zeroization in-place della RAM.
  */
 
@@ -3916,7 +3907,7 @@ final class PANZER_SERVER_LAYER {
 
     /**
      * @method handleSecureUpload
-     * @description Riceve, decifra, estrae in isolamento dati, allegato e Report IA via Doppio Header 4B, poi stiva nel DB. 📦🏛️🤖
+     * @description Riceve, decifra, estrae in isolamento dati, allegato e Report IA, poi stiva nel DB. 📦🏛️🤖
      */
     public static function handleSecureUpload(): void {
         // Allocazione preventiva d'ufficio per la bonifica RAM nel blocco finally
@@ -3947,8 +3938,8 @@ final class PANZER_SERVER_LAYER {
             $serverSessionKey = $sessionData['key'];
             $rawPostData = file_get_contents('php://input');
 
-            // Lunghezza minima di sicurezza: 12 (IV) + 4 (Header JSON) + 4 (Header File) + 16 (Tag GCM) = 36 byte
-            if (strlen($rawPostData) < 36) {
+            // Lunghezza minima di sicurezza per evitare buffer underflow
+            if (strlen($rawPostData) < 32) {
                 http_response_code(400);
                 exit;
             }
@@ -3970,50 +3961,55 @@ final class PANZER_SERVER_LAYER {
                 exit;
             }
 
-            // 📐 SCOMPOSIZIONE DETERMINISTICA A DOPPIO HEADER 4-BYTE (BIG-ENDIAN):
-            // Layout: [4B JSON_LEN][JSON][4B FILE_LEN][FILE][AI_REPORT]
-            $totalLen = strlen($decryptedData);
-            if ($totalLen < 8) {
+            // Scomposizione deterministica tramite doppio Header a 4 byte Big-Endian (JSON + Allegato + Report IA)
+            if (strlen($decryptedData) < 8) {
                 throw new \Exception("CORRUPTED_STRUCTURAL_PAYLOAD");
             }
 
-            // 1. Lettura Header 1 (Lunghezza JSON Dati Modulo)
-            $jsonHeader = substr($decryptedData, 0, 4);
-            $jsonLength = unpack("Njson_len", $jsonHeader)['json_len'] ?? 0;
+            $cursor = 0;
 
-            if ($jsonLength <= 0 || $totalLen < (8 + $jsonLength)) {
-                throw new \Exception("CORRUPTED_JSON_FRAME_LENGTH");
+            // 1. Header a 4 byte Big-Endian per la lunghezza del JSON
+            $jsonHeaderPayload = substr($decryptedData, $cursor, 4);
+            $unpackJson = unpack("Njson_len", $jsonHeaderPayload);
+            $jsonLength = $unpackJson['json_len'] ?? 0;
+            $cursor += 4;
+
+            if ($jsonLength <= 0 || strlen($decryptedData) < ($cursor + $jsonLength + 4)) {
+                throw new \Exception("CORRUPTED_STRUCTURAL_PAYLOAD");
             }
 
-            $jsonDataRaw = substr($decryptedData, 4, $jsonLength);
+            // Isolamento millimetrico dei dati JSON del modulo
+            $jsonDataRaw = substr($decryptedData, $cursor, $jsonLength);
+            $cursor += $jsonLength;
 
-            // 2. Lettura Header 2 (Lunghezza Allegato Binario)
-            $fileHeaderOffset = 4 + $jsonLength;
-            $fileHeader = substr($decryptedData, $fileHeaderOffset, 4);
-            $fileLength = unpack("Nfile_len", $fileHeader)['file_len'] ?? -1;
+            // 2. Header a 4 byte Big-Endian per la lunghezza dell'allegato binario
+            $fileHeaderPayload = substr($decryptedData, $cursor, 4);
+            $unpackFile = unpack("Nfile_len", $fileHeaderPayload);
+            $fileLength = $unpackFile['file_len'] ?? 0;
+            $cursor += 4;
 
-            $fileDataOffset = $fileHeaderOffset + 4;
-            if ($fileLength < 0 || $totalLen <= ($fileDataOffset + $fileLength)) {
-                throw new \Exception("CORRUPTED_BINARY_FRAME_LENGTH");
+            if ($fileLength < 0 || strlen($decryptedData) < ($cursor + $fileLength)) {
+                throw new \Exception("CORRUPTED_STRUCTURAL_PAYLOAD");
             }
 
-            // 3. Estrazione millimetrica O(1) dell'Allegato e del Report IA
-            $binaryAttachment = substr($decryptedData, $fileDataOffset, $fileLength);
-            $localAiReportRaw = substr($decryptedData, $fileDataOffset + $fileLength);
+            // 3. Scomposizione millimetrica di allegato binario e report IA locale
+            $binaryAttachment = $fileLength > 0 ? substr($decryptedData, $cursor, $fileLength) : "";
+            $cursor += $fileLength;
+            $localAiReportRaw = substr($decryptedData, $cursor);
+
+            if (empty($localAiReportRaw)) {
+                throw new \Exception("MISSING_LOCAL_AI_COMPLIANCE_REPORT");
+            }
 
             $moduloDataObj = json_decode($jsonDataRaw, true);
             $reportAiObj = json_decode($localAiReportRaw, true);
 
-            if (!is_array($moduloDataObj) || !isset($moduloDataObj['dati'])) {
+            if (!isset($moduloDataObj['dati'])) {
                 throw new \Exception("INVALID_FORENSIC_JSON_OBJECT");
             }
 
-            if (!is_array($reportAiObj)) {
-                throw new \Exception("MISSING_OR_CORRUPTED_LOCAL_AI_REPORT");
-            }
-
             // 🤖👮 SBARRAMENTO DI COMPLIANCE LATO SERVER (FORZATURA ZERO-TRUST):
-            if (!isset($reportAiObj['approved']) || $reportAiObj['approved'] !== true || ($reportAiObj['complianceScore'] ?? 0) < 0.50) {
+            if (!isset($reportAiObj['approved']) || $reportAiObj['approved'] !== true || $reportAiObj['complianceScore'] < 0.50) {
                 throw new \Exception("INVALID_OR_FAILED_LOCAL_AI_REPORT");
             }
 
@@ -4081,8 +4077,8 @@ final class PANZER_SERVER_LAYER {
                 $serverSessionKey, 
                 $localAiReportRaw, 
                 $jsonDataRaw, 
-                $jsonHeader,
-                $fileHeader
+                $jsonHeaderPayload, 
+                $fileHeaderPayload
             );
         }
     }
@@ -4521,9 +4517,9 @@ const PANZER_LOCAL_AI_VALIDATOR = Object.freeze({
 
 ***
 
-## 🏛️🗺️ 12. GEOFENCING PASSIVO SILENZIOSO<br>( 🏷️ CRYPTOGRAPHIC AAD SEAL )
-- 🧩 **IL Modulo di Isolamento Territoriale Crittograficamente Vincolato (Authenticated Encryption with Associated Data - AEAD).**   
-Il sistema applica un vincolo geografico granulare al blocco binario prima del salvataggio in cache iniettando i 32 byte dell'impronta territoriale (`geoAadBuffer`) direttamente nel parametro **`additionalData` (AAD)** di **WebCrypto AES-GCM 256**. A differenza della concatenazione in chiaro, l'AAD lega matematicamente il perimetro geografico al **Tag di Autenticazione GCM a 16 byte** senza alterare il layout binario standard (`12B IV + Ciphertext + 16B GCM Tag`). In fase di decrittazione, se il terminale si sposta fuori perimetro o il tag non coincide, `crypto.subtle.decrypt()` fallisce a livello crittografico nativo in tempo costante, innescando un fallimento controllato (*soft-fail* ❌💨) senza sollevare eccezioni fatali.
+## 🏛️🗺️ 12. GEOFENCING PASSIVO SILENZIOSO<br>( 🏷️ ENDER TAG VIA AES-GCM AAD )
+- 🧩 **IL Modulo di Isolamento Territoriale dei payload cifrati.**   
+Il sistema applica un vincolo geografico granulare tramite **Additional Authenticated Data (`additionalData` / AAD)** dell'algoritmo **AES-GCM 256-bit** prima del salvataggio in cache, verificandone la conformità in fase di ripristino ed eseguendo un fallimento controllato ( soft-fail ❌💨 ) senza sollevare eccezioni fatali. L'acquisizione GPS avviene dal contesto UI e viene passata al Service Worker tramite canale sicuro `MessageChannel`, che registra il tag in RAM volatile (`PANZER_GEO_SW_STATE.activeGeoTag`) e lo passa come `additionalData` (32 byte normalizzati) in `encryptBlob()` e `decryptBuffer()`, legando matematicamente il perimetro territoriale al Tag di Autenticazione GCM senza aggiungere byte in chiaro nel payload.
 
 
 <details>
@@ -4546,36 +4542,38 @@ graph TD
         A[📄 Blob Dati Grezzo] --> B(🛰️ UI -> SW Canale Protetto: generateCurrentGeoTag)
         B --> C{📍🗺️ Posizione Rilevata?}
         C -->|Sì: Entro Perimetro| D[🏷️ Stringa Territoriale: es. X-PWA-GEO_PERIMETRO_URBANO_OK]
-        C -->|No/Negato| E[🏷️ Stringa Fallback: X-PWA-GEO_UNKNOWN]
+        C -->|No/Negato| E[🏷️ Stringa Fallback: X-PWA-GEO_UNKNOWN / DENIED / OUTSIDE]
         
-        D & E --> F(🏗️ Creazione Buffer AAD Territoriale a 32 Byte fisse)
-        F --> G(🔒 encryptBlob: WebCrypto AES-GCM 256 con additionalData: geoAad)
+        D & E --> F(🏗️ Creazione AAD Geografico a 32 Byte fisse)
+        F --> G(🔒 encryptBlob: WebCrypto AES-GCM 256 con additionalData)
         G --> H(🧽 ZERO-TRUST: .fill 0 Plaintext & AAD in RAM)
-        H --> I[🧱 Layout Standard: 12B IV + Ciphertext + 16B GCM Tag Autenticato su GeoTag]
+        H --> I[🧱 Assemblaggio: 12B IV + Ciphertext Autenticato con AAD]
         I --> J[📦 Blob Protetto Unificato]
     end
 
     %% --- FLUSSO DI DECRITTAZIONE (Fase di Lettura) ---
-    subgraph DECRITTAZIONE [🔓 FASE DI DECRITTAZIONE & VERIFICA AAD]
+    subgraph DECRITTAZIONE [🔓 FASE DI DECRITTAZIONE & SOFT-FAIL AAD]
         K[💾 Stiva Cache / Storage] --> L[📥 Estrazione ArrayBuffer cifrato]
         L --> M(🛰️ UI -> SW Canale Protetto: generateCurrentGeoTag)
-        M --> N[🧭📍 Rilevamento Posizione Reale Corrente -> expectedGeoAad]
+        M --> N[🧭📍 Rilevamento Posizione Reale Corrente]
         
         N & L --> O(✂️ Segmentazione Chirurgica Puntatori)
         O --> O1[📐 12B IV]
-        O --> O2[📐 Ciphertext + 16B Tag]
+        O --> O3[📐 Ciphertext + GCM Tag]
         
-        O1 & O2 & N --> P{🔐 WebCrypto AES-GCM Decrypt<br/>con additionalData: expectedGeoAad}
+        N --> P(🏗️ Preparazione expectedGeoAad 32B)
+        P --> Q(🔓 decryptBuffer: WebCrypto AES-GCM con additionalData)
+        
+        Q --> R{🧭📍🗺️ VERIFICA AAD & TAG GCM: Posizione Conforme?}
         
         %% Scenario Fallimento
-        P -->|Tag GCM Invalido / Fuori Perimetro| Q[⚠️ ACCESSO NEGATO - OperationError Catturato]
-        Q --> R(🧽 ZERO-TRUST: .fill 0 immediato dei buffer in RAM)
-        R --> S[🕊️ SOFT-FAIL: Ritorno NULL controllato]
+        R -->|NO: Discrepanza / Esfiltrazione / Tag Alterato| S[⚠️ ACCESSO NEGATO / AUTENTICAZIONE FALLITA]
+        S --> T(🧽 ZERO-TRUST: .fill 0 immediato dei buffer in RAM)
+        T --> U[🕊️ SOFT-FAIL: Ritorno NULL controllato]
         
         %% Scenario Successo
-        P -->|Tag GCM Autenticato: Sul Posto| T[🔓 Decrittazione Completata]
-        T --> U(🚨🧽 ZERO-TRUST: .fill 0 buffer cifrato e AAD in RAM)
-        U --> V[🎉 ACCESS GRANTED: Erogazione Sterile Plaintext]
+        R -->|SÌ: Operatore autorizzato sul posto| V(🚨🧽 ZERO-TRUST: .fill 0 buffer cifrato & AAD in RAM)
+        V --> W[🎉 ACCESS GRANTED: Erogazione Sterile Plaintext]
     end
 
     %% Collegamento logico tra persistenza e recupero
@@ -4583,30 +4581,33 @@ graph TD
 
     %% Assegnazione Classi
     class A,K init;
-    class B,F,L,M,N,O,O1,O2,T process;
-    class G,P crypto;
-    class H,R,U,C security;
-    class J,V success;
-    class S,Q failure;
+    class B,F,L,M,N,O,O1,O3,P process;
+    class G,Q crypto;
+    class H,R,T,V,C security;
+    class J,W success;
+    class U failure;
 ```
 
 </details>
 
 > [!Important] 
-> 🚨 INTEGRAZIONE OBBLIGATORIA DEL VINCOLO TERRITORIALE VIA AES-GCM AAD
+> 🚨 INTEGRAZIONE OBBLIGATORIA DEL VINCOLO TERRITORIALE 
 >
-> - ( GEOFENCING CRITTOGRAFICO 🗺️🛡️ )            
+> - ( GEOFENCING 🗺️🛡️ )            
 DEPRECAZIONE DELLE FUNZIONI PRECEDENTI:     
-> Le vecchie implementazioni di `encryptBlob & decryptBuffer` **sprovviste del parametro di localizzazione geografica** sono *ufficialmente deprecate* e devono essere interamente sostituite dalle nuove versioni con supporto al sigillo **AES-GCM `additionalData` (AAD)**.
+> Le vecchie implementazioni di `encryptBlob & decryptBuffer` **sprovviste del parametro di localizzazione geografica** sono *ufficialmente deprecate* e devono essere interamente sostituite dalle nuove versioni con supporto all'Ender Geografico.
 >
 
 > [!Warning]
 > - 💉 Vincolo di Iniezione:    
 > Qualsiasi operazione di scrittura o lettura sui flussi di memoria del Vault deve obbligatoriamente transitare dall'innesco asincrono `generateCurrentGeoTag()` sul contesto UI e dal passaggio del tag tramite canale sicuro `MessageChannel` verso il Service Worker.    
-> - 🛡️ Sicurezza Crittografica (AEAD):           
-> Il perimetro geografico non viene mai salvato in chiaro nel pacchetto binario ma alimenta il calcolo dell'HMAC interno di AES-GCM (`additionalData`). Qualsiasi tentativo di manomissione binaria o decrittazione fuori zona invalida matematicamente il **Tag GCM a 16 byte**, innescando un *soft-fail* nativo (`return null`) dopo aver bonificato i buffer in RAM tramite `.fill(0)`.
-> - 📐 Layout Binario Standardizzato:   
-> Il layout binario resta rigorosamente conforme allo standard WebCrypto: **`[12 Byte IV] + [Ciphertext + 16 Byte GCM Tag]`**, eliminando qualsiasi overhead in chiaro e garantendo piena compatibilità con tutti gli stream binari.
+> Prevenzione Fallimenti Gravi:           
+> Le nuove funzioni integrano una logica di *soft-fail* nativa.      
+> ❌🗺️ In caso di **mancata corrispondenza del perimetro** o di diniego del **GPS**, il sistema non solleva eccezioni fatali nell'Event Loop, ma restituisce un **valore null sterile** dopo aver bonificato i buffer in RAM tramite .fill(0).
+> Allineamento dei Puntatori e Autenticazione AAD:   
+> 📌 Il vincolo territoriale (32 byte normalizzati) viene passato direttamente in **`additionalData`** di `AES-GCM 256-bit` e vincolato crittograficamente al Tag di autenticazione GCM:                   
+> 📐 **il layout binario resta composto da `[12B IV] + [CIPHERTEXT + 16B GCM TAG]`**, senza esporre il tag geografico in chiaro nel flusso cifrato.         
+> 🚨 In fase di lettura, la decrittazione con `additionalData` errato o alterato fallisce atomicamente in tempo costante e attiva il *soft-fail* con azzeramento RAM.
 >
 
 <details>
@@ -4640,7 +4641,7 @@ const generateCurrentGeoTag = (geoConfig = Object.freeze({
             let inside = false;
             for (let i = 0, j = poligono.length - 1; i < poligono.length; j = i++) {
                 const xi = poligono[i].lat, yi = poligono[i].lon;
-                const xj = poligono[j].lat, yj = poligono[j].lon;
+                const xj = poligigono[j].lat, yj = poligigono[j].lon;
                 
                 const intersect = ((yi > lon) !== (yj > lon))
                     && (lat < (xj - xi) * (lon - yi) / (yj - yi) + xi);
@@ -4746,15 +4747,15 @@ async function sincronizzaGeoTagConSW() {
 </details>
 
 <details>
-<summary><b>🔹Code Example ( Service Worker - RICEZIONE GEOTAG, CIFRATURA & DECRITTAZIONE AAD ) 🔡🪖</b>
+<summary><b>🔹Code Example ( Service Worker - RICEZIONE GEOTAG, CIFRATURA & DECRITTAZIONE ) 🔡🪖</b>
 </summary>
 <br>
 
 ```javascript
 /**
- * 🔐🗺️ ARCHITETTURA BUNKER CON GEOFENCING AEAD (SERVICE WORKER):
+ * 🔐🗺️ ARCHITETTURA BUNKER CON GEOFENCING VIA AAD (SERVICE WORKER):
  * Riceve il tag geografico su canale protetto MessageChannel, cifra il Blob tramite AES-GCM 256
- * vincolando crittograficamente il GEO_TAG tramite `additionalData` (AAD) senza esporlo in chiaro.
+ * legando il sigillo territoriale (32 byte) come additionalData (AAD) e verifica il perimetro in decrittazione.
  */
 const PANZER_GEO_SW_STATE = {
     activeGeoTag: "X-PWA-GEO_UNKNOWN",
@@ -4818,11 +4819,11 @@ const encryptBlob = async (blob, geoTag = PANZER_GEO_SW_STATE.activeGeoTag) => {
     // 🎲 [PASSO 2] Generazione del Vettore di Inizializzazione (IV) stocastico a 12 byte
     const iv = crypto.getRandomValues(new Uint8Array(12));
     
-    // 🏗️ [PASSO 3] Preparazione dell'Additional Authenticated Data (AAD) territoriale a 32 Byte fisse
+    // 🏗️ [PASSO 3] Inizializzazione dell'Ender Geografico a dimensione fissa (32 Byte) con allineamento a zero
     const encoder = new TextEncoder();
     const geoBytes = encoder.encode(effectiveGeoTag);
-    const geoAad = new Uint8Array(32);
-    geoAad.set(geoBytes.subarray(0, 32)); // ✂️ Normalizza a 32 byte esatti per il calcolo MAC GCM
+    const geoEnder = new Uint8Array(32);
+    geoEnder.set(geoBytes.subarray(0, 32)); // ✂️ Tronca o adatta la stringa binaria a 32 byte esatti
     geoBytes.fill(0);
 
     // ⚡ [PASSO 4] Estrazione del flusso binario originale dal Blob in transito
@@ -4831,32 +4832,29 @@ const encryptBlob = async (blob, geoTag = PANZER_GEO_SW_STATE.activeGeoTag) => {
     let combined = null;
     
     try {
-        // 🔒 [PASSO 5] Esecuzione della cifratura simmetrica AES-GCM con sigillo territoriale in `additionalData`
+        // 🔒 [PASSO 5] Esecuzione della cifratura simmetrica AES-GCM 256 con vincolo territoriale in additionalData (AAD)
         ciphertext = await crypto.subtle.encrypt(
-            { 
-                name: "AES-GCM", 
-                iv: iv,
-                additionalData: geoAad // 🛡️ Vincola matematicamente il perimetro al Tag GCM (16 byte)
-            },
+            { name: "AES-GCM", iv: iv, additionalData: geoEnder },
             encryptionKey,
             buffer
         );
         
-        // 🧽 [PASSO 6] ZERO-TRUST: Sovrascrittura immediata del plaintext in RAM per neutralizzare attacchi di Memory Inspection
+        // 🧽 [PASSO 6] ZERO-TRUST: Sovrascrittura immediata del plaintext e del buffer AAD in RAM
         new Uint8Array(buffer).fill(0);
         buffer = null;
+        geoEnder.fill(0);
 
-        // 🧱 [PASSO 7] Assemblaggio atomico standardizzato: [12B IV] + [CIPHERTEXT + 16B GCM TAG]
+        // 🧱 [PASSO 7] Assemblaggio atomico del pacchetto unificato: [12B IV] + [CIPHERTEXT + TAG GCM AUTENTICATO CON AAD]
         combined = new Uint8Array(iv.length + ciphertext.byteLength);
-        combined.set(iv, 0);
-        combined.set(new Uint8Array(ciphertext), iv.length);
+        combined.set(iv, 0);                       // 📍 Offset 0: Inserimento IV (12 byte)
+        combined.set(new Uint8Array(ciphertext), iv.length); // 📍 Offset 12: Inserimento Payload Cifrato + Tag GCM
 
         // 📦 [PASSO 8] Incapsulamento del buffer combinato all'interno del nuovo oggetto Blob sterile
         const outBlob = new Blob([combined], { type: blob.type });
 
         // 🧼 [PASSO 9] Bonifica finale e deallocazione delle strutture di transito volatile
         combined.fill(0);
-        geoAad.fill(0);
+        geoEnder.fill(0);
         combined = null;
         ciphertext = null;
 
@@ -4866,7 +4864,7 @@ const encryptBlob = async (blob, geoTag = PANZER_GEO_SW_STATE.activeGeoTag) => {
         console.error("❌🛡️ SW: Errore durante la cifratura del file territoriale.");
         if (buffer instanceof ArrayBuffer) new Uint8Array(buffer).fill(0);
         if (combined instanceof Uint8Array) combined.fill(0);
-        geoAad.fill(0);
+        geoEnder.fill(0);
         throw err;
     }
 };
@@ -4885,49 +4883,43 @@ const decryptBuffer = async (buffer, currentGeoTag = PANZER_GEO_SW_STATE.activeG
     // 🚧 [PASSO 2] Mappatura del buffer crudo in una vista Uint8Array modificabile
     let data = new Uint8Array(buffer);
     
-    // 🏗️ [PASSO 3] Generazione dell'Additional Authenticated Data (AAD) atteso dalla posizione reale corrente
+    // 🏗️ [PASSO 3] Generazione dell'impronta geografica attesa in base alla posizione reale ricevuta dal canale protetto
     const encoder = new TextEncoder();
     const currentGeoBytes = encoder.encode(effectiveCurrentTag);
-    const expectedGeoAad = new Uint8Array(32);
-    expectedGeoAad.set(currentGeoBytes.subarray(0, 32));
+    const expectedGeoEnder = new Uint8Array(32);
+    expectedGeoEnder.set(currentGeoBytes.subarray(0, 32));
     currentGeoBytes.fill(0);
     
     try {
-        // Verifica lunghezza minima: 12B IV + 16B GCM Tag
-        if (data.byteLength < 28) {
+        if (data.byteLength <= 12) {
             data.fill(0);
-            expectedGeoAad.fill(0);
+            expectedGeoEnder.fill(0);
             return null;
         }
 
-        // ✂️ [PASSO 4] Segmentazione chirurgica del buffer tramite puntatori standard WebCrypto
-        const iv = data.subarray(0, 12);         // 📐 Primi 12 Byte: Vettore IV
-        const ciphertext = data.subarray(12);    // 📐 Dal Byte 12 alla fine: Ciphertext + Tag GCM 16B
+        // ✂️ [PASSO 4] Segmentazione chirurgica del buffer tramite puntatori fissi
+        const iv = data.subarray(0, 12);      // 📐 Primi 12 Byte: Vettore IV
+        const ciphertext = data.subarray(12); // 📐 Dal Byte 12 alla fine: Payload cifrato + Tag GCM (vincolato all'AAD)
 
-        // 🔓 [PASSO 5] Sblocco crittografico e verifica autenticata dell'AAD territoriale in tempo costante
-        // Se il terminale è fuori perimetro, expectedGeoAad non corrisponde e WebCrypto rigetta il Tag GCM!
+        // 🔓 [PASSO 5] VERIFICA PERIMETRO & SBLOCCO CRITTOGRAFICO: AES-GCM valida automaticamente additionalData tramite il Tag
         const decrypted = await crypto.subtle.decrypt(
-            { 
-                name: "AES-GCM", 
-                iv: iv,
-                additionalData: expectedGeoAad // 🛡️ Verifica crittografica nativa del perimetro geografico
-            },
+            { name: "AES-GCM", iv: iv, additionalData: expectedGeoEnder },
             encryptionKey,
             ciphertext
         );
         
-        // 🚨🧽 [PASSO 6] ZERO-TRUST: Distruzione perentoria del buffer cifrato originale e dell'AAD in RAM
+        // 🚨🧽 [PASSO 8] ZERO-TRUST: Distruzione perentoria del buffer cifrato originale e delle matrici di confronto
         data.fill(0);
-        expectedGeoAad.fill(0);
+        expectedGeoEnder.fill(0);
         data = null;
 
         return decrypted; // 📄 Erogazione sterile dell'ArrayBuffer decifrato al frontend
     } catch (err) {
-        // ⚠️ [PASSO 7] SOFT-FAIL NATIVO: Fuori perimetro geografico, tag manomesso o chiave errata
-        console.warn("⚠️🛡️ SW: Verifica AAD territoriale fallita o dati corrotti. Accesso negato (Soft-Fail).");
+        // 🛑 [GESTIONE ERRORI] Fallimento per dati corrotti, manomessi o chiavi non valide
+        console.error("❌🛡️ SW: Fallimento decrittazione.\nDati corrotti, manipolati o chiave errata.");
         if (data) data.fill(0);
-        expectedGeoAad.fill(0);
-        return null; // 🕊️ Ritorno controllato di null senza sollevare eccezioni irreversibili nell'Event Loop
+        expectedGeoEnder.fill(0);
+        return null; // 🕊️ Ritorno controllato di sicurezza per preservare la stabilità dell'Event Loop
     }
 };
 Object.freeze(decryptBuffer);
