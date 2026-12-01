@@ -10,7 +10,7 @@
 ![CSS](https://img.shields.io/badge/CSS-3-E34F26?logo=css&logoColor=white)
 ![C Language](https://img.shields.io/badge/Language-00599E?logo=c&logoColor=white)
 ![AutoIt](https://img.shields.io/badge/AutoIt-v3-00599E?logo=autoit&logoColor=white)
-![LOGO](https://img.shields.io/badge/🔐_Zero--Trusth-d70000)
+![LOGO](https://img.shields.io/badge/🔐_Zero--Trust-d70000)
 ![LOGO](https://img.shields.io/badge/🦾_Purple_Team-aa00aa)
 ![LOGO](https://img.shields.io/badge/Anti_Icongito_Mode_🕵️-00599E?logo=GoogleChrome&logoColor=white)
 ![Cyber Security](https://img.shields.io/badge/-Cyber_Security-00599E?style=flat&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAxTDMgNXY2YzAgNS41NSAzLjg0IDEwLjc0IDkgMTIgNS4xNi0xLjI2IDktNi40NSA5LTEyVjVsLTktNHoiLz48L3N2Zz4=)
