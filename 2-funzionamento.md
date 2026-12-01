@@ -2,7 +2,7 @@
 
 # ⚙️ Capitolo 2 : Architettura e Funzionamento <br> ( 🧐 Sotto il cofano )
 
-- Il funzionamento del Motore <br>🪖 *Panzer v7.9.47+ (SDK v2.3.8.2 / App v2.4.3.4 / Visore v1.0.1.0)* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sull'integrità di `userCache` tramite impronta vincolata a contesto/salt (`getHash` + `X-PWA-Hash` con fallback forense `isValidBlob` a Caveau bloccato), sulla persistenza di sessione con TTL (`sessionKeyStore`) e sul meccanismo di **Key Wrapping (PBKDF2 + WebAuthn PRF con fallback multilivello / HKDF-SHA256 + AES-GCM)** progettato per garantire la massima tolleranza ai guasti e protezione dei dati della PA.
+- Il funzionamento del Motore <br>🪖 *Panzer v7.9.52+* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sull'integrità di `userCache` tramite impronta vincolata a contesto/salt (`getHash` + `X-PWA-Hash` con fallback forense `isValidBlob` a Caveau bloccato), sulla persistenza di sessione con TTL e bonifica dei byte grezzi (`sessionKeyStore`) e sul meccanismo di **Key Wrapping (PBKDF2 + WebAuthn PRF con fallback multilivello / HKDF-SHA256 + AES-GCM)** progettato per garantire la massima tolleranza ai guasti e protezione dei dati della PA.
 
 > [!NOTE]
 > 🔀🎭 Il **Regolatore di Flusso Polimorfo** si attiva a ogni singola richiesta dell'utente tramite la routine `assegnaFlussoPolimorfo`, decidendo in tempo reale se instradare la richiesta via `Network-First` o `Stale-While-Revalidate` ( **SWR** ) in base ai *profili hardware* estratti da `getNetworkProfile`.
@@ -16,7 +16,7 @@
 
 ## ⚖️ Analisi Comparativa: 
 - Standard Minimi di Sicurezza
-  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.47+
+  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.52+
 
 
 ```mermaid
@@ -45,8 +45,8 @@ graph LR
     PA --> PA_TELE[📊 Telemetria e Log]:::pa
     PA_TELE --> PA_TELE_VULN[💬 Log di debug dispersi e attivi in produzione<br>Briciole di pane informative per reverse engineering]:::pa
 
-    %% Ramo Architettura Panzer v7.9.47+
-    ROOT --> PZ[🪖 Motore Panzer v7.9.47+<br>Architettura Zero-Trust Resiliente]:::panzer
+    %% Ramo Architettura Panzer v7.9.52+
+    ROOT --> PZ[🪖 Motore Panzer v7.9.52+<br>Architettura Zero-Trust Resiliente]:::panzer
     
     PZ --> PZ_MEM[🧠 Gestione Memoria Volatile]:::panzer
     PZ_MEM --> PZ_MEM_SEC[🔐 <b>Key Wrapping & Session TTL:</b> Master Key protetta a riposo<br>tramite PBKDF2 / WebAuthn PRF + AES-GCM, sessionKeyStore e purga ☢️]:::panzer
@@ -148,65 +148,65 @@ graph TD
 ***
 ### 🔄 Ciclo di Sincronizzazione Intelligente ( `INIT_DB` & Universal Scanner ) :
 
-- 📣 Attivato tramite messaggistica **IPC** protetta (`event.origin === self.origin` e `CONFIG.ALLOWED_IPC_TYPES`) dall'evento `INIT_DB`, il motore di sincronizzazione esegue una bonifica e un allineamento predittivo degli asset tramite logiche combinate:
+- 📣 Attivato tramite messaggistica **IPC** protetta (`event.origin === self.origin` e `CONFIG.ALLOWED_IPC_TYPES`) dall'evento `INIT_DB`, il motore di sincronizzazione esegue una validazione preventiva, bonifica e allineamento predittivo degli asset tramite logiche combinate:
 
 <details>
-<summary><b>🔹🚦 Controllo dei Vincoli del Profilo & Abort Controller :</b></summary>
-<br>Il motore interroga `getNetworkProfile`. Se il profilo è *Verylow* o la rete decade, il ciclo impone un blocco preventivo (`syncAbortController.abort()`) per non saturare la banda degradata dell'utente.
+<summary><b>🔹🚦 Validazione Anticipata, Vincoli del Profilo & Abort Controller :</b></summary>
+<br>Prima di alterare lo stato globale (<code>isSyncing</code>), il motore valida il limite massimo di risorse consentite (<code>MAX_ALLOWED_ASSETS = 500</code> su <code>overrideCoreAssets</code>) e verifica lo stato del Caveau. Successivamente interroga <code>getNetworkProfile</code>: se il profilo è <em>Verylow</em> o la rete decade, il ciclo impone un blocco preventivo (<code>syncAbortController.abort()</code>) per non saturare la banda degradata dell'utente.
 </details>
 <details>
 <summary><b>🔹🧠 Universal Scanner & Download in Parallelo :</b></summary>
-<br>🔹 Sfrutta la routine `universalScanner` (ricorsiva fino a 12 livelli con protezione anti-JSON bomb e tetto massimo di nodi) per scansionare il database e agganciare asset correlati.<br>🔹 Avvia lo scaricamento delle risorse tramite `smartDownload`, rispettando il tetto massimo di file simultanei (`limit`). L'attesa dei download eseguiti in parallelo è gestita tramite `Promise.race` con segnale di abort per neutralizzare memory leak su dispositivi mobili.
+<br>🔹 Sfrutta la routine <code>universalScanner</code> (ricorsiva fino a 12 livelli con protezione anti-JSON bomb e tetto massimo di 999 nodi) per scansionare il database e agganciare asset correlati.<br>🔹 Avvia lo scaricamento delle risorse tramite <code>smartDownload</code>, rispettando il tetto massimo di file simultanei (<code>limit</code>). L'attesa dei download eseguiti in parallelo è gestita tramite <code>Promise.race</code> con segnale di abort per neutralizzare memory leak su dispositivi mobili.
 <br><br>
-🔹 Eventuali interruzioni rilanciano eccezioni gestite da un catch globale che azzera lo stato (`isSyncing = false`) e restituisce report dettagliati via postMessage.
+🔹 Eventuali interruzioni o blocchi del Caveau durante il sync rilanciano eccezioni gestite da un catch globale che azzera lo stato (<code>isSyncing = false</code>), notifica <code>SYNC_RETRY</code> quando opportuno e restituisce report dettagliati via <code>postMessage</code>.
 </details>
 
 ***
 
 ## 🔍 Validazione Strict via SW Forensics ( `isValidBlob` & `getHash` ) :
 
-- ⚔️ Per sventare attacchi di *🍄 Cache Poisoning*, iniezioni di vettori malevoli o corruzioni dei flussi telematici, ogni risorsa binaria viene intercettata e sottoposta a una validazione sequenziale e rigorosa ( *Strict DNA Check* 🧬 ) su tre scomparti stagni prima dell'ammissione nel Bunker o nel Magazzino, affiancata dalla verifica d'impronta `getHash` (`X-PWA-Hash`) per `userCache`:
+- ⚔️ Per sventare attacchi di *🍄 Cache Poisoning*, iniezioni di vettori malevoli o corruzioni dei flussi telematici, ogni risorsa binaria viene intercettata e sottoposta a una validazione sequenziale e rigorosa ( *Strict DNA Check* 🧬 ) su tre scomparti stagni prima dell'ammissione nel Bunker o nel Magazzino, affiancata dalla verifica d'impronta `getHash` (`X-PWA-Hash`) per `userCache` e dall'iniezione sicura degli header HTTP difensivi (`injectSecurityHeaders`, con gestione esplicita delle risposte vuote `204`/`304` e guardia su `bodyUsed`):
 
 <details>
 <summary><b>🔹 ⚖️📐 Controllo Dimensionale e Tolleranza :</b></summary>
 <br>
-Verifica in tempo reale della consistenza del file rispetto a `CONFIG.minSizeMap`. Se il payload scende sotto il limite assoluto di sicurezza (`minAbsoluteByte`), l'asset viene rigettato d'ufficio prima di allocare RAM per l'analisi binaria.
+Verifica in tempo reale della consistenza del file rispetto a <code>CONFIG.minSizeMap</code>. Se il payload scende sotto il limite assoluto di sicurezza (<code>minAbsoluteByte</code>), l'asset viene rigettato d'ufficio prima di allocare RAM per l'analisi binaria.
 </details>
 
 <details>
 <summary><b>🔹 🧬 FASE 1 (TESTA) : Magic Numbers & Header Probe :</b></summary>
 <br>
-Ispezione forense del segmento iniziale del file (fino a 4096 byte). Verifica la corrispondenza delle firme esadecimali (`magicNumbers.header`) per formati WEBP, JPEG, PNG, SVG e firme CAdES (`3082`/`3081`) bloccando tentativi di MIME-sniffing o file poliglotti ed eseguendo controlli rigorosi su tag/eventi ostili negli SVG.
+Ispezione forense del segmento iniziale del file (fino a 4096 byte). Verifica la corrispondenza delle firme esadecimali (<code>magicNumbers.header</code>) per formati WEBP, JPEG, PNG, SVG e firme CAdES (<code>3082</code>/<code>3081</code>) bloccando tentativi di MIME-sniffing o file poliglotti ed eseguendo controlli rigorosi su tag/eventi ostili negli SVG.
 </details>
 
 <details>
 <summary><b>🔹 ⚓ FASE 2 (CODA) : Marcatori di Chiusura (Anti-Append Attacks & PAdES) :</b></summary>
 <br>
-Ispezione chirurgica degli ultimi byte (`maxFooterBytes`): `(4096 byte per image, 16384 byte per pdf, 8192 byte per universal)` per intercettare attacchi di accodamento ( *Append Attacks* ) verificando i marcatori standard di chiusura (es. `%%EOF` per i PDF, `IEND` per i PNG).
+Ispezione chirurgica degli ultimi byte (<code>maxFooterBytes</code>): <code>(4096 byte per image, 16384 byte per pdf, 8192 byte per universal)</code> per intercettare attacchi di accodamento ( <em>Append Attacks</em> ) verificando i marcatori standard di chiusura (es. <code>%%EOF</code> per i PDF, <code>IEND</code> per i PNG).
 </details>
 
 <details>
 <summary><b>🔹 🪵 FASE 3 (CORPO) : Analisi Profonda PDF & DecompressionStream :</b></summary>
 <br>
-🕵️ Ispezione euristica eseguita sui PDF (estesa fino a 50 MB). Include la decompressione nativa degli stream compressi (`/flatedecode`, `/lzwdecode` ecc.) tramite l'API `DecompressionStream` (con protezione anti-decompression bomb) e la ricerca di pattern malevoli (`/javascript`, `/js`, `/launch`, `/openaction` ecc.).
+🕵️ Ispezione euristica eseguita sui PDF (estesa fino a 50 MB). Include la decompressione nativa degli stream compressi (<code>/flatedecode</code>, <code>/lzwdecode</code> ecc.) tramite l'API <code>DecompressionStream</code> (con protezione anti-decompression bomb) e la ricerca di pattern malevoli (<code>/javascript</code>, <code>/js</code>, <code>/launch</code>, <code>/openaction</code> ecc.).
 </details>
 
 <details>
 <summary><b>🔹 🧬🗄️ Impronta & Verifica `userCache` (`getHash` & `X-PWA-Hash`) :</b></summary>
 <br>
-In scrittura (`processAndStore`), le risorse non cifrate destinate a `userCache` ricevono l'header `X-PWA-Hash` calcolato da `getHash` (`mode: 'sign'`) sul payload vincolato a contesto (`path`, `type`, `date`, `lastMod`) e al salt deterministico derivato dalla `encryptionKey` in RAM (`PANZER_USERCACHE_SALT_V1` con IV fisso dedicato). In lettura e sulle varianti immagine, se il Caveau è sbloccato viene verificata l'impronta (`mode: 'verify'`); se il Caveau è bloccato (o manca il tag), viene eseguito il fallback forense `isValidBlob`, con rimozione protetta (`try/catch`) in caso di manomissione o corruzione.
+In scrittura (<code>processAndStore</code>), le risorse non cifrate destinate a <code>userCache</code> ricevono l'header <code>X-PWA-Hash</code> calcolato da <code>getHash</code> (<code>mode: 'sign'</code>) sul payload vincolato a contesto (<code>path</code>, <code>type</code>, <code>date</code>, <code>lastMod</code>) e al salt deterministico derivato dalla <code>encryptionKey</code> in RAM (<code>PANZER_USERCACHE_SALT_V1</code> con IV fisso dedicato). In lettura e sulle varianti immagine, se il Caveau è sbloccato viene verificata l'impronta (<code>mode: 'verify'</code>); se il Caveau è bloccato (o manca il tag), viene eseguito il fallback forense <code>isValidBlob</code>, con rimozione protetta (<code>try/catch</code>) in caso di manomissione o corruzione.
 </details>
 
 <details>
 <summary><b>🔹 ⏳💤 Ottimizzazione Adattiva CPU ( Thermal Shield `waitTillIdle` ) :</b></summary>
 <br>
-Prima dell'elaborazione pesante dei PDF, la funzione invoca `waitTillIdle` calcolando il *drift* dell'Event Loop per introdurre una micro-pausa dinamica proporzionale allo stress della CPU, prevenendo il blocco hardware.
+Prima dell'elaborazione pesante dei PDF, la funzione invoca <code>waitTillIdle</code> calcolando il <em>drift</em> dell'Event Loop per introdurre una micro-pausa dinamica proporzionale allo stress della CPU, prevenendo il blocco hardware.
 </details>
 
 <details>
 <summary><b>🔹 🧼 Bonifica Ermetica della Memoria Volatile :</b></summary>
 <br>
-In un blocco `finally` blindato, tutti i buffer di transito in RAM (`headerBuffer`, `tailBuffer`, `activeBuffers` e buffer di calcolo hash/salt) vengono sovrascritti fisicamente tramite l'invocazione nativa `.fill(0)` (Anti-Memory Inspection).
+In un blocco <code>finally</code> blindato, tutti i buffer di transito in RAM (<code>headerBuffer</code>, <code>tailBuffer</code>, <code>activeBuffers</code>, buffer di calcolo hash/salt e byte grezzi di sessione) vengono sovrascritti fisicamente tramite l'invocazione nativa <code>.fill(0)</code> (Anti-Memory Inspection).
 </details>
 
 ```mermaid
@@ -270,18 +270,18 @@ graph LR
 > [!IMPORTANT]
 > ➡️ **Sicurezza Volatile in RAM, Key Wrapping & Session TTL :**
 >
-> - 🔑 La **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** con 100.000 iterazioni, SHA-256) e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale, con catena di fallback multilivello su authenticator esterni e PIN), affiancata dal `sessionKeyStore` con TTL a 10 minuti per la continuità durante l'ibernazione del Service Worker.
+> - 🔑 La **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** con 100.000 iterazioni, SHA-256) e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale, con catena di fallback multilivello su authenticator esterni e PIN), affiancata dal `sessionKeyStore` con TTL a 10 minuti e bonifica esplicita dei `rawBytes` (`fill(0)`) per la continuità durante l'ibernazione del Service Worker e dal controllo di stato all'avvio/refresh (`initVaultCheck` con guardia anti-rientro e ascolto di `pageshow`/`controllerchange`).
 > - 🔒👁️ **Visore Isolato Sandbox (`js/sandbox_viewer.js` v1.0.1.0):** Rendering protetto in `iframe` (`sandbox="allow-scripts"`) senza script inline e senza `innerHTML` (uso esclusivo di `replaceChildren()` e `DocumentFragment`), con handshake su `nonce`, trasferimento tramite `ArrayBuffer` e zeroization della RAM (`Uint8Array.fill(0)`) alla chiusura.
 > - 🕳️ **Protocollo Black-Hole :** Ogni anomalia runtime viene catturata tramite `createCleanError`, sterilizzando gli stack trace per prevenire reverse engineering.
-> - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣: I buffer temporanei di transito e cifratura (`encryptBlob`, `decryptBuffer`, `getHash`) vengono sovrascritti forzatamente tramite `.fill(0)` 🧹 (Anti-Memory Inspection).
+> - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣: I buffer temporanei di transito, sessione e cifratura (`encryptBlob`, `decryptBuffer`, `getHash`, `sessionKeyStore`) vengono sovrascritti forzatamente tramite `.fill(0)` 🧹 (Anti-Memory Inspection).
 
 <details>
-<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.47+`)</b></summary>
+<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.52+`)</b></summary>
 <br>Area protetta per i file core e d'infrastruttura. Le risorse subiscono cifratura simmetrica AES-GCM a 256 bit. In lettura offline, il Service Worker decifra al volo, esegue il DNA Check sul plaintext, bonifica la RAM e serve il file con header personalizzati.
 </details>
 
 <details>
-<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.47+`)</b></summary>
+<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.52+`)</b></summary>
 <br>Area sussidiaria per risorse utente dinamiche, vincolate al Time-To-Live (TTL) di 7 giorni (`CONFIG.userCacheTTL`), marcate con impronta `X-PWA-Hash` vincolata a contesto/salt in scrittura e verificate in lettura/varianti a Caveau sbloccato con fallback a `isValidBlob` a Caveau bloccato.
 </details>
 
@@ -299,7 +299,7 @@ Il motore implementa una logica di tolleranza ai guasti di tipo distruttivo-rige
 </details>
 
 ***
-## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.47+)
+## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.52+)
 
 ```mermaid
 graph TD
@@ -323,7 +323,7 @@ graph TD
         J -->|SWR / NetworkFirst| K["⚡ Attiva SWR_SAVE o NetworkFirst"]
         K --> L["🌐 checkRealOnline fetch"]
         L -->|Sì| M["📥 fetch() di Rete con Timeout & AbortController"]
-        M -->|OK 200| N["💉 injectSecurityHeaders()"]
+        M -->|OK 200| N["💉 injectSecurityHeaders() (guardia 204/304 & bodyUsed)"]
         N --> O["⚙️ processAndStore() + isValidBlob() + Cifratura AES-GCM / X-PWA-Hash"]
         
         %% CACHE HIT / FALLBACK LAYER
