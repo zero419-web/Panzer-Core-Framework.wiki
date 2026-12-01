@@ -18,7 +18,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v2.9.9`
+>   - **📚 Wiki:** `v3.0.0`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
 Applica la filosofia:        
