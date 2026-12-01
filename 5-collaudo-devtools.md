@@ -2,7 +2,7 @@
 
 # 🔥 Capitolo 4 : La Prova del Battesimo di Fuoco <br> ( Debug & Log 🐞📊 )
 
-Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.47+* all'interno delle infrastrutture della Pubblica Amministrazione richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 )**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ), inclusi i controlli d'integrità su `userCache` tramite `getHash` / `X-PWA-Hash` (a Caveau sbloccato) e fallback forense `isValidBlob` (a Caveau bloccato).
+Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.52+* all'interno delle infrastrutture della Pubblica Amministrazione richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 )**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ), inclusi i controlli d'integrità su `userCache` tramite `getHash` / `X-PWA-Hash` (a Caveau sbloccato) e fallback forense `isValidBlob` (a Caveau bloccato).
 
 > [!WARNING]
 > ➡️ **Falsi Positivi in Debug**:
@@ -12,8 +12,8 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.47+* all'intern
 > Non disabilitare le API di rete (`navigator.connection`).
 
 > [!CAUTION]
-> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.47+** : Non alterare la variabile di runtime `encryptionKey`, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key`, lo store `sessionKeyStore` o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
-> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.8.2` / `APP v2.4.3.4`) come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
+> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.52+** : Non alterare la variabile di runtime `encryptionKey`, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key`, lo store `sessionKeyStore` (con bonifica dei byte grezzi `rawBytes`) o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
+> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.8.3` / `APP v2.4.3.5`) come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
 
 ***
 
@@ -24,16 +24,16 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.47+* all'intern
 <summary><b>🔹📄 Log</b></summary>
 <br>
 
-| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.47+ ⚙️🪖) | ▶️ Innesco Operativo |
+| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.52+ ⚙️🪖) | ▶️ Innesco Operativo |
 | :--- | :--- |
 | `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo validazione DNA Check e salvataggio in cache. |
 | `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM al volo in RAM, DNA Check sul plaintext e bonifica buffer (oppure verifica `X-PWA-Hash` / `isValidBlob` su `userCache`). |
 | `🧬❌ SW: Impronta userCache non valida o manomessa per: ${finalPath}` | Mismatch o assenza dell'impronta `X-PWA-Hash` a Caveau sbloccato, con rimozione protetta (`try/catch`) e risposta `404`. |
 | `🧬❌ SW: Variante userCache non valida o manomessa: ${altPath}` | Variante immagine in `userCache` non conforme all'impronta `X-PWA-Hash` o a `isValidBlob`, rimossa in sicurezza prima di proseguire. |
-| `🛡️🧹 SW: Bonifica RAM eseguita per: ${finalPath}` | Sovrascrittura forzata `.fill(0)` anti-Memory Inspection. |
+| `🛡️🧹 SW: Bonifica RAM eseguita per: ${finalPath}` | Sovrascrittura forzata `.fill(0)` anti-Memory Inspection (inclusi buffer temporanei, `rawBytes` di sessione e buffer PRF). |
 | `⚠️ SW Security: Firma header non valida` | Mismatch dei Magic Numbers nella Fase 1 (Testa). |
 | `⚠️ SW Security: Firma footer fallita` | Mismatch marcatore di chiusura (`%%EOF` / `IEND`) nella Fase 2 (Coda). |
-| `📄❌ SW: Fallimento validazione/download su: ${url}` | Scarto risorsa durante lo Smart Sync per soglie o integrità. |
+| `📄❌ SW: Fallimento validazione/download su: ${url}` | Scarto risorsa durante lo Smart Sync per soglie, limite `MAX_ALLOWED_ASSETS = 500`, stato caveau o integrità. |
 | `🌐❌ SW: Offline in ${mode} (Profilo: ${profileName})` | Rilevamento assenza connettività reale (`checkRealOnline`). |
 | `🚨 SW: Storage Pieno!\n Emergency !\n🧹 cleanUserCache !` | Rilevato `QuotaExceededError`: avvio pulizia del solo Magazzino utente. |
 | `⚠️ SW: ErrorPage B64 Not Blob...` | Fallback su icona SVG Base64 interna in `generateErrorPage`. |
@@ -47,7 +47,7 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.47+* all'intern
 | `🔑 SW: Inizializzazione pacchetto wrapped_master_key (PBKDF2)...` | Derivazione e wrapping sicuro della Master Key tramite PIN operatore (o `prf_wrapped_master_key` via WebAuthn PRF / HKDF-SHA256 con fallback multilivello). |
 | `🛡️🔍 SW: Check di Sicurezza...` | Avvio verifica `deepVaultValidation()` all'attivazione. |
 | `🛡️✅ SW: Integrità Bunker confermata.` | Test crittografico sul canarino (`vaultCanaryText`) superato. |
-| `⚠️🛡️Security Violation: 🗄️🚫 Vault Error...` | Risposta HTTP `403` restituita quando il caveau è bloccato (`VAULT_LOCKED_NO_KEY`). |
+| `⚠️🛡️Security Violation: 🗄️🚫 Vault Error...` | Risposta HTTP `403` restituita quando il caveau è bloccato (`VAULT_LOCKED_NO_KEY`) o notifica `SYNC_RETRY` in caso di blocco durante la sincronizzazione. |
 
 </details>
 
@@ -62,7 +62,7 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.47+* all'intern
 🔹 Questa zona è protetta da cifratura hardware-assisted AES-GCM 256-bit 🔑, isolata e vitale per il funzionamento offline.
 <br><br>
 🔹 Il frontend riceve queste risorse marchiate dall'header personalizzato :<br>
-<b>`X-PWA-Source: Bunker-Decrypted`</b> (accompagnato dagli header di sicurezza iniettati da `injectSecurityHeaders`).
+<b>`X-PWA-Source: Bunker-Decrypted`</b> (accompagnato dagli header di sicurezza iniettati da `injectSecurityHeaders`, con gestione sicura delle risposte `204`/`304` e controllo su `bodyUsed`).
 </details>
 <details>
 <summary><b>🔹📦🔓 ( Magazzino ), ( mappato in `CONFIG.userCacheName` )</b></summary>
@@ -94,14 +94,14 @@ Durante il download o la cifratura degli asset pesanti la scrittura (`cache.put`
 <br><br>
 🔹 ✅ Azione del software ( Tabula Rasa & Reset ☢️🔄 ) : Il Service-Worker attiva il protocollo distruttivo immediato (`Destroy_ALL_Caches("VAULT_COMPROMISED")`) :
 <br>
-Cancellazione radicale di tutte le cache (`CONFIG.cacheName` e `CONFIG.userCacheName`), eliminazione del database IndexedDB (`indexedDB.deleteDatabase("PWA_Vault")`), azzeramento di `encryptionKey = null` e della sessione (`sessionKeyStore`), invio del messaggio broadcast `CORE_UPDATE_RELOAD` e lancio dell'errore `VAULT_COMPROMISED_AND_CLEANED`.
+Cancellazione radicale di tutte le cache (`CONFIG.cacheName` e `CONFIG.userCacheName`), eliminazione del database IndexedDB (`indexedDB.deleteDatabase("PWA_Vault")`), azzeramento di `encryptionKey = null`, ripristino pulito dello stato di sincronizzazione (`isSyncing = false`) e della sessione (`sessionKeyStore` con bonifica dei byte grezzi), invio del messaggio broadcast `CORE_UPDATE_RELOAD` e lancio dell'errore `VAULT_COMPROMISED_AND_CLEANED`.
 
 ```mermaid
 sequenceDiagram
-    participant SW as ⚙️ Guardiano (SW v7.9.47+)
+    participant SW as ⚙️ Guardiano (SW v7.9.52+)
     participant CA as 💾 Magazzino (Cache)
     participant DB as 🗄️ Caveau (PWA_Vault)
-    participant FE as 🖥️ Schermo (App v2.4.3.4)
+    participant FE as 🖥️ Schermo (App v2.4.3.5)
 
     Note over SW: Rilevato pericolo/corruzione (VAULT_SECURITY_BREACH_INTEGRITY)
     SW->>CA: 🧹 Destroy_ALL_Caches()
@@ -118,7 +118,7 @@ sequenceDiagram
 <br><br>
 🔹 ℹ️ Se la comunicazione diretta con il frontend dovesse fallire durante la crisi, l'effetto si concretizza in modo deterministico alla primissima riapertura o aggiornamento manuale dell'applicazione da parte dell'utente, costringendo il sistema a ripartire da uno stato nativo pulito e a riscaricare tutti gli asset core integri direttamente dal server d'origine.
 <br><br>
-🔹 📵 Nel caso limite in cui la rete sia totalmente assente e il re-fetch fallisca, il motore si isolerà nello stato logico protetto <b>`VAULT_LOCKED_NO_KEY`</b> (restituendo HTTP `403`), dirottando le richieste grafiche verso `CONFIG.defPlaceHolderLogo` (o `GLOBAL_BROKEN_BLOB`) oppure generando la pagina d'emergenza HTML `503` tramite `generateErrorPage`.
+🔹 📵 Nel caso limite in cui la rete sia totalmente assente e il re-fetch fallisca, il motore si isolerà nello stato logico protetto <b>`VAULT_LOCKED_NO_KEY`</b> (restituendo HTTP `403`, o segnalando <code>SYNC_RETRY</code> se il blocco avviene durante la sincronizzazione), dirottando le richieste grafiche verso `CONFIG.defPlaceHolderLogo` (o `GLOBAL_BROKEN_BLOB`) oppure generando la pagina d'emergenza HTML `503` tramite `generateErrorPage`.
 </details>
 
 ***
@@ -139,7 +139,7 @@ sequenceDiagram
 <br><br>
 🔹 <b>✅ Risultato atteso :</b>
 <br>
-Il Service-Worker si riavvia, esegue `verifyVaultIntegrity()` -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF (`PanzerVaultManager` v2.3.8.2 / App v2.4.3.4 con fallback multilivello) e convalida il canarino.
+Il Service-Worker si riavvia, esegue `verifyVaultIntegrity()` -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min, con bonifica dei byte grezzi) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF (`PanzerVaultManager` v2.3.8.3 / App v2.4.3.5 con controllo stato all'avvio/refresh, guardia anti-rientro e fallback multilivello) e convalida il canarino.
 <br>
 L'applicazione si avvia normalmente senza alcun errore crittografico (e il visore `js/sandbox_viewer.js` v1.0.1.0 opera in `iframe` isolato senza `innerHTML` e con bonifica RAM alla chiusura).
 </details>
@@ -160,7 +160,7 @@ La scrittura dei file pesanti solleva `QuotaExceededError`, intercettato da `Quo
 </details>
 
 <details>
-<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.47+ 🪖 )</b></summary>
+<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.52+ 🪖 )</b></summary>
 <br>🔹 <b>Obiettivo Forense :</b> Verificare la reazione autonoma del <b>Service-Worker</b> in caso di <b>🔑❌💾 Rimozione dolosa del pacchetto wrapped_master_key dal disco</b>, distinguendo tra rallentamenti hardware ( I/O Throttle ) e attacchi reali.
 <br><br>
 🔹 <b>Procedura Operativa di Test :</b>
