@@ -2,6 +2,88 @@
 
 # 📚 Wiki Ufficiale:<br>⚙️🪖 Panzer-Core-Framework
 
+<details>
+<summary><b>👇🗂️ Espandi Indice Rapido delle Pagine ( <i>Raggruppato per Tipologia</i> )</b></summary>
+<br>
+
+<details>
+<summary><b>📑 Documenti Amministrativi :</b></summary>
+<br>
+
+👉 📊 **[Capitolo 0 : Scheda di Adozione e Metriche di Resilienza Tecnica](0-Metriche-di-Resilienza)**
+- **📈 Impatto e Validazione Empirica**
+
+👉 📄 **[Capitolo 1 :<br>Introduzione alla 📲 PWA ed 🇪🇺 EUPL v1.2](1-introduzione)**
+ - 👨‍⚖️📜 Analisi dei **requisiti legali, conformità al CAD ( Art. 68/69 )** e filosofia dello **sviluppo 🍦 Vanilla JS** senza framework esterni.
+
+👉 💡 **[Capitolo 3 :<br>Note Finali ed Esempi di Utilizzo nella PA](3-utilizzo)**
+ - 🏛️📵 Casi d'uso reali per la **digitalizzazione degli Enti Locali** e gestione dei servizi offline sul territorio.
+
+👉 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.x+](4-vantaggi-pa)**
+ - 🍃 **Studio comparativo sul risparmio economico** 💰, indipendenza tecnologica 🇮🇹 ( No Vendor Lock-in 🚫🔒 ) e 🛡️💾**sicurezza dei dati dei cittadini.** 👥
+
+👉 📑 **[Capitolo 6 :<br>Determina di Adozione Immediata](7-determina)**
+ - 🏛️💼 Modello documentale pronto ed esecutivo per i **dirigenti della Pubblica Amministrazione.**
+
+👉 🏛️🚨 **[Capitolo 8 : Protezione PA](9-protezione-della-pa)**
+ - 📖 Disciplinare Tecnico di **Tutela dell'Ente con linee guida** 📑 per Affidamenti Esterni. 🏢
+
+</details>
+<br>
+
+<details>
+<summary><b>📄⚙️ Documenti Tecnici :</b></summary>
+<br>
+
+👉 ⚙️ **[Capitolo 2 :<br>Architettura e Funzionamento<br>( *Bunker Mode* 🛡️📦 ) ](2-funzionamento)**
+ - 🔀🎛️ Flussi logici di **intercettazione, crittografia AES-GCM (PIN & WebAuthn PRF)** del Vault e logica dei timeout di rete.
+
+👉 🔥 **[Capitolo 4 :<br>La Prova del Battesimo di Fuoco<br>( *Debug & Log* 🐞📊 )](5-collaudo-devtools)**
+ - Telemetria di **console, log** ( `📦🛡️`, `📦🔓`, ... ) e diagrammi di sequenza per la **gestione delle emergenze.** 📊🚨
+
+👉 🛡️ **[Capitolo 5 :<br>Paradigma Difensivo Avanzato<br>e Logiche di Autodifesa](6-paradigma-difensivo)**
+ - 🛠️🌐 Ingegneria inversa del rischio applicata al web.    
+🟥⚔️ **Analisi dei vettori d'attacco** client-side, mitigazione del tampering e protocolli di 🧽 **Zeroization ( Purga Atomica 💣💥 ).**
+
+👉 🛡️🪖 **[Capitolo 11 :<br>⚙️🛠️ Dal Hacking alla Difesa](11_Difesa_Mentalita_PurpleTeam)** 
+ - 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale**
+
+</details>
+<br>
+
+<details>
+<summary><b>🌀📄 Documenti Sperimentali per estendere il</b> <i>Framework Panzer ⚙️🪖</i></summary>
+<br>
+
+👉 🧞 **[Capitolo 7 :<br>Estensione Architetturale Zero-Trust 🔐](8-architettura-di-transito)**
+<br><br>
+🧞‍♀️ **[Sezione B](8-Architettura-di-Transito-Sezione-B)**
+ - 🌀🧪 **Concept: architetturale e framework di sicurezza** per le **Pubbliche Amministrazioni** 🏛️ intenzionate ad adottare il modello.
+
+</details>
+<br>
+
+<details>
+<summary><b>🧪 Documenti Tecnici / Filosofici, Sperimentali :</b></summary>
+<br>
+
+👉 🚀☢️ **[Capitolo 9 :<br>La Difesa Oltre il Confine 🛰️](PoC-oltre-il-confine)**
+ - 🌀🧪 **Concept: Sistema di difesa attiva** progettato per operare in modalità *Out-of-Sandbox* 🔝🫙 per la **salvaguardia dell'integrità del framework :**   
+**Panzer v7.9.53+ 🪖**
+
+👉 🏛️🔮 **[PA Futuro Digitale](PA-Futuro-Digitale)**
+ - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
+
+👉 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
+ - 🌀🪖 Advanced Military UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
+
+</details>
+<br>
+
+</details>
+
+---
+
 ## 📢 Benvenuti nella *Documentazione Tecnica Ufficiale!*
 > [!IMPORTANT]
 > 🌐 Compatibilità Motore del Browser.
