@@ -2,7 +2,7 @@
 
 # 📚 Wiki Ufficiale:<br>⚙️🪖 Panzer-Core-Framework
 
-## 📢 Benvenuti nella *Documentazione tecnica Ufficiale !*
+## 📢 Benvenuti nella *Documentazione Tecnica Ufficiale!*
 > [!IMPORTANT]
 > 🌐 Compatibilità Motore del Browser.
 > 
@@ -148,7 +148,7 @@ Nelle architetture **PWA tradizionali**, il Service-Worker si fida cecamente del
 ### **Il Paradigma di** *Panzer v7.9.53+* 🪖 **:**
 
    - 🫙🔑 **Isolamento della Chiave, Pin-Protected Key Wrapping & WebAuthn PRF :**
-      - La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB (`PWA_Vault`) mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN tramite **PBKDF2 (100.000 iterazioni, SHA-256)** e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale). Il modulo `PanzerVaultManager` (`SDK v2.3.9.0` / `APP v2.4.4.0`) gestisce il controllo stato caveau all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`), la sessione (timer di inattività a 10 minuti, `sessionKeyStore` con TTL in IndexedDB e bonifica esplicita dei byte grezzi per sopravvivere all'ibernazione del Service Worker), i fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e il visore isolato `js/sandbox_viewer.js` (`v1.0.3.0`) con bonifica RAM e DOM senza `innerHTML`.
+      - La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB (`PWA_Vault`) mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN tramite **PBKDF2 (100.000 iterazioni, SHA-256)** e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale). Il modulo `PanzerVaultManager` (`SDK v2.3.9.0` / `APP v2.4.4.0`) gestisce il controllo stato caveau all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`), il blocco in background dopo 60 secondi anche su Chrome mobile (`visibilitychange`, `pageshow`, `focus` con guardia anti-duplicato e timestamp persistente), la sessione (timer di inattività a 10 minuti, `sessionKeyStore` con TTL in IndexedDB e bonifica esplicita dei byte grezzi per sopravvivere all'ibernazione del Service Worker), i fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e il visore isolato `js/sandbox_viewer.js` (`v1.0.3.0`) con bonifica RAM e DOM senza `innerHTML`.
 
    - 🧬🗄️ **Integrità e Coerenza del Magazzino (`userCache`):**
       - In scrittura (`processAndStore`), le risorse non cifrate destinate a `userCache` ricevono un'impronta `X-PWA-Hash` (`getHash`) legata al payload, al contesto (`path`, `type`, `date`, `lastMod`) e a un salt deterministico derivato dalla `encryptionKey` in RAM. In lettura e sulle varianti immagine, a Caveau sbloccato viene verificata l'impronta (con rimozione protetta in caso di manomissione), mentre a Caveau bloccato resta attivo il controllo forense `isValidBlob`.
@@ -762,12 +762,12 @@ mindmap
 ***
 
 ## 🪖 Perché "Panzer"? 
-- 🏗️ E una Architettura con paradigma :
+- 🏗️ È un'Architettura con paradigma :
 
     - 🟣 **Purple-Team Driven** 🦾
 
 - 🫡 Il nome riflette fedelmente la filosofia ingegneristica del   
-⚙️ Core : **🪖 Panzer** la *versione v7.9.53+* è un motore **🛡️ Corazzato** progettato per la **Resilienza applicativa istituzionale 🏛️**, privo di fronzoli o dipendenze esterne    
+⚙️ Core : **🪖 Panzer** — la *versione v7.9.53+* è un motore **🛡️ Corazzato** progettato per la **Resilienza applicativa istituzionale 🏛️**, privo di fronzoli o dipendenze esterne    
 ( **Zero-Framework** 🚫📦 ).
   
 - 🔢 Opera secondo una rigida dottrina di     
@@ -796,9 +796,9 @@ Monitoraggio a runtime dello stress dell'Event Loop tramite la funzione asincron
 
    - **🛡️📦 Bunker Mode, Test del Canarino 🐤 & 🏷️ Tag Isolation :** Blindatura totale della sessione di memoria vigilata dal test ⚛️ *Atomico* a runtime della stringa canarino:   
       - 💎 `CONFIG.vaultCanaryText`.   
-Al minimo fallimento strutturale, alterazione dei dati o tentativo di manipolazione, Scatta lo    
+Al minimo fallimento strutturale, alterazione dei dati o tentativo di manipolazione, scatta lo    
 ( Scenario B 🚨 ) : l'instaurazione immediata del *Black-Hole* 🕳️ con sbarramento istantaneo dei flussi e totale isolamento applicativo rispetto ai tag di *sandbox di Chrome* 🫙🔒.   
-La contromisura d'emergenza esegue l'Emergency Wipe 💣 con purga forense del database *IndexedDB* 🗄️💥 e l'azzeramento fisico sulla *RAM 🧼* dei **Buffer di Transito 🧹** tramite il metodo nativo `Uint8Array.prototype.fill(0)`,  eradicando qualsiasi traccia residua volatile da tentativi di ispezione ( *Anti-Memory Inspection* 🕵️❌ ).
+La contromisura d'emergenza esegue l'Emergency Wipe 💣 con purga forense del database *IndexedDB* 🗄️💥 e l'azzeramento fisico sulla *RAM 🧼* dei **Buffer di Transito 🧹** tramite il metodo nativo `Uint8Array.prototype.fill(0)`, eradicando qualsiasi traccia residua volatile da tentativi di ispezione ( *Anti-Memory Inspection* 🕵️❌ ).
 
 - 🪖 Il Panzer non mitiga il rischio ex-post con *🩹 patch burocratiche* : incassa il colpo sulla piastra frontale 🛡️, 🧽 purga la **RAM** e neutralizza la minaccia direttamente sul client in millisecondi ⏱️⚡.
 Un *software indurito 🪨* al massimo dal suo stesso creatore secondo la dura legge del codice da trincea ⚔️🛡️.
