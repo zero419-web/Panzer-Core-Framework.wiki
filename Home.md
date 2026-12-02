@@ -33,22 +33,15 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 <summary><b>🌐 Compatibilità Motore del Browser & Manutenzione Rapida</b></summary>
 <br>
 
-> [!IMPORTANT]
-> 🌐 Compatibilità Motore del Browser.
-> 
-> **ℹ️ Nota:** 
-> 
->    - 🏗️ Il progetto è ottimizzato per l'esecuzione nativa in ambienti basati su motore :
->       - **🌐 Google Chrome / Chromium ✅** 
->           - ⚙️ Motore: **js `V8` 🆗**
->       - **🧭 Safari In sperimentazione ☑️**
-> 
-> - ⚠️ **Nota:** Altri motori `js` possono non essere compatibili...
+| 🌐 Compatibilità Motore del Browser |
+| :--- |
+| **ℹ️ Nota:**<br><br> - 🏗️ Il progetto è ottimizzato per l'esecuzione nativa in ambienti basati su motore :<br> &nbsp;&nbsp;&nbsp; - **🌐 Google Chrome / Chromium ✅**<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - ⚙️ Motore: **js `V8` 🆗**<br> &nbsp;&nbsp;&nbsp; - **🧭 Safari In sperimentazione ☑️**<br><br> - ⚠️ **Nota:** Altri motori `js` possono non essere compatibili... |
 
-> [!TIP]
-> ➡️ Benvenuto!
-> - 💥 Se riscontri crash...
->   - 🧹🔄 pulisci la cache o forza l'aggiornamento del **Service Worker** per riallineare la Stiva 🏬 alla Versione Corrente...
+<br>
+
+| 💡 Manutenzione Rapida |
+| :--- |
+| ➡️ Benvenuto!<br> - 💥 Se riscontri crash...<br> &nbsp;&nbsp; - 🧹🔄 pulisci la cache o forza l'aggiornamento del **Service Worker** per riallineare la Stiva 🏬 alla Versione Corrente... |
 
 </details>
 
@@ -56,35 +49,9 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 <summary><b>📦 Stato del Progetto, Licenza, PA Compliance & Security Stack</b></summary>
 <br>
 
-> [!NOTE]
-> ℹ️ **Stato del Progetto :**
->   - `( Stable )`
->     - **Service Worker :**
->       - ⚙️ **CORE:** 
->         - `🪖 Panzer v7.9.53+`
->     - **Client SDK, App & Viewer :**
->       - 🌀 **SDK:** `v2.3.9.0`
->       - 📊 **APP:** `v2.4.4.0`
->       - 🔒👁️ **Visore:** `v1.0.3.0`
->
-> - 📄 **Licenza :**
->   - 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
->
-> - 🏛️ **PA Compliance :**
->   - 📜 **AgID / CAD Art.** `68-69`.
->   - 📜 **GDPR Art.** `5 / 25 / 32`.
->
-> - 🔒 **Security :**
->   - 🔐 Zero-Trust
->   - 🔑 AES-GCM 256-bit (PIN Key Wrapping PBKDF2 + WebAuthn PRF / HKDF-SHA256)
->   - ⏳ Session Key Store con TTL (10 min) e bonifica byte grezzi (`fill(0)`)
->   - 🧬🗄️ Integrità `userCache` vincolata a contesto & salt (`X-PWA-Hash`) con fallback `isValidBlob`
->   - 🫙 RAM Isolation 🧹
->   - 🐤 Canary String 💎
->   - 🔬🧬 SW Forensics 🕵️
->   - 🔒👁️ Sandboxed Viewer ( `js/sandbox_viewer.js` )
->   - ❌⏱️ Anti-Timing Attack
->   - 🚫🕳️🏴‍☠️ Anti-Profiling
+| 📦 Stato del Progetto |
+| :--- |
+| ℹ️ **Stato del Progetto :**<br> - `( Stable )`<br> &nbsp;&nbsp; - **Service Worker :**<br> &nbsp;&nbsp;&nbsp;&nbsp; - ⚙️ **CORE:**<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - `🪖 Panzer v7.9.53+`<br> &nbsp;&nbsp; - **Client SDK, App & Viewer :**<br> &nbsp;&nbsp;&nbsp;&nbsp; - 🌀 **SDK:** `v2.3.9.0`<br> &nbsp;&nbsp;&nbsp;&nbsp; - 📊 **APP:** `v2.4.4.0`<br> &nbsp;&nbsp;&nbsp;&nbsp; - 🔒👁️ **Visore:** `v1.0.3.0`<br><br> - 📄 **Licenza :**<br> &nbsp;&nbsp; - 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)<br><br> - 🏛️ **PA Compliance :**<br> &nbsp;&nbsp; - 📜 **AgID / CAD Art.** `68-69`.<br> &nbsp;&nbsp; - 📜 **GDPR Art.** `5 / 25 / 32`.<br><br> - 🔒 **Security :**<br> &nbsp;&nbsp; - 🔐 Zero-Trust<br> &nbsp;&nbsp; - 🔑 AES-GCM 256-bit (PIN Key Wrapping PBKDF2 + WebAuthn PRF / HKDF-SHA256)<br> &nbsp;&nbsp; - ⏳ Session Key Store con TTL (10 min) e bonifica byte grezzi (`fill(0)`)<br> &nbsp;&nbsp; - 🧬🗄️ Integrità `userCache` vincolata a contesto & salt (`X-PWA-Hash`) con fallback `isValidBlob`<br> &nbsp;&nbsp; - 🫙 RAM Isolation 🧹<br> &nbsp;&nbsp; - 🐤 Canary String 💎<br> &nbsp;&nbsp; - 🔬🧬 SW Forensics 🕵️<br> &nbsp;&nbsp; - 🔒👁️ Sandboxed Viewer ( `js/sandbox_viewer.js` )<br> &nbsp;&nbsp; - ❌⏱️ Anti-Timing Attack<br> &nbsp;&nbsp; - 🚫🕳️🏴‍☠️ Anti-Profiling |
 
 </details>
 
@@ -92,25 +59,15 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 <summary><b>🤝 Contributi, Catalogo Developers Italia & Nota Metodologica</b></summary>
 <br>
 
-> [!IMPORTANT]
-> 🤝 **Contribuire**:
-> - 🐞 Per bug o migliorie CAD <br> apri una [Issue](https://github.com/zero419-web/Panzer-Core-Framework/issues) o una Pull Request.
+| 🤝 Contribuire |
+| :--- |
+| 🤝 **Contribuire**:<br> - 🐞 Per bug o migliorie CAD <br> apri una [Issue](https://github.com/zero419-web/Panzer-Core-Framework/issues) o una Pull Request. |
 
-> [!NOTE]
-> - 📖 Nota Metodologica e Approccio Ingegneristico...
->
-> 📘 **Nota di conformità e sicurezza:**  
-La presente documentazione utilizza la terminologia standard del paradigma:   
-> - 🟣 **Purple Teaming** e della       
->   🛡️ **Defense in Depth :**
->     * ( *sicurezza proattiva e difensiva* ).
->       
-> 📣 L'uso di analogie e metafore :   
-> - 🚀🪖 **Balistiche / Militari**    
-> descrive formalmente le contromisure di indurimento applicativo ( **Software Hardening** 🪨 ) implementate nativamente nel   
-> codice ( 🍦 **Vanilla JS** ) a tutela dell'integrità dei    
-> 💾🏛️ **Dati della Pubblica Amministrazione**, in piena conformità con le linee guida    
-> 📜 **AgID** e il *Codice dell'Amministrazione Digitale.*
+<br>
+
+| 📖 Nota Metodologica e Approccio Ingegneristico |
+| :--- |
+| - 📖 Nota Metodologica e Approccio Ingegneristico...<br><br> 📘 **Nota di conformità e sicurezza:**<br> La presente documentazione utilizza la terminologia standard del paradigma:<br> - 🟣 **Purple Teaming** e della<br> &nbsp;&nbsp; 🛡️ **Defense in Depth :**<br> &nbsp;&nbsp;&nbsp;&nbsp; * ( *sicurezza proattiva e difensiva* ).<br><br> 📣 L'uso di analogie e metafore :<br> - 🚀🪖 **Balistiche / Militari**<br> descrive formalmente le contromisure di indurimento applicativo ( **Software Hardening** 🪨 ) implementate nativamente nel<br> codice ( 🍦 **Vanilla JS** ) a tutela dell'integrità dei<br> 💾🏛️ **Dati della Pubblica Amministrazione**, in piena conformità con le linee guida<br> 📜 **AgID** e il *Codice dell'Amministrazione Digitale.* |
 
 ### 📊 Stato del Progetto e Inserimento a Catalogo
 
