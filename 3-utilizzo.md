@@ -3,7 +3,7 @@
 # 💡 Capitolo 3 : Note Finali ed Esempi di Utilizzo :
 
 - 🎛️🏗️ La logica infrastrutturale di questo motore può essere liberamente copiata, estesa e **riutilizzata dai programmatori della PA 👨‍💻🏛️** per svariati contesti critici.
-Il Core **🪖 Panzer v7.x+** ( con protocollo di sterilizzazione forense **"🕳️ Black-Hole"**, persistenza di sessione con TTL e bonifica dei byte grezzi `sessionKeyStore`, impronta di integrità `X-PWA-Hash` su `userCache` e protezione a riposo via `wrapped_master_key` / `prf_wrapped_master_key` ) garantisce la continuità operativa anche nelle aree del territorio italiano 🇮🇹 soggette a **forte digital divide**, barriere architettoniche o mura schermate ( Risk Assessment e approccio 🔐 Zero-Trust ).
+Il Core **🪖 Panzer v7.9.53+** ( con protocollo di sterilizzazione forense **"🕳️ Black-Hole"**, persistenza di sessione con TTL e bonifica dei byte grezzi `sessionKeyStore`, impronta di integrità `X-PWA-Hash` su `userCache` e protezione a riposo via `wrapped_master_key` / `prf_wrapped_master_key`, affiancato da `SDK v2.3.9.0`, `APP v2.4.4.0` e `Sandbox Viewer v1.0.3.0` ) garantisce la continuità operativa anche nelle aree del territorio italiano 🇮🇹 soggette a **forte digital divide**, barriere architettoniche o mura schermate ( Risk Assessment e approccio 🔐 Zero-Trust ).
 
 ***
 
@@ -12,8 +12,8 @@ Il Core **🪖 Panzer v7.x+** ( con protocollo di sterilizzazione forense **"�
 - Un Comune deve distribuire l'interfaccia di raccolta e consultazione per i pasti scolastici in un plesso situato in una zona montana isolata o con segnale cellulare instabile e intermittente ( fenomeno del *Lie-Fi* 📶🛜 ).
 
 <details>
-<summary><b>🔹 🪖 Soluzione Panzer v7.x+ :</b></summary>
-<br>🔹 👨‍🔧 L'operatore apre la PWA dal tablet d'ordinanza e sblocca il caveau tramite PIN o Passkey WebAuthn PRF nel modulo <code>PanzerVaultManager</code>. La routine di instradamento <code>🎭 assegnaFlussoPolimorfo</code> intercetta la connettività degradata.
+<summary><b>🔹 🪖 Soluzione Panzer v7.9.53+ :</b></summary>
+<br>🔹 👨‍🔧 L'operatore apre la PWA dal tablet d'ordinanza e sblocca il caveau tramite PIN o Passkey WebAuthn PRF nel modulo <code>PanzerVaultManager</code> (<code>SDK v2.3.9.0</code> / <code>APP v2.4.4.0</code>). La routine di instradamento <code>🎭 assegnaFlussoPolimorfo</code> intercetta la connettività degradata.
 <br><br>
 🔹 ⏳❌ Il sistema commuta d'ufficio sul flusso <code>Stale-While-Revalidate ( SWR )</code>, erogando l'interfaccia dalla stiva locale.
 <br><br>
@@ -22,7 +22,7 @@ Il Core **🪖 Panzer v7.x+** ( con protocollo di sterilizzazione forense **"�
 
 > [!NOTE]
 > 📝 Nota di Sviluppo per l'Ente:
-> Il framework 🪖 Panzer v7.x+ ( *SDK v2.x / App v2.x / Visore 1.x* )
+> Il framework 🪖 Panzer v7.9.53+ ( *SDK v2.3.9.0 / App v2.4.4.0 / Visore v1.0.3.0* )
 >   - ✅ garantisce l'immunità ai crash del frontend e la disponibilità offline dell'applicazione.
 > 
 >   - 🎛️ L'eventuale logica di memorizzazione locale dei dati inseriti dall'utente ( es. via IndexedDB applicativo ) ...
@@ -39,11 +39,11 @@ Il Core **🪖 Panzer v7.x+** ( con protocollo di sterilizzazione forense **"�
 <summary><b>🔹 🪖 Utilizzo del motore :</b></summary>
 <br>🔹 👨‍🔧 Il tecnico apre l'applicazione, sblocca il caveau protetto a riposo tramite <code>wrapped_master_key</code> (derivata via PBKDF2) o tramite <code>prf_wrapped_master_key</code> (WebAuthn PRF + HKDF-SHA256), e visualizza l'intera infrastruttura software in totale assenza di segnale di rete. Il Service Worker garantisce l'erogazione istantanea di tutta l'interfaccia prelevando gli asset core dal contenitore blindato <code>CONFIG.cacheName</code> (<code>📦🛡️ Bunker Core</code>).
 <br><br>
-🔹 Per garantire l'inviolabilità assoluta dei dati d'ufficio memorizzati sul dispositivo, l'architettura applica l'<b>Isolamento della Memoria (Anti-Memory Inspection)</b> gestito da <code>PanzerVaultManager</code> (con controllo di stato all'avvio/refresh, blocco automatico dopo 10 minuti di inattività, <code>sessionKeyStore</code> con TTL in IndexedDB e bonifica esplicita dei byte grezzi <code>rawBytes</code> per sopravvivere all'ibernazione del Service Worker, oltre a fallback multilivello).
+🔹 Per garantire l'inviolabilità assoluta dei dati d'ufficio memorizzati sul dispositivo, l'architettura applica l'<b>Isolamento della Memoria (Anti-Memory Inspection)</b> gestito da <code>PanzerVaultManager</code> (con controllo di stato all'avvio/refresh, rilevamento coerente dello stato di blocco, blocco automatico dopo 10 minuti di inattività, <code>sessionKeyStore</code> con TTL in IndexedDB e bonifica esplicita dei byte grezzi <code>rawBytes</code> per sopravvivere all'ibernazione del Service Worker, oltre a fallback multilivello).
 <br><br>
 🔹 🔑 La Master Key ( AES-GCM a 256 bit ) non è esportabile ( <code>extractable: false</code> ) e rimane isolata nello stato di runtime; <br> subito dopo l'erogazione, il buffer binario temporaneo in RAM viene azzerato forzatamente tramite il comando <code>Uint8Array.fill(0)</code> 🧹, neutralizzando i rischi di ispezione hardware in caso di smarrimento o furto del dispositivo.
 <br><br>
-🔹 📂🔓 Il file decifrato (verificato anche con il DNA Check sul plaintext estratto dal Bunker) viene servito al browser iniettando programmaticamente l'header di sicurezza reale <code>X-PWA-Source: Bunker-Decrypted</code>, mentre gli allegati PDF e le perizie vengono aperti nel <b>Visore Sandbox isolato</b> (<code>js/sandbox_viewer.js</code>) con handshake su <code>nonce</code>, trasferimento via <code>ArrayBuffer</code>, rendering DOM nativo senza <code>innerHTML</code> (<code>replaceChildren()</code> / <code>DocumentFragment</code>) e bonifica preventiva della RAM (<code>Uint8Array.fill(0)</code>) alla chiusura.
+🔹 📂🔓 Il file decifrato (verificato anche con il DNA Check sul plaintext estratto dal Bunker) viene servito al browser iniettando programmaticamente l'header di sicurezza reale <code>X-PWA-Source: Bunker-Decrypted</code>, mentre gli allegati PDF e le perizie vengono aperti nel <b>Visore Sandbox isolato</b> (<code>js/sandbox_viewer.js</code> <code>v1.0.3.0</code>) con handshake su <code>nonce</code>, trasferimento via <code>ArrayBuffer</code>, rendering DOM nativo senza <code>innerHTML</code> (<code>replaceChildren()</code> / <code>DocumentFragment</code>) e bonifica preventiva della RAM (<code>Uint8Array.fill(0)</code>) alla chiusura.
 <br><br>
 🔹 🕳️ In caso di fallimento operativo, il sistema attiva il protocollo <b>"Black-Hole"</b> : le anomalie vengono incapsulate in un oggetto <code>SecurityOrchestrationError</code> impedendo a chiunque (anche a fronte di un accesso fisico al dispositivo) di ricostruire la logica applicativa tramite analisi dei log.
 <br><br>
@@ -54,7 +54,7 @@ Il Core **🪖 Panzer v7.x+** ( con protocollo di sterilizzazione forense **"�
 
 ### 🚨 3. Linee Guida per il Riuso e Sviluppo ( Conformità 📜 AgID / CAD ) :
 
-- 👨‍💻🏛️ Per gli sviluppatori della Pubblica Amministrazione che intendono implementare il `⚙️🪖 Core Panzer v7.x+` su altri servizi digitali dell'Ente:
+- 👨‍💻🏛️ Per gli sviluppatori della Pubblica Amministrazione che intendono implementare il `⚙️🪖 Core Panzer v7.9.53+` su altri servizi digitali dell'Ente:
 
 <details>
 <summary><b>🔹 🌐 Scope e Intercettazione Proxy :</b></summary>
