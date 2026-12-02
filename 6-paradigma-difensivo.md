@@ -81,8 +81,8 @@ graph TD
 
 [↩ Torna alla Home](home) 🏠
 
-👈 🔥 **[Capitolo 4:<br>La Prova del Battesimo di Fuoco<br>( *Debug & Log* 🐞📊 )](4-debug-log)**
+👈 🔥 **[Capitolo 4:<br>La Prova del Battesimo di Fuoco<br>( *Debug & Log* 🐞📊 )](5-collaudo-devtools)**
  - Telemetria di console, log (`📦🛡️`, `📦🔓`, ... ) e diagrammi di sequenza per la gestione delle emergenze. 📊🚨
 
-👉 📑 **[Capitolo 6:<br>Determina di Adozione Immediata](3-utilizzo)**
- - 🏛️💼 Note finali ed esempi di utilizzo per i servizi della Pubblica Amministrazione.
+👉 📑 **[Capitolo 6:<br>Determina di Adozione Immediata](7-determina)**
+ - 🏛️💼 Modello documentale pronto ed esecutivo per i dirigenti della Pubblica Amministrazione.
