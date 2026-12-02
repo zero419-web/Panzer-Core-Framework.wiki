@@ -46,7 +46,7 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 <summary><b>🔹 🚫🔩 Zero-Framework Dependency ( Per l'Istruttore Informatico 🧑‍💻 ) :</b></summary>
 <br>🔹 ⛓️❌ L'assenza di build step complessi ( nessun utilizzo di React, Angular, Vue o canali npm di terze parti ) elimina alla radice il debito tecnologico e le vulnerabilità della supply chain.
 <br><br>
-🔹 🌐📜 L'utilizzo degli <b>standard W3C</b> stabili garantiscono un ciclo di vita decennale del software, indipendente dalle continue rotture e deprecazioni tipiche dei framework commerciali.
+🔹 🌐📜 L'utilizzo degli <b>standard W3C</b> stabili garantisce un ciclo di vita decennale del software, indipendente dalle continue rotture e deprecazioni tipiche dei framework commerciali.
 </details>
 
 <details>
@@ -98,7 +98,7 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 >[!NOTE]
 > 🏛️ *Nota di Sviluppo per l'Ente :*  
 > Il **Framework 🪖 Panzer v7.9.53+ è un ⚙️ motore infrastrutturale lato client incentrato sull'erogazione resiliente**, sulla sicurezza dei file di sistema e sulla protezione locale della stiva.
->
+> 
 > **🎛️ Le eventuali logiche verticali** di raccolta dati utente, database applicativi transitori e i relativi flussi di **📡🔄 trasmissione/sincronizzazione** dal client verso i database del server **rimangono interamente a carico del software applicativo verticale che l'Ente 🏛️ Integrerà e Svilupperà sopra l'Engine.**
 
 ***
