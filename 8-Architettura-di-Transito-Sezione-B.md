@@ -1,4 +1,4 @@
-![LOGO](https://img.shields.io/badge/Capitolo_:-Technico-af0000)
+![LOGO](https://img.shields.io/badge/Capitolo_:-Tecnico_--_Sperimentale-af0000)
 
 # 🧞 Capitolo 7<br>Sezione B:<br>Estensione Architetturale <br> 🔐 Zero-Trust per Moduli Pubblici 🏛️ ( 💡📤 Smart Upload )
 
@@ -7,7 +7,7 @@
 >
 >    - 🏗️ **è un Concept Architetturale e Framework di Sicurezza per le Pubbliche Amministrazioni intenzionate ad adottare il Modello.**
 >
->       - 🔃 Last Revision: v2.1
+>       - 🔃 Last Revision: v2.2
 
 ---
 
