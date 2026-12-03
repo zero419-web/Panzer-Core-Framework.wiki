@@ -1,4 +1,4 @@
-![LOGO](https://img.shields.io/badge/Capitolo_:-Legislativo-1f4e79)
+![LOGO](https://img.shields.io/badge/Capitolo_:-Manifesto Politico ( PoC )-1f4e79)
 
 # 🏛️ PA Futuro Digitale:<br>L'Infrastruttura dell'**Iper Cloud PA 🌩️**
 
