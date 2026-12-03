@@ -3,7 +3,7 @@
 # 🛡️🪖 **Capitolo 11 :** 
 - 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale. 🛡️🏛️**
 
-## ⚙️ Il funzionamento sotto il cofano del **🪖 Panzer-Core-Framework v7.9.53+** 
+## ⚙️ Il funzionamento sotto il cofano del **🪖 Panzer-Core-Framework v7.9.55+** 
 - non nasce da semplici checklist teoriche, ma da una rigorosa dottrina di **🟪 Purple Teaming**. Questo capitolo documenta formalmente come i classici paradigmi di attacco, manipolazione della memoria e intrusione a basso livello ( *noti nel mondo del malware writing e del game hacking* ) siano stati intercettati e convertiti in routine di hardening nativo in *Vanilla JS* per la tutela del dato pubblico.
 
 ---
@@ -45,19 +45,19 @@
 
 - 🪝⌨️ I Keylogger e i software di **🚮 Memory Scraping** si affidano alla persistenza dei dati sensibili in chiaro all'interno dello **storage locale o nei cicli volatili della RAM** in attesa che intervenga il *Garbage Collector.*
 
-   - ⚙️🪖 Il motore Panzer v7.9.53+ (con SDK v2.3.9.0, App v2.4.4.0 e Visore Sandbox v1.0.3.0) risponde applicando un approccio *Zero-Knowledge* potenziato e contromisure a tolleranza distruttiva-rigenerativa :
+   - ⚙️🪖 Il motore Panzer v7.9.55+ (con SDK v2.3.9.0, App v2.4.4.0 e Visore Sandbox v1.0.3.0) risponde applicando un approccio *Zero-Knowledge* potenziato e contromisure a tolleranza distruttiva-rigenerativa :
 
       - **✅ Pin-Protected Key Wrapping, WebAuthn PRF & Master Key Isolation :** 🫙🔑 La chiave crittografica simmetrica **AES-GCM a 256 bit** (`encryptionKey`) non risiede in chiaro su IndexedDB, ma è protetta a riposo tramite `wrapped_master_key` (con `vault_salt`) derivato dai byte del PIN dell'operatore (**PBKDF2**, 100.000 iterazioni, SHA-256) e tramite **WebAuthn PRF** (`prf_wrapped_master_key`, `prf_salt`, `prf_credential_id` derivato via **HKDF-SHA256** con info `"PANZER_WEBAUTHN_PRF_KEK_V1"` e salt casuale, con fallback multilivello su authenticator esterni e PIN), affiancata dal `sessionKeyStore` (`session_wrap_key` e `session_wrapped_key` con `SESSION_TTL_MS` a 10 minuti e bonifica esplicita dei byte grezzi `rawBytes`) per resistere all'ibernazione del Service Worker, con allineamento coerente dello stato di blocco (`vaultLocked`) e istanziata in RAM in modalità non esportabile (`extractable: false`) sotto il controllo del `PanzerVaultManager`.
 
-      - **✅ Sterilizzazione dei Log ( Anti-Profiling ❌🏴‍☠️ ):** Ogni anomalia a runtime o fallimento del canarino 🐤 ( `CONFIG.vaultCanaryText` ) viene intercettato e sterilizzato tramite `createCleanError(...)` (con `stack: undefined`, come ad esempio in `SUBMIT_PIN` con `createCleanError("VaultSetupError", ...)`), rimuovendo stack trace e dettagli interni prima di ogni log o propagazione. Non vengono lasciate "briciole di pane" informative all'attaccante.
+      - **✅ Sterilizzazione dei Log ( Anti-Profiling ❌🏴‍☠️ ):** Ogni anomalia a runtime o fallimento del canarino 🐤 ( `CONFIG.vaultCanaryText` ) viene intercettato e sterilizzato tramite `createCleanError(...)` (con `stack: undefined`, come ad esempio in `SUBMIT_PIN` con `createCleanError("VaultSetupError", ...)`), rimuovendo stack trace e dettagli interni prima di ogni log o propagazione, restituendo risposte HTTP coerenti e senza rilanciare oggetti plain non-`Error`. Non vengono lasciate "briciole di pane" informative all'attaccante.
 
       - **✅ 🧽 Protocollo di Zeroization ( Purga Atomica 💣 ):** Al minimo riscontro di manomissione o alterazione strutturale del caveau, scatta il reset atomico parallelo. **Il Service Worker cancella istantaneamente le cache del Bunker** ( `CONFIG.cacheName` 🔒📦), del Magazzino volatile ( 🔓📦 `CONFIG.userCacheName` ), azzera `encryptionKey`, `vaultLocked` e `sessionKeyStore` e cancella il database `IndexedDB` ( `PWA_Vault` 🗄️ ).
 
-      - **✅ Bonifica Ermetica della RAM & Visore Isolato :** All'interno dei blocchi di chiusura perentori `finally` e alla chiusura del visore sandbox (`js/sandbox_viewer.js` v1.0.3.0, in `iframe` isolato `sandbox="allow-scripts"` senza script inline e senza `innerHTML` tramite `replaceChildren()` e `DocumentFragment`), i buffer allocati in RAM per l'ispezione, la sessione o la visualizzazione ( in `isValidBlob`: `headerBuffer`, `tailBuffer`, `activeBuffers` e i buffer dei chunk PDF `chunkBuffer` / `chunkBuffersToClean`; in `sessionKeyStore` e `PanzerVaultManager`: `rawBytes` e buffer PRF; in `app.js`: `activeRawBuffer` ove non già staccato dal worker ) vengono sovrascritti fisicamente tramite il metodo nativo `.fill(0)`, *azzerando qualsiasi possibilità di recupero forense tramite dump della memoria volatile.*
+      - **✅ Bonifica Ermetica della RAM & Visore Isolato :** All'interno dei blocchi di chiusura perentori `finally` (con slicing esatto delle viste `byteOffset` / `byteLength` e bonifica sistematica `.fill(0)` dopo la creazione dei relativi `Blob`/`Response`) e alla chiusura del visore sandbox (`js/sandbox_viewer.js` v1.0.3.0, in `iframe` isolato `sandbox="allow-scripts"` senza script inline e senza `innerHTML` tramite `replaceChildren()` e `DocumentFragment`), i buffer allocati in RAM per l'ispezione, il test canarino, la sessione, il Cache Hit Layer / varianti / placeholder o la visualizzazione ( in `isValidBlob`: `headerBuffer`, `tailBuffer`, `activeBuffers` e i buffer dei chunk PDF `chunkBuffer` / `chunkBuffersToClean`; in `getStoredKey` / `sessionKeyStore` / `PanzerVaultManager`: buffer del test canarino, `rawBytes` e buffer PRF; in `app.js`: `activeRawBuffer` ove non già staccato dal worker ) vengono sovrascritti fisicamente tramite il metodo nativo `.fill(0)`, *azzerando qualsiasi possibilità di recupero forense tramite dump della memoria volatile.*
 
 ---
 
-### ⚖️ Sintesi di Trincea : 🏛️ Standard PA vs 🪖 Architettura Panzer v7.9.53+
+### ⚖️ Sintesi di Trincea : 🏛️ Standard PA vs 🪖 Architettura Panzer v7.9.55+
 
 - ⚙️ Mentre il software commerciale standard per la PA 🏛️ mitiga il rischio *ex-post* con 🩹 patch burocratiche lasciando i dati esposti in chiaro nella RAM o bloccando l'interfaccia utente ( errore 404 ❌ ) in caso di blackout di rete, la **mentalità Purple Team 🟪** eleva la resilienza a certezza matematica. 🪖 Il Panzer incassa il colpo sulla piastra frontale dello scudo 🛡️, isola la sessione 🫙, purga la RAM 🧽 e garantisce la longevità istituzionale senza dipendenze esterne sulla ❌⛓️ Supply Chain.
 
