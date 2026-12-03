@@ -4,7 +4,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v3.1.0`
+>   - **📚 Wiki:** `v3.1.2`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
 Applica la filosofia:        
@@ -15,7 +15,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 ---
 
 > [!NOTE]
-> 💡 La demo live serve per provare immediatamente: la resilienza, la modalità bunker, lo sblocco via PIN o Passkey (WebAuthn PRF), il visore sandbox isolato, ecc...
+> 💡 **La demo live permette di testare immediatamente:** la Resilienza di rete, la Modalità Bunker 🗄️, la simulazione Lie-Fi 🤥🛜, lo sblocco tramite **PIN o WebAuthn PRF / Passkey** 🔐🧬, la consultazione isolata dei documenti nel visore sandbox 🔒👁️ e il Download 📥 simultaneo delle risorse dal Manifesto.
 > 
 <h2 align="center">
  <a href="https://zero419-web.github.io/Panzer-Core-Framework/">
@@ -33,15 +33,18 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 <summary><b>🌐 Compatibilità Motore del Browser & Manutenzione Rapida</b></summary>
 <br>
 
-| 🌐 Compatibilità Motore del Browser |
-| :--- |
-| **ℹ️ Nota:**<br><br>🔹 🏗️ Il progetto è ottimizzato per l'esecuzione nativa in ambienti basati su motore :<br> &nbsp;&nbsp;&nbsp; 🔹 **🌐 Google Chrome / Chromium ✅**<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🔹 ⚙️ Motore: **js `V8` 🆗**<br> &nbsp;&nbsp;&nbsp; 🔹 **🧭 Safari In sperimentazione ☑️**<br><br> * ⚠️ **Nota:** Altri motori `js` possono non essere compatibili... |
+| 🌐 Browser | 🔎 Stato | Note Tecniche |
+| :--- | :--- | :--- |
+| 🌐 **Google Chrome** | Supportato ✅ | Pieno supporto a tutte le feature, Watchdog e WebAuthn PRF |
+| 🌐 **Chromium** | Supportato ✅ | Pieno supporto (motore JS V8 ⚡), inclusi **Microsoft Edge, Brave, Opera, Vivaldi e Arc** |
+| 🧭 **Safari** | **In sperimentazione** ☑️ | Watchdog Anti-Incognito non supportato; gestione buffer/slice dedicata |
+| 🦊 **Firefox** | **Non supportato** ❌ | Limitazioni architetturali sulle API richieste |
 
 <br>
 
 | 💡 Manutenzione Rapida |
 | :--- |
-| ➡️ Benvenuto!<br> 🔹 💥 Se riscontri crash...<br> &nbsp;&nbsp; 🔹 🧹🔄 pulisci la cache o forza l'aggiornamento del **Service Worker** per riallineare la Stiva 🏬 alla Versione Corrente... |
+| ➡️ Benvenuto!<br> 🔹 💥 Se riscontri crash o disallineamenti dopo un aggiornamento...<br> &nbsp;&nbsp; 🔹 🧹🔄 pulisci la cache o forza l'aggiornamento del **Service Worker** per riallineare la Stiva 🏬 alla Versione Corrente... |
 
 </details>
 
@@ -266,8 +269,9 @@ Il logo di **Panzer-Core-Framework** non è un semplice elemento grafico statico
 | **Autenticazione & Sblocco** | ⚠️ Token di sessione standard | ✅ **PIN (PBKDF2)** + **Passkey/Biometria (WebAuthn PRF)** | ✅ SSO / Biometria / Certificati MDM |
 | **Difesa da Manomissione Locale** | ❌ Nessuna ( fiducia cieca nel disco 💾 ) | ✅ **Firma contestuale (`X-PWA-Hash`)**, Canary & *Thermal Shield* | ✅ Controlli di integrità / Jailbreak-Root detection |
 | **Apertura Documenti Sensibili** | ⚠️ Viewer nativo del browser (rischio exploit) | ✅ **SW Forensics** + **Sandbox `iframe` opaco** rasterizzato | ✅ Viewer isolato proprietario / CDR |
-| **Reazione a Furto / Inattività** | ❌ Sessione persistente | ✅ **Auto-lock (60s)**, zero-out RAM e **Wipe atomico ( *Tabula Rasa* ☢️💣 )** | ✅ Remote Wipe / Blocco selettivo app |
-| **Indipendenza & Supply Chain** | ⚠️ Spesso legata a framework e pacchetti esterni | ✅ **Zero-Dependency** (100% Vanilla JS nativo) | ❌ Codice proprietario chiuso (*Vendor Lock-in*) |
+| **Reazione a Furto / Inattività** | ❌ Sessione persistente | ✅ **Auto-lock (60s)**, zero-out RAM e **Wipe locale atomico ( *Tabula Rasa* ☢️💣 )** | ✅ Remote Wipe / Blocco selettivo app |
+| **Tracciamento & Wipe Dispositivo** | ❌ Nessuno | 🟡 **Modello Ibrido** (via funzioni native gratuite Android/Windows) | ✅ Controllo hardware centralizzato |
+| **Indipendenza & Supply Chain** | ⚠️ Spesso legata a framework e pacchetti esterni | ✅ **Zero-Dependency nel Core/SDK** (Vanilla JS + PDF.js isolato) | ❌ Codice proprietario chiuso (*Vendor Lock-in*) |
 | **Costo Licenze & Riuso PA** | 🟢 Variabile | 🟢 **Gratuito — Riuso PA ( 🇪🇺 EUPL v1.2 / Art. 69 CAD )** | 🔴 Canoni annuali per singolo dispositivo/utente |
 
 * **ℹ️💡 Nota per RUP, RTD e CISO :** *Panzer-Core-Framework* non sostituisce un sistema **MDM** completo nella gestione hardware del dispositivo (es. policy di sistema operativo, blocco fotocamera o installazione pacchetti OS), ma **pareggia le garanzie di sicurezza sul perimetro applicativo e documentale**, *offrendo un presidio tattico immediato a costo zero per gli Enti Locali.* 🏛️
@@ -436,7 +440,7 @@ Nelle architetture **PWA tradizionali**, il Service-Worker si fida cecamente del
 ### **Il Paradigma di** *Panzer v7.9.53+* 🪖 **:**
 
    * 🫙🔑 **Isolamento della Chiave, Pin-Protected Key Wrapping & WebAuthn PRF :**
-      * La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB (`PWA_Vault`) mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN tramite **PBKDF2 (100.000 iterazioni, SHA-256)** e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale). Il modulo `PanzerVaultManager` (`SDK v2.3.9.0` / `APP v2.4.4.0`) gestisce il controllo stato caveau all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`), il blocco in background dopo 60 secondi anche su Chrome mobile (`visibilitychange`, `pageshow`, `focus` con guardia anti-duplicato e timestamp persistente), la sessione (timer di inattività a 10 minuti, `sessionKeyStore` con TTL in IndexedDB e bonifica esplicita dei byte grezzi per sopravvivere all'ibernazione del Service Worker), i fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e il visore isolato `js/sandbox_viewer.js` (`v1.0.3.0`) con bonifica RAM e DOM senza `innerHTML`.
+      * La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB (`PWA_Vault`) mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN tramite **PBKDF2 (100.000 iterazioni, SHA-256)** e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale). Il modulo `PanzerVaultManager` (`SDK v2.3.9.0` / `APP v2.4.4.0`) gestisce il controllo stato caveau all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`), il blocco in background dopo 60 secondi anche su Chrome mobile (`visibilitychange`, `pageshow`, `focus` con guardia anti-duplicato e timestamp persistente), la prevenzione del doppio prompt PIN/Passkey offline e al rientro (`_promptUnlockIfLocked`, guardia *single-flight* `_activeUnlockPromise` e dispatcher centralizzato), la sessione (timer di inattività a 10 minuti, `sessionKeyStore` con TTL in IndexedDB e bonifica esplicita dei byte grezzi per sopravvivere all'ibernazione del Service Worker), i fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e il visore isolato `js/sandbox_viewer.js` (`v1.0.3.0`) con bonifica RAM e DOM senza `innerHTML`.
 
    * 🧬🗄️ **Integrità e Coerenza del Magazzino (`userCache`):**
       * In scrittura (`processAndStore`), le risorse non cifrate destinate a `userCache` ricevono un'impronta `X-PWA-Hash` (`getHash`) legata al payload, al contesto (`path`, `type`, `date`, `lastMod`) e a un salt deterministico derivato dalla `encryptionKey` in RAM. In lettura e sulle varianti immagine, a Caveau sbloccato viene verificata l'impronta (con rimozione protetta in caso di manomissione), mentre a Caveau bloccato resta attivo il controllo forense `isValidBlob`.
@@ -450,7 +454,7 @@ Questo meccanismo esclude i falsi positivi causati da freeze hardware dell'I/O e
    * 📦🚀 Ogni risorsa in transito verso il Cache Storage o verso il rendering a schermo deve superare la validazione forense (incluso il controllo sul plaintext decifrato estratto dal Bunker) prima di ricevere il visto di conformità 📄🪪 :
       * 1 ( 🚫🔖👃 *Anti-MIME-Sniffing* ).
       * 2 ( 🚫🪝⚔️ *Anti-Append Attack* ).
-      * 3 ( 🕵️⚙️📄 *Analisi Euristica PDF* — con sbarramenti estesi fino a 50MB ). <br><br> ℹ️ **Nota :** `Migliorata di Versione in Versione...`
+      * 3 ( 🕵️⚙️📄 *Analisi Euristica PDF* ). <br><br> ℹ️ **Nota :** `Migliorata di Versione in Versione...`
 
 * 🫙🔀 **Isolamento Compartimentato** dei Flussi e Continuità Cautelativa
 Il ciclo di vita degli eventi di fetch è segregato all'interno del Fetch Strict Layer, un'architettura di instradamento a `5` sezioni indipendenti.
