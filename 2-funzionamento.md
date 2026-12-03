@@ -1,4 +1,4 @@
-![LOGO](https://img.shields.io/badge/Capitolo_:-Technico-af0000)
+![LOGO](https://img.shields.io/badge/Capitolo_:-Tecnico-af0000)
 
 # ⚙️ Capitolo 2 : Architettura e Funzionamento <br> ( 🧐 Sotto il cofano )
 
@@ -270,7 +270,7 @@ graph LR
 > [!IMPORTANT]
 > ➡️ **Sicurezza Volatile in RAM, Key Wrapping & Session TTL :**
 >
-> - 🔑 La **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** con 100.000 iterazioni, SHA-256) e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale, con catena di fallback multilivello su authenticator esterni e PIN), affiancata dal `sessionKeyStore` con TTL a 10 minuti e bonifica esplicita dei `rawBytes` (`fill(0)`) per la continuità durante l'ibernazione del Service Worker e dal controllo di stato all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`).
+> - 🔑 La **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** con 100.000 iterazioni, SHA-256) e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale, con catena di fallback multilivello su authenticator esterni e PIN), affiancata dal `sessionKeyStore` con TTL a 10 minuti e bonifica esplicita dei `rawBytes` (`fill(0)`) per la continuità durante l'ibernazione del Service Worker. Il modulo `PanzerVaultManager` (`SDK v2.3.9.0` / `APP v2.4.4.0`) gestisce il controllo di stato all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`), il blocco automatico in background dopo 60 secondi su desktop e Chrome mobile (`visibilitychange`, `pageshow`, `focus` con timestamp persistente) e la guardia *single-flight* (`_promptUnlockIfLocked`) che previene doppi prompt PIN/Passkey offline o al rientro dal background.
 > - 🔒👁️ **Visore Isolato Sandbox (`js/sandbox_viewer.js` v1.0.3.0):** Rendering protetto in `iframe` (`sandbox="allow-scripts"`) senza script inline e senza `innerHTML` (uso esclusivo di `replaceChildren()` e `DocumentFragment`), con handshake su `nonce`, trasferimento tramite `ArrayBuffer` e zeroization della RAM (`Uint8Array.fill(0)`) alla chiusura.
 > - 🕳️ **Protocollo Black-Hole :** Ogni anomalia runtime viene catturata tramite `createCleanError`, sterilizzando gli stack trace per prevenire reverse engineering.
 > - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣: I buffer temporanei di transito, sessione e cifratura (`encryptBlob`, `decryptBuffer`, `getHash`, `sessionKeyStore`) vengono sovrascritti forzatamente tramite `.fill(0)` 🧹 (Anti-Memory Inspection).
@@ -357,9 +357,9 @@ graph TD
 
 ***
 
-[↩ Torna alla Home](home) 🏠
+[↩ Torna alla Home](Home) 🏠
 
-👈 📄 **[Capitolo 1:<br>Introduzione alla PWA ed EUPL-1.2](1-introduzione)**
+👈 📄 **[Capitolo 1:<br>Introduzione alla PWA ed EUPL v1.2](1-introduzione)**
  - 👨‍⚖️📜 Analisi dei requisiti legali, conformità al CAD (Art. 68/69) e filosofia dello sviluppo 🍦 Vanilla JS senza framework esterni.
 
 👉 💡 **[Capitolo 3:<br>Note Finali ed Esempi di Utilizzo nella PA](3-utilizzo)**
