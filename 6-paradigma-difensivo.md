@@ -3,7 +3,7 @@
 # 🛡️ Capitolo 5 : Paradigma Difensivo Avanzato e Logiche di Autodifesa
 
 - 📷🌐 Nel panorama dello sviluppo web classico orientato alla Pubblica Amministrazione, il client ( *il browser del cittadino o dell'operatore* ) viene comunemente considerato un terminale passivo o un ambiente intrinsecamente protetto dalle sandbox native del sistema operativo.
-   - Con **⚙️ Core Panzer v7.9.53+ 🪖** ( *affiancato da SDK v2.3.9.0, App v2.4.4.0 e Visore Sandbox v1.0.3.0* ), questo assunto viene radicalmente superato introducendo il protocollo **🕳️ "Black-Hole"** di sterilizzazione forense, l'integrità di `userCache` tramite impronta vincolata a contesto e salt derivato dalla chiave in RAM (`getHash` + `X-PWA-Hash` con fallback forense `isValidBlob` a Caveau bloccato), la sessione cifrata persistente con TTL e bonifica esplicita dei byte grezzi (`sessionKeyStore`), il rilevamento coerente dello stato di blocco del caveau e il sistema di protezione a riposo basato su PIN (`wrapped_master_key`) e Passkey (`prf_wrapped_master_key` via WebAuthn PRF + HKDF-SHA256) per elevare la difesa 🔐 **Zero-Trust.**
+   - Con **⚙️ Core Panzer v7.9.55+ 🪖** ( *affiancato da SDK v2.3.9.0, App v2.4.4.0 e Visore Sandbox v1.0.3.0* ), questo assunto viene radicalmente superato introducendo il protocollo **🕳️ "Black-Hole"** di sterilizzazione forense, l'integrità di `userCache` tramite impronta vincolata a contesto e salt derivato dalla chiave in RAM (`getHash` + `X-PWA-Hash` con fallback forense `isValidBlob` a Caveau bloccato), la sessione cifrata persistente con TTL e bonifica esplicita dei byte grezzi (`sessionKeyStore`), la bonifica RAM garantita nei blocchi `finally` (`.fill(0)`) con slicing esatto delle viste (`byteOffset` / `byteLength`), l'hardening del Cache Hit Layer e del Critical Fallback Block, il rilevamento coerente dello stato di blocco del caveau e il sistema di protezione a riposo basato su PIN (`wrapped_master_key`) e Passkey (`prf_wrapped_master_key` via WebAuthn PRF + HKDF-SHA256) per elevare la difesa 🔐 **Zero-Trust.**
 
 - ⚙️ Il framework adotta una filosofia 🔐 *Zero-Trust* spinta alle estreme conseguenze applicative, presumendo che l'ambiente d'esecuzione locale sia **☣️ ostile per definizione**. Il codice client-side è strutturato per resistere a tentativi di reverse engineering, manipolazione dello stato logico in memoria RAM, esfiltrazione dei dati dallo storage o tentativi di deviazione del flusso di esecuzione ( *hooking* 🪝🏴‍☠️ ).
 
@@ -11,7 +11,7 @@
 
 ## 🛠️ 1. Ingegneria Inversa del Rischio : Dal Low-Level al Web Native
 
-- La sicurezza di *⚙️🪖 Core Panzer v7.9.53+* non si basa su astrazioni documentali, ma sulla comprensione fisica dei vettori di vulnerabilità 🎯.
+- La sicurezza di *⚙️🪖 Core Panzer v7.9.55+* non si basa su astrazioni documentali, ma sulla comprensione fisica dei vettori di vulnerabilità 🎯.
 
 - I classici paradigmi di compromissione a basso livello vengono intercettati e neutralizzati a runtime tramite istruzioni native in 🍦 Vanilla JavaScript:
 
@@ -21,24 +21,24 @@
 
 - Nel contesto PWA 📲, questo si traduce nel tentativo di **iniettare script malevoli ( XSS avanzati o estensioni malevole del browser )** per modificare le funzioni di validazione del client.
 
-- 🛡️ **Schermatura Panzer v7.9.53+ 🪖 :** Controllo di integrità atomico guidato dal Service Worker immutabile, configurazioni congelate (`Object.freeze` / `deepFreeze`), montaggio DOM sicuro senza `innerHTML` (`replaceChildren()` e `DocumentFragment`) e visore isolato in `iframe` (`js/sandbox_viewer.js` v1.0.3.0). Ogni transizione di stato logico dell'applicazione è deterministica e isolata dal contesto globale del window object.
+- 🛡️ **Schermatura Panzer v7.9.55+ 🪖 :** Controllo di integrità atomico guidato dal Service Worker immutabile, configurazioni congelate (`Object.freeze` / `deepFreeze`), montaggio DOM sicuro senza `innerHTML` (`replaceChildren()` e `DocumentFragment`) e visore isolato in `iframe` (`js/sandbox_viewer.js` v1.0.3.0). Ogni transizione di stato logico dell'applicazione è deterministica e isolata dal contesto globale del window object.
 
 ### 🟥 Vettore : Esfiltrazione dalla RAM, Tampering in Cache / Storage Carving 🗄️
 
 - I software che centralizzano le sessioni sul server, salvano dati in chiaro nei cookie o nel LocalStorage o non verificano l'integrità delle risorse in cache espongono l'utente al furto dei token, alla manomissione degli asset locali o all'esfiltrazione di informazioni sensibili residenti fisicamente sul disco.
 
-- 🛡️ **Schermatura Panzer v7.9.53+ 🪖 :** Implementazione dell'approccio *Zero-Knowledge* potenziato, dell'integrità su `userCache` (`getHash` / `X-PWA-Hash` legato a contesto e salt opaco derivato da `encryptionKey` in RAM, con fallback `isValidBlob` a Caveau bloccato e rimozione protetta `try/catch`), del **Key Wrapping (PIN PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)** e del `sessionKeyStore` con TTL a 10 minuti e bonifica dei byte grezzi (`rawBytes`).
+- 🛡️ **Schermatura Panzer v7.9.55+ 🪖 :** Implementazione dell'approccio *Zero-Knowledge* potenziato, dell'integrità su `userCache` (`getHash` / `X-PWA-Hash` legato a contesto e salt opaco derivato da `encryptionKey` in RAM, con fallback `isValidBlob` a Caveau bloccato e rimozione protetta `try/catch`), del **Key Wrapping (PIN PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)** e del `sessionKeyStore` con TTL a 10 minuti e bonifica dei byte grezzi (`rawBytes`).
 I dati risiedono in locale all'interno di `IndexedDB` (`PWA_Vault`) cifrati con 🔑 **AES-GCM ( 256 bit )**, protetti a riposo da un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN dell'operatore (*100.000 iterazioni PBKDF2, SHA-256*) e da credenziale Passkey (`prf_wrapped_master_key` derivato via HKDF-SHA256 con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale), con fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e DNA Check sul plaintext decifrato.
-   - 🧼 Ogni buffer di memoria in transito (inclusi i buffer di calcolo hash/salt, i byte grezzi `rawBytes` di sessione, i buffer sensibili PRF e i buffer del visore sandbox alla chiusura) viene bonificato forzatamente tramite <code>Uint8Array.fill(0)</code> post-elaborazione.
-   - In caso di eccezioni, il protocollo <b>🕳️ Black-Hole</b> sterilizza l'errore per impedire che i dettagli tecnici possano fornire vettori di attacco per l'esfiltrazione.
+   - 🧼 Ogni buffer di memoria in transito (inclusi i buffer di calcolo hash/salt, i buffer del test canarino, i byte grezzi `rawBytes` di sessione, i buffer sensibili PRF, i buffer decifrati nel Cache Hit Layer / varianti / placeholder e i buffer del visore sandbox alla chiusura) viene bonificato forzatamente tramite <code>Uint8Array.fill(0)</code> nei blocchi <code>finally</code> con slicing esatto delle viste (`byteOffset` / `byteLength`).
+   - In caso di eccezioni, il protocollo <b>🕳️ Black-Hole</b> sterilizza l'errore per impedire che i dettagli tecnici possano fornire vettori di attacco per l'esfiltrazione, restituendo risposte HTTP coerenti senza rilanciare oggetti plain non-`Error`.
 
 ---
 
-## 🧪 2. Il Canarino Volatile 🐤 ( *Atomic Integrity Control & 🕳️ Black-Hole - 🪖 v7.9.53+* )
+## 🧪 2. Il Canarino Volatile 🐤 ( *Atomic Integrity Control & 🕳️ Black-Hole - 🪖 v7.9.55+* )
 
 - 🔍 Per rilevare manipolazioni della **RAM**, alterazioni delle risorse in cache o tentativi di manomissione, il framework utilizza la **Canary String** 💎 e le impronte di integrità (`X-PWA-Hash` / `isValidBlob`). 
 
-- ⚡ Ad ogni ciclo di verifica del caveau tramite `PanzerVaultManager` e `deepVaultValidation`, il **Service Worker** esegue un test atomico, verificando coerentemente sia la presenza della chiave in RAM sia lo stato di blocco (`vaultLocked`). Qualora si verifichi una discrepanza ( tampering o *bit rot* ), anziché esporre dettagli dell'errore, il sistema invoca il protocollo <b>🕳️ Black-Hole</b>: l'eccezione viene sterilizzata in un oggetto privo di metadati sensibili, bloccando immediatamente l'esecuzione prima di ogni possibile *Information Disclosure* 🔒.
+- ⚡ Ad ogni ciclo di verifica del caveau tramite `PanzerVaultManager` e `deepVaultValidation`, il **Service Worker** esegue un test atomico, verificando coerentemente sia la presenza della chiave in RAM sia lo stato di blocco (`vaultLocked`) e bonificando in `finally` i buffer impiegati nella verifica canarino. Qualora si verifichi una discrepanza ( tampering o *bit rot* ), anziché esporre dettagli dell'errore, il sistema invoca il protocollo <b>🕳️ Black-Hole</b>: l'eccezione viene sterilizzata in un oggetto privo di metadati sensibili, bloccando immediatamente l'esecuzione prima di ogni possibile *Information Disclosure* 🔒.
 
 ```mermaid
 graph TD
@@ -69,7 +69,7 @@ graph TD
 
 - 📮 L'introduzione di questo paradigma risponde direttamente agli obblighi normativi che i Responsabili della Transizione Digitale ( **RTD** 🎬 ) e i dirigenti della PA devono garantire per legge ⚖️ :
 
-- 🇪🇺 **Articolo 32 GDPR :** La purga atomica 💣 combinata con la sterilizzazione forense Black-Hole 🕳️ e la verifica d'integrità delle risorse in cache garantisce che, anche **in caso di violazione fisica o compromissione, il dispositivo non contenga informazioni ricostruibili o alterate non rilevate.** 
+- 🇪🇺 **Articolo 32 GDPR :** La purga atomica 💣 combinata con la sterilizzazione forense Black-Hole 🕳️, la bonifica RAM garantita in `finally` e la verifica d'integrità delle risorse in cache garantisce che, anche **in caso di violazione fisica o compromissione, il dispositivo non contenga informazioni ricostruibili o alterate non rilevate.** 
    - Il dato si auto-distrugge 💥, e la logica di difesa è resa inintelligibile all'attaccante.
 
 - 🇮🇹 **Direttiva NIS2 e Linee Guida AgID :** Sposta la conformità dalle mere checklist burocratiche alla resilienza matematica 📐. 
