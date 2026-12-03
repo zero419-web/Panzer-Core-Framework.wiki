@@ -1,4 +1,4 @@
-![LOGO](https://img.shields.io/badge/Capitolo_:-Technico-af0000)
+![LOGO](https://img.shields.io/badge/Capitolo_:-Tecnico_--_PoC-af0000)
 
 ![AutoIt](https://img.shields.io/badge/AutoIt-v3-00599E?logo=autoit&logoColor=white)
 
