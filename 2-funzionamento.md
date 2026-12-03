@@ -2,7 +2,7 @@
 
 # ⚙️ Capitolo 2 : Architettura e Funzionamento <br> ( 🧐 Sotto il cofano )
 
-- Il funzionamento del Motore <br>🪖 *Panzer v7.9.53+* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sull'integrità di `userCache` tramite impronta vincolata a contesto/salt (`getHash` + `X-PWA-Hash` con fallback forense `isValidBlob` a Caveau bloccato), sulla persistenza di sessione con TTL e bonifica dei byte grezzi (`sessionKeyStore`) e sul meccanismo di **Key Wrapping (PBKDF2 + WebAuthn PRF con fallback multilivello / HKDF-SHA256 + AES-GCM)** progettato per garantire la massima tolleranza ai guasti e protezione dei dati della PA.
+- Il funzionamento del Motore <br>🪖 *Panzer v7.9.55+* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sull'integrità di `userCache` tramite impronta vincolata a contesto/salt (`getHash` + `X-PWA-Hash` con fallback forense `isValidBlob` a Caveau bloccato), sulla persistenza di sessione con TTL e bonifica dei byte grezzi (`sessionKeyStore`), sulla bonifica RAM garantita nei blocchi `finally` con slicing esatto delle viste (`byteOffset` / `byteLength`), sull'hardening del Cache Hit Layer e del Critical Fallback Block, e sul meccanismo di **Key Wrapping (PBKDF2 + WebAuthn PRF con fallback multilivello / HKDF-SHA256 + AES-GCM)** progettato per garantire la massima tolleranza ai guasti e protezione dei dati della PA.
 
 > [!NOTE]
 > 🔀🎭 Il **Regolatore di Flusso Polimorfo** si attiva a ogni singola richiesta dell'utente tramite la routine `assegnaFlussoPolimorfo`, decidendo in tempo reale se instradare la richiesta via `Network-First` o `Stale-While-Revalidate` ( **SWR** ) in base ai *profili hardware* estratti da `getNetworkProfile`.
@@ -16,7 +16,7 @@
 
 ## ⚖️ Analisi Comparativa: 
 - Standard Minimi di Sicurezza
-  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.53+
+  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.55+
 
 
 ```mermaid
@@ -45,11 +45,11 @@ graph LR
     PA --> PA_TELE[📊 Telemetria e Log]:::pa
     PA_TELE --> PA_TELE_VULN[💬 Log di debug dispersi e attivi in produzione<br>Briciole di pane informative per reverse engineering]:::pa
 
-    %% Ramo Architettura Panzer v7.9.53+
-    ROOT --> PZ[🪖 Motore Panzer v7.9.53+<br>Architettura Zero-Trust Resiliente]:::panzer
+    %% Ramo Architettura Panzer v7.9.55+
+    ROOT --> PZ[🪖 Motore Panzer v7.9.55+<br>Architettura Zero-Trust Resiliente]:::panzer
     
     PZ --> PZ_MEM[🧠 Gestione Memoria Volatile]:::panzer
-    PZ_MEM --> PZ_MEM_SEC[🔐 <b>Key Wrapping & Session TTL:</b> Master Key protetta a riposo<br>tramite PBKDF2 / WebAuthn PRF + AES-GCM, sessionKeyStore e purga ☢️]:::panzer
+    PZ_MEM --> PZ_MEM_SEC[🔐 <b>Key Wrapping & Session TTL:</b> Master Key protetta a riposo<br>tramite PBKDF2 / WebAuthn PRF + AES-GCM, sessionKeyStore, slicing viste & purga in finally ☢️]:::panzer
     
     PZ --> PZ_NET[🌐 Resilienza di Rete]:::panzer
     PZ_NET --> PZ_NET_SEC[🛡️ <b>Offline Bunker Mode:</b> Dynamic Adaptive Network Resiliency<br>con UI di fallback e protocollo 🕳️ Black Hole]:::panzer
@@ -206,7 +206,7 @@ Prima dell'elaborazione pesante dei PDF, la funzione invoca <code>waitTillIdle</
 <details>
 <summary><b>🔹 🧼 Bonifica Ermetica della Memoria Volatile :</b></summary>
 <br>
-In un blocco <code>finally</code> blindato, tutti i buffer di transito in RAM (<code>headerBuffer</code>, <code>tailBuffer</code>, <code>activeBuffers</code>, buffer di calcolo hash/salt e byte grezzi di sessione) vengono sovrascritti fisicamente tramite l'invocazione nativa <code>.fill(0)</code> (Anti-Memory Inspection).
+In un blocco <code>finally</code> blindato, tutti i buffer di transito in RAM (<code>headerBuffer</code>, <code>tailBuffer</code>, <code>activeBuffers</code>, buffer di calcolo hash/salt, buffer del test canarino e byte grezzi di sessione) vengono sovrascritti fisicamente tramite l'invocazione nativa <code>.fill(0)</code> dopo la creazione dei relativi <code>Blob</code>/<code>Response</code> (Anti-Memory Inspection).
 </details>
 
 ```mermaid
@@ -270,18 +270,18 @@ graph LR
 > [!IMPORTANT]
 > ➡️ **Sicurezza Volatile in RAM, Key Wrapping & Session TTL :**
 >
-> - 🔑 La **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** con 100.000 iterazioni, SHA-256) e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale, con catena di fallback multilivello su authenticator esterni e PIN), affiancata dal `sessionKeyStore` con TTL a 10 minuti e bonifica esplicita dei `rawBytes` (`fill(0)`) per la continuità durante l'ibernazione del Service Worker. Il modulo `PanzerVaultManager` (`SDK v2.3.9.0` / `APP v2.4.4.0`) gestisce il controllo di stato all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`), il blocco automatico in background dopo 60 secondi su desktop e Chrome mobile (`visibilitychange`, `pageshow`, `focus` con timestamp persistente) e la guardia *single-flight* (`_promptUnlockIfLocked`) che previene doppi prompt PIN/Passkey offline o al rientro dal background.
+> - 🔑 La **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** con 100.000 iterazioni, SHA-256) e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale, con catena di fallback multilivello su authenticator esterni e PIN), con slicing esatto delle viste (`byteOffset` / `byteLength`) e bonifica sistematica in `finally` (`.fill(0)`), affiancata dal `sessionKeyStore` con TTL a 10 minuti e bonifica esplicita dei `rawBytes` (`fill(0)`) per la continuità durante l'ibernazione del Service Worker. Il modulo `PanzerVaultManager` (`SDK v2.3.9.0` / `APP v2.4.4.0`) gestisce il controllo di stato all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`), il blocco automatico in background dopo 60 secondi su desktop e Chrome mobile (`visibilitychange`, `pageshow`, `focus` con timestamp persistente) e la guardia *single-flight* (`_promptUnlockIfLocked`) che previene doppi prompt PIN/Passkey offline o al rientro dal background.
 > - 🔒👁️ **Visore Isolato Sandbox (`js/sandbox_viewer.js` v1.0.3.0):** Rendering protetto in `iframe` (`sandbox="allow-scripts"`) senza script inline e senza `innerHTML` (uso esclusivo di `replaceChildren()` e `DocumentFragment`), con handshake su `nonce`, trasferimento tramite `ArrayBuffer` e zeroization della RAM (`Uint8Array.fill(0)`) alla chiusura.
-> - 🕳️ **Protocollo Black-Hole :** Ogni anomalia runtime viene catturata tramite `createCleanError`, sterilizzando gli stack trace per prevenire reverse engineering.
-> - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣: I buffer temporanei di transito, sessione e cifratura (`encryptBlob`, `decryptBuffer`, `getHash`, `sessionKeyStore`) vengono sovrascritti forzatamente tramite `.fill(0)` 🧹 (Anti-Memory Inspection).
+> - 🕳️ **Protocollo Black-Hole :** Ogni anomalia runtime viene catturata tramite `createCleanError`, sterilizzando gli stack trace per prevenire reverse engineering e restituendo risposte HTTP coerenti (`403` / `404` / `500` / `generateErrorPage`) o `503` con corpo `null` su richieste `HEAD` nel Critical Fallback Block (con `await CoreAssets_Destroy_Caches()` su risorsa critica non recuperabile a rete attiva).
+> - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣: I buffer temporanei di transito, sessione, test canarino e cifratura (`encryptBlob`, `decryptBuffer`, `getStoredKey`, `getHash`, `sessionKeyStore` e Cache Hit Layer / varianti / placeholder) vengono sovrascritti forzatamente tramite `.fill(0)` 🧹 dopo la creazione dei relativi `Blob`/`Response` (Anti-Memory Inspection).
 
 <details>
-<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.53+`)</b></summary>
+<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.55+`)</b></summary>
 <br>Area protetta per i file core e d'infrastruttura. Le risorse subiscono cifratura simmetrica AES-GCM a 256 bit. In lettura offline, il Service Worker decifra al volo, esegue il DNA Check sul plaintext, bonifica la RAM e serve il file con header personalizzati.
 </details>
 
 <details>
-<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.53+`)</b></summary>
+<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.55+`)</b></summary>
 <br>Area sussidiaria per risorse utente dinamiche, vincolate al Time-To-Live (TTL) di 7 giorni (`CONFIG.userCacheTTL`), marcate con impronta `X-PWA-Hash` vincolata a contesto/salt in scrittura e verificate in lettura/varianti a Caveau sbloccato con fallback a `isValidBlob` a Caveau bloccato.
 </details>
 
@@ -291,7 +291,7 @@ Il motore implementa una logica di tolleranza ai guasti di tipo distruttivo-rige
 
 <details>
 <summary><b>🔹🐤🗄️ Canary Vault Check (`deepVaultValidation`):</b></summary>
-<br>All'attivazione e a intervalli regolari (`verifyVaultIntegrity`), viene eseguito un test crittografico sul vettore statico `vaultCanaryText` con gara adattiva protetta da `waitTillIdle`. Se fallisce, solleva un `VAULT_COMPROMISED_AND_CLEANED` ed esegue un wipe preventivo.
+<br>All'attivazione e a intervalli regolari (`verifyVaultIntegrity`), viene eseguito un test crittografico sul vettore statico `vaultCanaryText` con gara adattiva protetta da `waitTillIdle` e bonifica in `finally` dei buffer del test canarino in `getStoredKey`. Se fallisce, solleva un `VAULT_COMPROMISED_AND_CLEANED` ed esegue un wipe preventivo.
 </details>
 <details>
 <summary><b>🔹🗄️🔥 Tabula Rasa Immediata & Evacuazione Core:</b></summary>
@@ -299,7 +299,7 @@ Il motore implementa una logica di tolleranza ai guasti di tipo distruttivo-rige
 </details>
 
 ***
-## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.53+)
+## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.55+)
 
 ```mermaid
 graph TD
@@ -330,15 +330,15 @@ graph TD
         I --> T["🗄️ Risorsa Trovata in Cache (cached)"]
         
         T -->|Sì| U["🔐 Verifica X-PWA-Encrypted == true"]
-        U -->|Sì| V["🔑 verifyVaultIntegrity() + decryptBuffer() + DNA Check"]
+        U -->|Sì| V["🔑 verifyVaultIntegrity() + decryptBuffer() + DNA Check & Bonifica"]
         V -->|Successo| W["🔓 Rilascia Response Decrittata (Bunker-Decrypted)"]
-        V -->|Errore| X["🚨 Elimina risorsa corrotta + Response 403/404"]
+        V -->|Errore| X["🚨 Elimina risorsa corrotta + Response 403/404/500 o ErrorPage"]
         U -->|No| Y["📦 Verifica X-PWA-Hash (Caveau sbloccato) o isValidBlob (Caveau bloccato)"]
         Y -->|Valido| Y_OK["✅ Rilascia Cache Magazzino"]
         Y -->|Manomesso / Corrotto| X
         
         T -->|No| Z["🛸 Tentativo Ricerca Variante Alt (.webp, .jpg, .png, ecc.)"]
-        Z -->|Trovata| Z_CHK["🧬 Verifica Hash / isValidBlob Variante"]
+        Z -->|Trovata| Z_CHK["🧬 Verifica Hash / isValidBlob Variante + Bonifica"]
         Z_CHK -->|Valida| AA["📥 Eroga Risorsa Variante"]
         Z_CHK -->|Manomessa / Corrotta| Z
         Z -->|Non Trovata| AB["🖼️ Controllo Tipo (Immagine o HTML)"]
