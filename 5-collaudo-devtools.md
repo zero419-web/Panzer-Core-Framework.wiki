@@ -1,4 +1,4 @@
-![LOGO](https://img.shields.io/badge/Capitolo_:-Technico-af0000)
+![LOGO](https://img.shields.io/badge/Capitolo_:-Tecnico-af0000)
 
 # 🔥 Capitolo 4 : La Prova del Battesimo di Fuoco <br> ( Debug & Log 🐞📊 )
 
