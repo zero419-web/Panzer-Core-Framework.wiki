@@ -1,4 +1,4 @@
-![LOGO](https://img.shields.io/badge/Capitolo_:-Technico-af0000)
+![LOGO](https://img.shields.io/badge/Capitolo_:-Tecnico_--_PoC-af0000)
 
 ![UEFI Firmware](https://img.shields.io/badge/Firmware-UEFI-005A9C?logo=uefi&logoColor=white)
 ![C Language](https://img.shields.io/badge/Language-00599E?logo=c&logoColor=white)
@@ -10,7 +10,7 @@
 > 🌀🧪 **Questo Capitolo:     
 e Pensato Ad Uso Militare**
 > 
-> 🔃 **Last Update :** `v1.3`
+> 🔃 **Last Update :** `v1.4`
 > 
 >    - **📌 è un Concept Architetturale di Sicurezza 🔐** ( *PoC* ).
 >
