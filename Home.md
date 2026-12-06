@@ -4,7 +4,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v3.1.5`
+>   - **📚 Wiki:** `v3.1.4`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
 Applica la filosofia:        
@@ -167,7 +167,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 </details>
 
 <details>
-<summary><b>🔢 Indice Sequenziale Completo ( Capitoli 0–11 & Approfondimenti )</b></summary>
+<summary><b>🔢 Indice Sequenziale Completo ( Capitoli <i>0–11</i> )</b></summary>
 <br>
 
 👉 📊 **[Capitolo 0 : Scheda di Adozione e Metriche di Resilienza Tecnica](0-Metriche-di-Resilienza)**
