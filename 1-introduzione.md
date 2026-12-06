@@ -1,6 +1,6 @@
 ![LOGO](https://img.shields.io/badge/Capitolo_:-Legislativo-1f4e79)
 
-# 📄 Capitolo 1 : <br> Introduzione al 🪖 Core Panzer v7.9.53+
+# 📄 Capitolo 1 : <br> Introduzione al 🪖 Core Panzer v7.x+
 
 > [!NOTE]
 > 📚🏛️ **Documenti Semplificati** <br> **( RTD / Dipendenti PA ) :**
@@ -13,7 +13,7 @@
 
 - ⚙️🌐 La stragrande maggioranza delle applicazioni web della **Pubblica Amministrazione** fallisce o restituisce errori bloccanti non appena la connessione internet dell'ufficio subisce un micro-taglio, un rallentamento o fenomeni di captive portal ( 🤥 *Lie-Fi* ). 
 
-- ⚙️🪖 Il Core **Panzer v7.9.53+** ( *supportato da SDK v2.3.9.0, App v2.4.4.0 e Sandbox Viewer v1.0.3.0* ), nasce per dimostrare che è possibile programmare interfacce pubbliche resilienti che **non crashano mai 🚫💥**, spostando il baricentro dell'applicazione e delle routine di sicurezza direttamente sul client ( *edge computing* ), azzerando il debito tecnologico e blindando l'integrità del dato contro ogni profilo di minaccia.
+- ⚙️🪖 Il framework **Panzer v7.x+** ( *con Service Worker `v7.9.57+`, SDK / VaultManager, App e Visore Sandbox isolato con `PDF.js 6.2.108` confinato nell'`iframe`* ), nasce per dimostrare che è possibile programmare interfacce pubbliche resilienti che **non crashano mai 🚫💥**, spostando il baricentro dell'applicazione e delle routine di sicurezza direttamente sul client ( *edge computing* ), azzerando il debito tecnologico e blindando l'integrità del dato contro ogni profilo di minaccia.
 
 ---
 ## 💡 PWA e Service Worker, Spiegati in Parole Semplici :
@@ -27,12 +27,12 @@
 
 <details>
 <summary><b>🔹 ⚙️🚷 Cos'è il Service Worker ( SW ) e l'Erogazione Polimorfa 🎭 :</b></summary>
-<br>È un "operatore invisibile" che lavora in background nel browser del dipendente, agendo come un vero e proprio Proxy di rete isolato. Dalla versione <b>🪖 Panzer v7.9.53+</b>, questo assistente esegue un'<b>Erogazione Polimorfa 🎭</b> basata su profili hardware : misura istante per istante la qualità della connessione, commuta istantaneamente sul cassetto blindato locale (<b>Stale-While-Revalidate</b>) in caso di degrado e applica il protocollo di sicurezza <b>"🕳️ Black-Hole"</b> per la sterilizzazione forense di ogni eccezione operativa.
+<br>È un "operatore invisibile" che lavora in background nel browser del dipendente, agendo come un vero e proprio Proxy di rete isolato. Con il framework <b>🪖 Panzer v7.x+</b>, questo assistente esegue un'<b>Erogazione Polimorfa 🎭</b> basata su profili hardware (con filtro online selettivo a caveau chiuso): misura istante per istante la qualità della connessione, commuta istantaneamente sul cassetto blindato locale (<b>Stale-While-Revalidate</b>) in caso di degrado e applica il protocollo di sicurezza <b>"🕳️ Black-Hole"</b> per la sterilizzazione forense di ogni eccezione operativa.
 </details>
 
 <details>
 <summary><b>🔹 🔬🧬 Cos'è la SW Forensics, il DNA Check e l'Integrità del Magazzino :</b></summary>
-<br>È il sistema di controllo interno del Service-Worker che analizza scientificamente ogni file ricevuto dalla rete prima di memorizzarlo o mostrarlo all'utente. <br> Come un reparto di scientifica digitale, ne verifica la dimensione minima (con sbarramenti estesi fino a 50MB) e la firma binaria reale ( <i>Magic Numbers Hex</i> ), associando inoltre alle risorse del Magazzino locale (<code>userCache</code>) un'impronta d'integrità vincolata a contesto e salt (<code>X-PWA-Hash</code>). <br> Se un file è corrotto, tronco o alterato da reti 🛜 Wi-Fi pubbliche difettose, il Service-Worker lo blocca d'ufficio per impedire il malfunzionamento dell'interfaccia, consentendo comunque la consultazione protetta dei documenti tramite il <b>Visore Sandbox isolato</b> (<code>js/sandbox_viewer.js</code>).
+<br>È il sistema di controllo interno del Service-Worker che analizza scientificamente ogni file ricevuto dalla rete prima di memorizzarlo o mostrarlo all'utente. <br> Come un reparto di scientifica digitale, ne verifica la dimensione minima (con sbarramenti estesi fino a 50MB) e la firma binaria reale ( <i>Magic Numbers Hex</i> ), associando inoltre alle risorse del Magazzino locale (<code>userCache</code>) un'impronta d'integrità vincolata a contesto e salt (<code>X-PWA-Hash</code>). <br> Se un file è corrotto, tronco o alterato da reti 🛜 Wi-Fi pubbliche difettose, il Service-Worker lo blocca d'ufficio per impedire il malfunzionamento dell'interfaccia, consentendo comunque la consultazione protetta dei documenti tramite il <b>Visore Sandbox isolato</b> con <b>PDF.js</b> confinato nell'<code>iframe</code>.
 </details>
 
 ***
@@ -46,9 +46,9 @@
 
 <details>
 <summary><b>🔹 🛡️🔐 Massimi Standard di Sicurezza dei Dati ( CAD ) :</b></summary>
-<br>In linea con i requisiti del Codice dell'Amministrazione Digitale, l'architettura integra il meccanismo di <b>🔑 Key Wrapping (PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)</b> e la persistenza di sessione con TTL (<code>sessionKeyStore</code>, 10 minuti): la Master Key non è solo non esportabile in RAM, ma viene cifrata a riposo su IndexedDB tramite un pacchetto protetto (<code>wrapped_master_key</code>) derivato dai byte del PIN dell'operatore (100.000 iterazioni PBKDF2, SHA-256) e tramite credenziale Passkey (<code>prf_wrapped_master_key</code> derivato via HKDF-SHA256 con dominio <code>PANZER_WEBAUTHN_PRF_KEK_V1</code> e salt casuale). I flussi di sessione, il controllo all'avvio/refresh, il timer di inattività a 10 minuti e i fallback multilivello sono gestiti dal modulo <i>PanzerVaultManager</i> (<code>SDK v2.3.9.0</code> / <code>APP v2.4.4.0</code>). Al termine di ogni elaborazione e nella gestione della sessione, i buffer binari e i byte grezzi vengono bonificati forzatamente ( <code>Uint8Array.fill(0)</code> ) per azzerare il rischio di ispezione della memoria, affiancando la consultazione isolata dei file nel <b>Visore Sandbox</b> (<code>js/sandbox_viewer.js</code> <code>v1.0.3.0</code>) con bonifica DOM nativa senza <code>innerHTML</code>.
+<br>In linea con i requisiti del Codice dell'Amministrazione Digitale, l'architettura integra il meccanismo di <b>🔑 Key Wrapping (PBKDF2 + WebAuthn PRF / HKDF-SHA256 + AES-GCM)</b> e la persistenza di sessione con TTL (<code>sessionKeyStore</code>, 10 minuti): sul Service Worker la Master Key non è solo non esportabile in RAM, ma viene cifrata a riposo su IndexedDB tramite un pacchetto protetto (<code>wrapped_master_key</code>) derivato dai byte del PIN dell'operatore (<code>900.000</code> iterazioni PBKDF2 con fallback <code>100.000</code>, <code>SHA-256</code>) e tramite credenziale Passkey (<code>prf_wrapped_master_key</code> derivato via HKDF-SHA256 e salt casuale). Lato client, i flussi di sessione, il controllo all'avvio/refresh, il blocco in background a 60s, gli avvisi dedicati di chiusura Caveau e inattività del visore, il timer di inattività e i fallback multilivello sono gestiti dal modulo <i>PanzerVaultManager</i>. Al termine di ogni elaborazione e nella gestione della sessione, i buffer binari e i byte grezzi vengono bonificati forzatamente ( <code>Uint8Array.fill(0)</code> ) con slicing esatto delle viste per azzerare il rischio di ispezione della memoria, affiancando la consultazione isolata dei file nel <b>Visore Sandbox</b> con bonifica DOM nativa senza <code>innerHTML</code>.
 <br>
-<b>NOVITÀ 🪖 v7.6+ / v7.9.x+ :</b> Il sistema adotta il protocollo di sterilizzazione degli errori ( 🕳️ Black-Hole ), che annulla l'esposizione di stack trace, impedendo attacchi di <i>🏴‍☠️ side-channel profiling</i>, affianca il DNA Check anche sul plaintext decifrato estratto dal Bunker, sigilla le risorse non cifrate del Magazzino (<code>userCache</code>) con impronta <code>X-PWA-Hash</code> legata a contesto e salt e allinea lo stato di blocco del caveau tra Service Worker e client.
+<b>NOVITÀ 🪖 v7.6+ / v7.x+ :</b> Il sistema adotta il protocollo di sterilizzazione degli errori ( 🕳️ Black-Hole ), che annulla l'esposizione di stack trace, impedendo attacchi di <i>🏴‍☠️ side-channel profiling</i>, affianca il DNA Check anche sul plaintext decifrato estratto dal Bunker, sigilla le risorse non cifrate del Magazzino (<code>userCache</code>) con impronta <code>X-PWA-Hash</code> legata a contesto e salt, applica il filtro online selettivo a caveau chiuso e allinea lo stato di blocco del caveau tra Service Worker e client.
 </details>
 
 <details>
