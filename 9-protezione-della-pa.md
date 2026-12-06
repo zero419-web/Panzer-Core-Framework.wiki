@@ -9,13 +9,13 @@
 >      
 > - Di **Elevato livello prestazionale** conforme agli Standard **Istituzionali e Difensivi** 🪖🎖️
 >
-> * 🧼💻 **REQ-01 ( Bonifica RAM 🧽 & DNA Check Plaintext ) :** Azzeramento perentorio e verificabile della memoria volatile post-transazione, nullificazione riferimenti stringa e verifica d'integrità del plaintext decifrato estratto dal Bunker.
+> * 🧼💻 **REQ-01 ( Bonifica RAM 🧽 & Integrità Plaintext ) :** Bonifica verificabile dei buffer sensibili in memoria volatile compatibilmente con il runtime utilizzato e validazione dell'integrità e del formato dei dati decifrati prima del rendering in un contesto isolato (sandbox).
 >
-> * 🚨🛡️ **REQ-02 ( 🐤 Canarino Crittografico, Key Wrapping & Session TTL ) :** Sistemi attivi di monitoraggio anti-manomissione sulla Master Key (`wrapped_master_key` PBKDF2 `900.000` iterazioni con fallback `100.000` + `prf_wrapped_master_key` WebAuthn PRF / `HKDF-SHA256`), persistenza di sessione con TTL (`sessionKeyStore` a 10 min) e bonifica controllata del buffer.
+> * 🚨🛡️ **REQ-02 ( Integrità Crittografica, Key Wrapping & Session TTL ) :** Cifratura a riposo (es. AES-GCM 256-bit) con derivazione chiavi resistente al brute-force conforme a OWASP/NIST SP 800-132 (es. PBKDF2-SHA256 ≥ 600.000 iterazioni o Argon2id) e/o autenticazione hardware phishing-resistant (es. WebAuthn PRF / FIDO2), blocco automatico in background (es. ≤ 60s), gestione del ciclo di vita della sessione con TTL e bonifica/wipe locale in caso di manomissione o ripetuti tentativi falliti.
 >
-> * 📶🌀 **REQ-03 ( Resilienza, Hardening IPC & Telemetria 📵📊 ) :** Presa in carico offline d'ufficio, filtro online selettivo a caveau chiuso (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), validazione rigorosa degli ingressi IPC (`validateAndSanitizeAssetPath`, `universalScanner`, tetto `MAX_ALLOWED_ASSETS = 500`), salvataggio sicuro dei log, telemetria asincrona zero-impact e chunking parallelo vincolato deterministicamente alle tolleranze hardware.
+> * 📶🌀 **REQ-03 ( Resilienza, Hardening IPC & Telemetria 📵📊 ) :** Operatività offline-first, verifica reale della connettività, protezione dall'alterazione della cache, validazione rigorosa degli input IPC (anti-SSRF e anti-path traversal), chunking deterministico calibrato sulle tolleranze di sistema e telemetria asincrona non bloccante con coda locale cifrata.
 >
-> * 🌳⚙️ **REQ-04 ( Sovranità Vanilla 🍦 & Immutabilità ) :** Sviluppo nativo ( "Vanilla Code" ) con sigillatura dello stato (`Object.freeze` / `deepFreeze`) per la riduzione strutturale delle dipendenze esterne non necessarie e la prevenzione dei Supply Chain Attacks. ⛓️⛓️‍💥
+> * 🌳⚙️ **REQ-04 ( Governance Supply Chain & Immutabilità ) :** Sigillatura delle configurazioni critiche (`Object.freeze` / `deepFreeze`) e governance della supply chain con obbligo di SBOM, assenza di CVE critiche/alte, validazione preventiva dell'Ente e criterio preferenziale *Zero/Low-Dependency* sul nucleo di sicurezza (senza divieto assoluto di librerie/framework conformi). ⛓️⛓️‍💥
 
 ### 🌀📌 Questo Capitolo :
 
@@ -26,40 +26,40 @@
 
 ## 👨‍⚖️📌 1. Ratio Giuridico-Amministrativa :
 
-- 📖 Ai sensi dell'**Articolo 68 del CAD** (D.Lgs. 82/2005 - Analisi comparativa e riuso), del **D.Lgs. 36/2023** (principi del risultato, dell'accesso al mercato e specifica tecnica equivalente) e in coerenza con i requisiti di sicurezza e resilienza imposti dalla normativa nazionale di recepimento della **Direttiva (UE) 2022/2555 (NIS 2)** e dalle linee guida **ACN / AgID**, l'Ente definisce i requisiti minimi di sicurezza informatica e tutela del dato.    
+- 📖 Ai sensi dell'**Articolo 68 del CAD** (D.Lgs. 82/2005 - Analisi comparativa e riuso), dell'**Articolo 69 del CAD** (Riuso delle soluzioni e software open source), del **D.Lgs. 36/2023** (principi del risultato, dell'accesso al mercato, art. 79 e Allegato II.5 sulle specifiche tecniche equivalenti) e in coerenza con i requisiti di sicurezza e resilienza imposti dalla normativa nazionale di recepimento della **Direttiva (UE) 2022/2555 (NIS 2)** e dalle linee guida **ACN / AgID**, l'Ente definisce i requisiti minimi di sicurezza informatica e tutela del dato.    
 
-- 🏢 **L'affidamento di servizi o forniture software a soggetti terzi non esonera l'Amministrazione dai propri doveri istituzionali e dalle responsabilità civili, amministrative e di trattamento in materia di protezione dei dati personali (Artt. 5, 24, 28 e 32 GDPR; D.Lgs. 196/2003).**     
-Pertanto, il presente capitolo funge da **🚧 Sbarramento Tecnico d'Ufficio 🏛️**: le soluzioni proposte devono garantire livelli di sicurezza, isolabilità, tracciabilità e bonifica dati **almeno equivalenti o superiori** a quelli dell'architettura di riferimento **Panzer v7.x+** (con Service Worker `v7.9.57+`, affiancato da `SDK v2.3.9.3` / `VaultManager v1.2.3`, `APP v2.4.6.0` con `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji, e `Sandbox Viewer v1.0.3.0` con **PDF.js 6.2.108** confinato nell'`iframe`), fatta salva la facoltà dell'operatore di dimostrare l'equivalenza funzionale e di sicurezza ai sensi della normativa vigente in materia di appalti pubblici 🪖
+- 🏢 **L'affidamento di servizi o forniture software a soggetti terzi non esonera l'Amministrazione dai propri doveri istituzionali e dalle responsabilità civili, amministrative e di trattamento in materia di protezione dei dati personali (Artt. 5, 24, 25, 28 e 32 GDPR; D.Lgs. 196/2003).**     
+Pertanto, il presente capitolo funge da **🚧 Sbarramento Tecnico d'Ufficio 🏛️**: le soluzioni proposte devono garantire livelli di sicurezza, isolabilità, tracciabilità e bonifica dati **almeno equivalenti o superiori** rispetto all'architettura open source di riferimento non vincolante in riuso PA **Panzer-Core-Framework** (ai sensi degli artt. 68-69 CAD), assunta esclusivamente come benchmark di comparazione e riscontro di fattibilità tecnica, ferma restando la facoltà dell'operatore economico di offrire soluzioni proprie **equivalenti o superiori** ai sensi dell'art. 79 e dell'Allegato II.5 del D.Lgs. 36/2023 🪖
 
 ---
 
-## 🛠️ 2. Requisiti Tecnici Imperativi ( *Standard Istituzionali e Difensivi* 🎖️ ) :
+## 🛠️ 2. Requisiti Prestazionali di Collaudo ( *Standard Istituzionali e Difensivi* 🎖️ ) :
 
-- 🧑‍💻🧩 Ogni **Software o Modulo** integrativo **sviluppato da terzi per l'Ente** deve soddisfare, a livello di codice sorgente e architettura applicativa, i seguenti **requisiti minimi di sicurezza, integrità e compliance.** La mancata conformità accertata in sede di verifica o esecuzione — salvo comprovata equivalenza tecnica e di sicurezza preventivamente validata dall'Ente — comporta il **mancato superamento della verifica di conformità / esclusione nei casi previsti dalla lex specialis** o, in fase esecutiva, l'attivazione dei rimedi contrattuali previsti dal codice civile e dal D.Lgs. 36/2023, fino alla **risoluzione per grave inadempimento** nei presupposti di legge.
+- 🧑‍💻🧩 Ogni **Software o Modulo** integrativo **sviluppato da terzi per l'Ente** deve soddisfare, a livello di codice sorgente e architettura applicativa, i seguenti **requisiti prestazionali di collaudo, sicurezza, integrità e compliance.** I requisiti `REQ-01`–`REQ-04` operano come **requisiti prestazionali di collaudo**: l'eventuale non conformità riscontrata in sede di verifica o esecuzione — salvo comprovata equivalenza tecnica e di sicurezza preventivamente validata dall'Ente — non determina alcuna esclusione automatica al di fuori delle ipotesi tassative di legge, ma comporta un formale rilievo di non conformità con assegnazione di un **congruo termine per l'adeguamento correttivo (*remediation*)** prima dell'applicazione di penali o altri rimedi contrattuali previsti dal codice civile e dal D.Lgs. 36/2023, fino alla risoluzione per grave inadempimento nei soli casi e presupposti di legge.
 
-### 🧼 REQ-01 : Bonifica della Memoria Volatile & DNA Check Plaintext ( Anti-Scraping 🚫🕵️ )
+### 🧼 REQ-01 : Bonifica della Memoria Volatile & Integrità Plaintext in Sandbox ( Anti-Scraping 🚫🕵️ )
 
-- ⚠️ **Specifica :** È vietato mantenere volontariamente o per omissione tecnica tracce non bonificate di plaintext, credenziali, token, buffer binari o chiavi di cifratura all'interno della memoria volatile accessibile dopo il completamento della transazione o dell'operazione, così come è vietato servire o trattare risorse decifrate senza preventiva verifica d'integrità e formato.
+- ⚠️ **Specifica :** È vietato mantenere volontariamente o per omissione tecnica tracce non bonificate di plaintext, credenziali, token, buffer binari o chiavi di cifratura all'interno della memoria volatile accessibile dopo il completamento della transazione o dell'operazione, così come è vietato servire o trattare risorse decifrate senza preventiva verifica d'integrità e del formato atteso.
 
-- 🚨 **Obbligo contrattuale :** Il fornitore deve implementare procedure verificabili di azzeramento dei buffer in memoria (es. `.fill(0)` su `ArrayBuffer` / `Uint8Array` — incluse le copie `.slice()` e lo slicing esatto delle viste `byteOffset` / `byteLength` — e nullificazione dei riferimenti stringa/buffer temporanei nei blocchi `finally` e `catch` lato client, oppure sovrascrittura con byte nulli `$buffer[$i] = "\0"` lato server) prima del rilascio al Garbage Collector, deve applicare la zeroization anche alla chiusura del visore sandbox (`js/sandbox_viewer.js` `v1.0.3.0` con **PDF.js 6.2.108** confinato nell'`iframe`, rendering DOM senza `innerHTML` tramite `replaceChildren()` e `DocumentFragment`), e deve sottoporre i dati decifrati a controllo d'integrità (`isValidBlob` sul plaintext) prima dell'erogazione.
+- 🚨 **Obbligo prestazionale di collaudo :** Il fornitore deve implementare procedure verificabili di bonifica dei buffer sensibili in memoria volatile compatibilmente con le garanzie e i limiti del runtime utilizzato (es. azzeramento esplicito dei byte nei buffer/array tipizzati, gestione delle viste/copie di memoria e rilascio dei riferimenti nei blocchi `finally` e `catch` lato client, oppure sovrascrittura con byte nulli lato server), applicare la bonifica anche alla chiusura dei componenti di visualizzazione isolati, eseguire il rendering documentale in un contesto isolato (sandbox, es. `iframe` con opportune restrizioni e assenza di sink HTML non sicuri) e sottoporre i dati decifrati a controllo d'integrità e validazione del formato/magic-byte prima del rendering o dell'erogazione.
 
-### 🚨 REQ-02 : Integrità Strutturale via "Canarino Crittografico", Key Wrapping & Session TTL ( 🚫💉 Anti-Tampering )
+### 🚨 REQ-02 : Cifratura a Riposo, Key Wrapping, Anti-Tampering & Session TTL ( 🚫💉 Protezione Chiavi e Sessione )
 
-- ⚠️ **Specifica :** Qualsiasi modulo che tratti dati sensibili o gestisca chiavi crittografiche (Master Key) deve includere un meccanismo proattivo di verifica dell'integrità interna (Canary Value), protezione a riposo tramite wrapping crittografico e gestione rigorosa del ciclo di vita della sessione.
+- ⚠️ **Specifica :** Qualsiasi modulo che tratti dati sensibili o gestisca chiavi crittografiche deve garantire protezione a riposo tramite cifratura robusta e key wrapping, gestione rigorosa del ciclo di vita della sessione con TTL e rilevazione/contenimento di manomissioni a runtime o ripetuti tentativi di accesso non autorizzati.
 
-- 🚨 **Obbligo contrattuale :** Il fornitore deve proteggere la Master Key a riposo su IndexedDB (`PWA_Vault`) mediante wrapping cifrato con PIN (`wrapped_master_key` derivato via `PBKDF2` + `SHA-256` a `900.000` iterazioni configurabili con fallback `100.000`) e/o credenziale Passkey (`prf_wrapped_master_key` derivato via `WebAuthn PRF` + `HKDF-SHA256` con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale, con fallback multilivello lato client), supportando la persistenza cifrata della chiave di sessione con scadenza a 10 minuti (`sessionKeyStore` con TTL per l'ibernazione del Service Worker e bonifica dei byte grezzi `rawBytes`), il blocco automatico in background a 60s, gli avvisi dedicati di chiusura Caveau e inattività del visore (`VIEWER_IDLE_MS`) e il lock automatico su inattività. Qualora vengano rilevate anomalie o tentativi di manomissione a runtime su variabili o record tramite debugger o iniezione di codice, il sistema deve intercettare la discrepanza, bonificare la memoria volatile, eseguire l'emergency wipe del caveau secondo le policy definite e inibire l'invio di dati parziali o compromessi verso il server.
+- 🚨 **Obbligo prestazionale di collaudo :** Il fornitore deve proteggere i dati e le chiavi a riposo tramite cifratura robusta (es. AES-GCM 256-bit) con derivazione chiavi resistente al brute-force conforme a OWASP/NIST SP 800-132 (es. PBKDF2-SHA256 con almeno 600.000 iterazioni o Argon2id) e/o autenticazione hardware phishing-resistant (es. WebAuthn PRF / FIDO2), gestendo la persistenza di sessione con scadenza temporale (TTL) e bonifica dei byte sensibili, attivando il blocco automatico in background (es. entro ≤ 60 secondi) e su inattività operativa (inclusi avvisi/stato di blocco del contenitore cifrato e del visore), ed eseguendo bonifica in memoria e wipe locale sicuro in caso di anomalie/manomissioni rilevate o ripetuti tentativi falliti.
 
-### 📶 REQ-03 : Resilienza di Rete, Hardening IPC, Chunking Deterministico e Autoguarigione della Telemetria ( Anti-Lie-Fi, Anti-SSRF & Asynchronous Logging )
+### 📶 REQ-03 : Resilienza di Rete, Hardening IPC, Chunking Deterministico e Telemetria Asincrona ( Anti-Lie-Fi, Anti-SSRF & Asynchronous Logging )
 
-- ⚠️ **Specifica :** L'applicativo deve gestire in modo deterministico e sicuro le condizioni di connettività degradata, intermittente o assente, senza perdita controllata di integrità, accettazione di percorsi non autorizzati/traversal o blocchi non gestiti. L'attività di tracciamento e l'invio della telemetria non devono degradare indebitamente le prestazioni percepite dall'utente né introdurre blocchi sincroni impropri nel flusso principale o in `event.respondWith`.
+- ⚠️ **Specifica :** L'applicativo deve operare in modalità offline-first e gestire in modo deterministico e sicuro le condizioni di connettività degradata, intermittente o assente, prevenendo alterazioni della cache, percorsi non autorizzati/traversal o blocchi non gestiti. L'attività di tracciamento e l'invio della telemetria non devono degradare indebitamente le prestazioni percepite dall'utente né introdurre blocchi sincroni impropri nel flusso principale o nella gestione delle richieste di rete.
 
-- 🚨 **Obbligo contrattuale :** Il software deve implementare sonde di verifica connettività reale (`checkRealOnline`), filtro online selettivo a caveau chiuso (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), tutela d'integrità su `userCache` tramite impronta vincolata a contesto e salt (`getHash` con `PANZER_USERCACHE_SALT_V1` / `X-PWA-Hash` a Caveau sbloccato con fallback `isValidBlob` a Caveau bloccato e rimozione protetta `try/catch`), validazione rigorosa degli ingressi IPC (controllo `origin`, whitelist comandi, `validateAndSanitizeAssetPath` anti-SSRF e anti-path traversal `../` / `\0`, limite `MAX_ALLOWED_ASSETS = 500` e `universalScanner` con `MAX_NODES_LIMIT = 999` e profondità max 12) e un sistema di accodamento locale cifrato temporaneo. Se il server centrale di telemetria è temporaneamente irraggiungibile, il software deve conservare i log in modo protetto in un archivio locale isolato (es. Cache Storage o database locali dedicati, nel rispetto delle policy di retention e minimizzazione). Lo svuotamento della coda verso il server deve avvenire in modo asincrono (senza impatto bloccante sulle prestazioni) e frazionato in blocchi (chunking) calibrati sulle capacità e tolleranze di sistema, non appena viene rilevata una connettività valida.
+- 🚨 **Obbligo prestazionale di collaudo :** Il software deve garantire l'operatività offline-first con verifica reale della connettività, protezione dall'alterazione della cache (tramite impronte d'integrità/validazione del contenuto e gestione sicura degli errori), validazione rigorosa degli ingressi IPC (verifica dell'origine, whitelist dei comandi, normalizzazione/validazione dei percorsi anti-SSRF e anti-path traversal, limiti dimensionali/strutturali sull'elaborazione degli asset/nodi) e un sistema di telemetria asincrona con coda locale cifrata. Se il server centrale di telemetria è temporaneamente irraggiungibile, il software deve conservare i log in modo protetto in un archivio locale cifrato (nel rispetto dei principi di minimizzazione e retention GDPR), svuotando la coda in modo asincrono e frazionato in blocchi (chunking) calibrati sulle tolleranze di sistema non appena viene ripristinata una connettività reale.
 
-### 🌳 REQ-04 : Sovranità del Codice Nativo, Immutabilità & Isolamento della Telemetria ( No Framework Lock-in, State Freeze & Anti-Supply Chain Attacks )
+### 🌳 REQ-04 : Governance della Supply Chain, Immutabilità & Isolamento della Telemetria ( Supply Chain Security, State Freeze & Criterio Preferenziale Zero/Low-Dependency )
 
-- ⚠️ **Specifica :** Per garantire efficienza cache-first, immutabilità delle configurazioni critiche, manutenibilità nel tempo e riduzione dei rischi legati alla catena di approvvigionamento software (*Supply Chain Vulnerabilities*).
+- ⚠️ **Specifica :** Per garantire integrità delle configurazioni critiche, manutenibilità nel tempo e riduzione strutturale dei rischi legati alla catena di approvvigionamento software (*Supply Chain Vulnerabilities*).
 
-- 🚨 **Obbligo contrattuale :** Il codice core e le funzioni di monitoraggio, tracciamento e telemetria devono essere realizzati in modalità nativa (**🍦 "Vanilla Code" JavaScript nativo**), sigillando le configurazioni e le strutture critiche in memoria (`Object.freeze` / `deepFreeze`). È **vietato l'impiego di framework non richiesti o di librerie/dipendenze esterne non preventivamente validate dal referente tecnico dell'Ente** o di script di tracciamento di terze parti non autorizzati per le funzioni di monitoraggio, al fine di prevenire rischi nella catena di approvvigionamento (*Supply Chain Attacks*).
+- 🚨 **Obbligo prestazionale di collaudo :** Il software deve sigillare le configurazioni e le strutture critiche in memoria (`Object.freeze` / `deepFreeze` o equivalenti meccanismi d'immutabilità del runtime) e applicare una rigorosa **governance della supply chain**: è consentito l'impiego di framework o librerie open source purché attivamente supportati, privi di vulnerabilità note (nessuna CVE critica o alta non mitigata), corredati da **SBOM (Software Bill of Materials)** aggiornato e preventivamente validati dal referente tecnico dell'Ente (con divieto di script di tracciamento non autorizzati e con l'architettura *Zero/Low-Dependency* sul nucleo di sicurezza come criterio preferenziale per l'Ente, non come divieto assoluto).
 
 ---
 
@@ -73,29 +73,29 @@ sequenceDiagram
     participant Ditta as 🏢 Fornitore
     participant Ist as 👨‍💻🏛️ Istruttore (Ente)
     participant Dev as 🧪 Sandbox di Verifica
-    Ditta->>Ist: 📦 Consegna Codice e Applicativo
-    Ist->>Dev: Verifica Wrapping (PIN/PRF), Session TTL, IPC & Heap Snapshot
-    alt Rilevato Plaintext non bonificato / Violazione Wrapping o IPC 🔴
-        Ist->>Ditta: ❌ NON CONFORME (Rilievo REQ-01/02/03)
+    Ditta->>Ist: 📦 Consegna Codice, SBOM e Applicativo
+    Ist->>Dev: Verifica Cifratura/Wrapping, Session TTL, IPC, SBOM & Heap Snapshot
+    alt Rilevato Plaintext non bonificato / Violazione Wrapping, IPC o SBOM 🔴
+        Ist->>Ditta: ❌ NON CONFORME (Rilievo REQ-01/02/03/04 + Remediation)
     else Memoria bonificata e Controlli Attivi 🟢
         Ist->>Dev: Stress-Test Network (Offline/Degraded) & Anti-Tampering
         alt Crash, Bypass o anomalia gestione dati 🔴
-            Ist->>Ditta: ❌ NON CONFORME (Rilievo REQ-02/03/04)
-        else Coda e Caveau gestiti correttamente 🟢
+            Ist->>Ditta: ❌ NON CONFORME (Rilievo REQ-02/03/04 + Remediation)
+        else Coda cifrata e Contenitore dati gestiti correttamente 🟢
             Ist-->>Ditta: ✔️ VERIFICA SUPERATA
         end
     end
 ```
 
-## ⚖️ Clausola di Verifica e Ripartizione degli Oneri :
+## ⚖️ Clausola di Verifica, Remediation e Ripartizione degli Oneri :
 
-- 👨🚚 L'**operatore economico affidatario** è tenuto a fornire evidenza documentale e tecnica della conformità dei propri sviluppi ai requisiti del capitolato. **Qualora 🧑‍💻🏛️ il referente tecnico dell'Ente rilevi mediante ispezione in ambiente di collaudo (analisi Heap Snapshot, IndexedDB `PWA_Vault`, canali IPC o registri di diagnostica) una non conformità** rispetto ai requisiti stabiliti, l'appaltatore non potrà limitarsi ad addurre genericamente i vincoli del proprio framework senza comprovare un'equivalenza tecnica effettiva e sicura, costituendo **l'architettura nativa di riferimento (framework Panzer v7.x+ / Service Worker `v7.9.57+` / SDK `v2.3.9.3` / VaultManager `v1.2.3` / App `v2.4.6.0` / Visore `v1.0.3.0` 🪖) un riscontro concreto di fattibilità tecnica** del modello descritto.
+- 👨🚚 L'**operatore economico affidatario** è tenuto a fornire evidenza documentale e tecnica (inclusa la **SBOM** e la documentazione di sicurezza/equivalenza) della conformità dei propri sviluppi ai requisiti prestazionali del capitolato. **Qualora 🧑‍💻🏛️ il referente tecnico dell'Ente rilevi mediante ispezione in ambiente di collaudo (analisi Heap Snapshot, archivi locali cifrati, canali IPC, dipendenze/SBOM o registri di diagnostica) una non conformità** rispetto ai requisiti prestazionali `REQ-01`–`REQ-04`, l'appaltatore non potrà limitarsi ad addurre genericamente i vincoli del proprio framework senza comprovare un'equivalenza tecnica effettiva e sicura. L'Ente assegnerà un termine congruo per la *remediation* correttiva prima di applicare eventuali penali o rimedi contrattuali; l'architettura open source di riferimento **Panzer-Core-Framework** (in riuso ai sensi degli artt. 68-69 CAD) costituisce un riscontro concreto di fattibilità tecnica del modello, ferma restando l'ammissibilità di soluzioni equivalenti o superiori ai sensi dell'art. 79 e dell'Allegato II.5 del D.Lgs. 36/2023 🪖
 
 ## 📑 4. Formula di Sbarramento Amministrativo ( Inclusione nei Bandi ) :
 
 - 🏛️ L'Amministrazione può inserire nei documenti di gara e nel capitolato tecnico la seguente clausola tipo (adattandola ai riferimenti specifici della procedura):
 
-   - ⛽⚙️ "Le prestazioni oggetto del presente affidamento dovranno garantire requisiti di sicurezza, integrità dei dati e resilienza **almeno equivalenti** agli standard adottati dal **framework di riferimento Panzer v7.x+ (Service Worker `v7.9.57+` / SDK `v2.3.9.3` / VaultManager `v1.2.3` / App `v2.4.6.0` / Visore `v1.0.3.0`)** — inclusi protezione/wrapping delle chiavi (`PBKDF2` / `WebAuthn PRF`), gestione del ciclo di vita della sessione con TTL e controllo d'integrità del plaintext, validazione rigorosa degli ingressi IPC, gestione resiliente della rete e bonifica della memoria volatile 🧼 — ovvero soddisfare i medesimi requisiti funzionali e di sicurezza mediante soluzioni equivalenti comprovate ai sensi dell'Allegato II.5 del D.Lgs. 36/2023. Non sono ammesse soluzioni che compromettano la sovranità sui dati, l'interoperabilità o i principi di *Privacy by Design* e *Security by Design* dell'Amministrazione (Artt. 25 e 32 GDPR). Gli oneri di verifica tecnica e dimostrazione di conformità sono regolati dal capitolato e dalla normativa vigente."
+   - ⛽⚙️ "Le prestazioni oggetto del presente affidamento dovranno garantire requisiti prestazionali di sicurezza, integrità dei dati, governance della supply chain e resilienza **almeno equivalenti** agli standard adottati dall'architettura open source di riferimento non vincolante in riuso **Panzer-Core-Framework** (artt. 68-69 CAD) — inclusi cifratura a riposo e protezione/wrapping delle chiavi, gestione del ciclo di vita della sessione con TTL, controllo d'integrità dei dati decifrati in sandbox, validazione rigorosa degli ingressi IPC, gestione resiliente della rete con telemetria asincrona e coda cifrata, bonifica della memoria volatile 🧼 e fornitura di SBOM senza vulnerabilità critiche/alte non mitigate — ovvero soddisfare i medesimi requisiti funzionali e di sicurezza mediante soluzioni equivalenti comprovate ai sensi dell'art. 79 e dell'Allegato II.5 del D.Lgs. 36/2023 (ferma restando la preferenza per architetture *Zero/Low-Dependency* sul nucleo di sicurezza, senza esclusione automatica di framework/librerie conformi e validate). Eventuali non conformità riscontrate in collaudo sono soggette a *remediation* nei termini assegnati dall'Ente prima dell'applicazione di penali o rimedi contrattuali, nel rispetto dei principi di *Privacy by Design* e *Security by Design* (Artt. 25 e 32 GDPR)."
 
 ---
 
@@ -115,10 +115,13 @@ sequenceDiagram
 <summary><b>⚙️🧑‍💻 Logica di inibizione e trasmissione ( es. Override: js codex ) per Software e Service Worker PA ( Vanilla JavaScript ):</b></summary>
 <br>
 
+> [!NOTE]
+> **Pseudocodice illustrativo non vincolante:** lo snippet seguente è un esempio architetturale dimostrativo a scopo illustrativo/didattico e non costituisce specifica esecutiva vincolante; l'implementazione definitiva deve essere adattata all'architettura dell'Ente e validata in collaudo.
+
 ```javascript
 /**
  * @function eseguiOverrideCanaliPA
- * @description ⚙️🔨🏛️ Modello di riferimento istituzionale per la disattivazione dei canali 
+ * @description ⚙️🔨🏛️ Modello illustrativo di riferimento per la disattivazione dei canali 
  * di output standard sui DevTools del browser e reindirizzamento dei flussi critici.
  * Assicura che l'applicazione in ambiente di produzione non esponga dati di transito in locale.
  */
@@ -172,7 +175,7 @@ function eseguiOverrideCanaliPA() {
 /**
  * @function spedisciLogCentralePA
  * @description 🏛️📊 Infrastruttura di trasmissione asincrona dei dati di audit.
- * Configurazione di riferimento obbligatoria per l'Ente o l'Appaltatore per garantire 
+ * Esempio illustrativo di riferimento per l'Ente o l'Appaltatore per garantire 
  * l'immutabilità dei registri su server di monitoraggio centralizzato.
  * @param {Object} logPayload - Contenitore strutturato dei metadati dell'evento.
  * @param {Object} syncAbortController - Integrazione segnali di abort per gestione profili rete degradati e sincronizzazione thread.
@@ -197,8 +200,10 @@ async function spedisciLogCentralePA(logPayload, syncAbortController = null) {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "X-PA-Audit-Origin": "Bunker-Engine-Panzer",
-                "X-PA-Security-Token": "SECURE_AUDIT_SIGNATURE_HERE"
+                "X-PA-Audit-Origin": "PA-ZeroTrust-Client",
+                // OBBLIGATORIO: Sostituire in produzione con autenticazione dinamica (token effimero, HMAC o mTLS)
+            "X-PA-Security-Token":"<DYNAMIC_AUTH_TOKEN>"
+
             },
             body: JSON.stringify(logPayload),
             signal: fetchSignal
@@ -278,4 +283,4 @@ if (isOnline) {
 
 👉 🚀☢️ **[Capitolo 9:<br>La Difesa Oltre il Confine 🛰️](PoC-oltre-il-confine)**
  - 🌀🧪 Concept: Sistema di difesa attiva progettato per operare in modalità *Out-of-Sandbox* 🔝🫙 per la **salvaguardia dell'integrità del framework:**   
-**Panzer v7.x+ 🪖**
+**Panzer-Core-Framework 🪖**
