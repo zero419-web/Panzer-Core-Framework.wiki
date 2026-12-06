@@ -2,7 +2,7 @@
 
 # ⚙️ Capitolo 2 : Architettura e Funzionamento <br> ( 🧐 Sotto il cofano )
 
-- Il funzionamento del Motore <br>🪖 *Panzer v7.9.55+* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sull'integrità di `userCache` tramite impronta vincolata a contesto/salt (`getHash` + `X-PWA-Hash` con fallback forense `isValidBlob` a Caveau bloccato), sulla persistenza di sessione con TTL e bonifica dei byte grezzi (`sessionKeyStore`), sulla bonifica RAM garantita nei blocchi `finally` con slicing esatto delle viste (`byteOffset` / `byteLength`), sull'hardening del Cache Hit Layer e del Critical Fallback Block, e sul meccanismo di **Key Wrapping (PBKDF2 + WebAuthn PRF con fallback multilivello / HKDF-SHA256 + AES-GCM)** progettato per garantire la massima tolleranza ai guasti e protezione dei dati della PA.
+- Il funzionamento del Motore <br>🪖 *Panzer v7.9.57+* si basa sull'**Isolamento dei Flussi**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete, sul filtro online selettivo a caveau chiuso (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sull'integrità di `userCache` tramite impronta vincolata a contesto/salt (`getHash` con `PANZER_USERCACHE_SALT_V1` + `X-PWA-Hash` con fallback forense `isValidBlob` a Caveau bloccato), sulla persistenza di sessione con TTL e bonifica dei byte grezzi (`sessionKeyStore`), sulla bonifica RAM garantita nei blocchi `finally` con slicing esatto delle viste (`byteOffset` / `byteLength`), sull'hardening del Cache Hit Layer (`204`/`304`, `response.bodyUsed` in `injectSecurityHeaders`) e del Critical Fallback Block, e sul meccanismo di **Key Wrapping (PBKDF2 `900.000` iterazioni con fallback `100.000` + WebAuthn PRF con fallback multilivello / HKDF-SHA256 + AES-GCM)** progettato per garantire la massima tolleranza ai guasti e protezione dei dati della PA.
 
 > [!NOTE]
 > 🔀🎭 Il **Regolatore di Flusso Polimorfo** si attiva a ogni singola richiesta dell'utente tramite la routine `assegnaFlussoPolimorfo`, decidendo in tempo reale se instradare la richiesta via `Network-First` o `Stale-While-Revalidate` ( **SWR** ) in base ai *profili hardware* estratti da `getNetworkProfile`.
@@ -16,7 +16,7 @@
 
 ## ⚖️ Analisi Comparativa: 
 - Standard Minimi di Sicurezza
-  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.55+
+  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.57+
 
 
 ```mermaid
@@ -45,8 +45,8 @@ graph LR
     PA --> PA_TELE[📊 Telemetria e Log]:::pa
     PA_TELE --> PA_TELE_VULN[💬 Log di debug dispersi e attivi in produzione<br>Briciole di pane informative per reverse engineering]:::pa
 
-    %% Ramo Architettura Panzer v7.9.55+
-    ROOT --> PZ[🪖 Motore Panzer v7.9.55+<br>Architettura Zero-Trust Resiliente]:::panzer
+    %% Ramo Architettura Panzer v7.9.57+
+    ROOT --> PZ[🪖 Motore Panzer v7.9.57+<br>Architettura Zero-Trust Resiliente]:::panzer
     
     PZ --> PZ_MEM[🧠 Gestione Memoria Volatile]:::panzer
     PZ_MEM --> PZ_MEM_SEC[🔐 <b>Key Wrapping & Session TTL:</b> Master Key protetta a riposo<br>tramite PBKDF2 / WebAuthn PRF + AES-GCM, sessionKeyStore, slicing viste & purga in finally ☢️]:::panzer
@@ -165,7 +165,7 @@ graph TD
 
 ## 🔍 Validazione Strict via SW Forensics ( `isValidBlob` & `getHash` ) :
 
-- ⚔️ Per sventare attacchi di *🍄 Cache Poisoning*, iniezioni di vettori malevoli o corruzioni dei flussi telematici, ogni risorsa binaria viene intercettata e sottoposta a una validazione sequenziale e rigorosa ( *Strict DNA Check* 🧬 ) su tre scomparti stagni prima dell'ammissione nel Bunker o nel Magazzino, affiancata dalla verifica d'impronta `getHash` (`X-PWA-Hash`) per `userCache` e dall'iniezione sicura degli header HTTP difensivi (`injectSecurityHeaders`, con gestione esplicita delle risposte vuote `204`/`304` e guardia su `bodyUsed`):
+- ⚔️ Per sventare attacchi di *🍄 Cache Poisoning*, iniezioni di vettori malevoli o corruzioni dei flussi telematici, ogni risorsa binaria viene intercettata e sottoposta a una validazione sequenziale e rigorosa ( *Strict DNA Check* 🧬 ) su tre scomparti stagni prima dell'ammissione nel Bunker o nel Magazzino, affiancata dalla verifica d'impronta `getHash` (`X-PWA-Hash`) per `userCache` e dall'iniezione sicura degli header HTTP difensivi (`injectSecurityHeaders`, con gestione esplicita delle risposte vuote `204`/`304` e guardia su `response.bodyUsed`):
 
 <details>
 <summary><b>🔹 ⚖️📐 Controllo Dimensionale e Tolleranza :</b></summary>
@@ -270,19 +270,20 @@ graph LR
 > [!IMPORTANT]
 > ➡️ **Sicurezza Volatile in RAM, Key Wrapping & Session TTL :**
 >
-> - 🔑 La **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** con iterazioni modificabile dal CONFIG `PBKDF2_PIN_Interations` con fallback di 100.000, SHA-256) e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale, con catena di fallback multilivello su authenticator esterni e PIN), con slicing esatto delle viste (`byteOffset` / `byteLength`) e bonifica sistematica in `finally` (`.fill(0)`), affiancata dal `sessionKeyStore` con TTL a 10 minuti e bonifica esplicita dei `rawBytes` (`fill(0)`) per la continuità durante l'ibernazione del Service Worker. Il modulo `PanzerVaultManager` (`SDK v2.3.9.0` / `APP v2.4.4.0`) gestisce il controllo di stato all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`), il blocco automatico in background dopo 60 secondi su desktop e Chrome mobile (`visibilitychange`, `pageshow`, `focus` con timestamp persistente) e la guardia *single-flight* (`_promptUnlockIfLocked`) che previene doppi prompt PIN/Passkey offline o al rientro dal background.
-> - 🔒👁️ **Visore Isolato Sandbox (`js/sandbox_viewer.js` v1.0.3.0):** Rendering protetto in `iframe` (`sandbox="allow-scripts"`) senza script inline e senza `innerHTML` (uso esclusivo di `replaceChildren()` e `DocumentFragment`), con handshake su `nonce`, trasferimento tramite `ArrayBuffer` e zeroization della RAM (`Uint8Array.fill(0)`) alla chiusura.
+> - 🔑 Sul `ServiceWorker.js` (`v7.9.57+`), la **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** `900.000` iterazioni con fallback `100.000`, `SHA-256`) e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale), con slicing esatto delle viste (`byteOffset` / `byteLength`), bonifica sistematica in `finally` (`.fill(0)`), filtro online a caveau chiuso (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), pagina di sblocco HTML con nonce CSP (`generateUnlockPage`) e `sessionKeyStore` con TTL a 10 minuti e bonifica esplicita dei `rawBytes` (`fill(0)`) per la continuità durante l'ibernazione del Service Worker.
+> - 🔏 Lato client (`SDK v2.3.9.3` / `VaultManager v1.2.3` & `APP v2.4.5.0`), `PanzerVaultManager` gestisce il controllo di stato all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`), il blocco automatico in background dopo 60 secondi su desktop e Chrome mobile (`visibilitychange`, `pageshow`, `focus` con timestamp persistente), gli avvisi dedicati di chiusura Caveau e inattività del visore (`VIEWER_IDLE_MS`), la guardia *single-flight* (`_promptUnlockIfLocked`) che previene doppi prompt PIN/Passkey offline o al rientro dal background e la catena di fallback WebAuthn PRF (`platform` -> esterno `USB/NFC/QR` -> PIN).
+> - 🔒👁️ **Visore Isolato Sandbox (`js/sandbox_viewer.js` v1.0.3.0):** Rendering protetto in `iframe` (`sandbox="allow-scripts"`) con **PDF.js 6.2.108** confinato nell'`iframe` (senza eseguire il parser PDF in `app.js`), senza script inline e senza `innerHTML` (uso esclusivo di `replaceChildren()` e `DocumentFragment`), con handshake su `nonce`, trasferimento tramite `ArrayBuffer` e zeroization della RAM (`Uint8Array.fill(0)`) alla chiusura.
 > - 🕳️ **Protocollo Black-Hole :** Ogni anomalia runtime viene catturata tramite `createCleanError`, sterilizzando gli stack trace per prevenire reverse engineering e restituendo risposte HTTP coerenti (`403` / `404` / `500` / `generateErrorPage`) o `503` con corpo `null` su richieste `HEAD` nel Critical Fallback Block (con `await CoreAssets_Destroy_Caches()` su risorsa critica non recuperabile a rete attiva).
 > - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣: I buffer temporanei di transito, sessione, test canarino e cifratura (`encryptBlob`, `decryptBuffer`, `getStoredKey`, `getHash`, `sessionKeyStore` e Cache Hit Layer / varianti / placeholder) vengono sovrascritti forzatamente tramite `.fill(0)` 🧹 dopo la creazione dei relativi `Blob`/`Response` (Anti-Memory Inspection).
 
 <details>
-<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.55+`)</b></summary>
+<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.57+`)</b></summary>
 <br>Area protetta per i file core e d'infrastruttura. Le risorse subiscono cifratura simmetrica AES-GCM a 256 bit. In lettura offline, il Service Worker decifra al volo, esegue il DNA Check sul plaintext, bonifica la RAM e serve il file con header personalizzati.
 </details>
 
 <details>
-<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.55+`)</b></summary>
-<br>Area sussidiaria per risorse utente dinamiche, vincolate al Time-To-Live (TTL) di 7 giorni (`CONFIG.userCacheTTL`), marcate con impronta `X-PWA-Hash` vincolata a contesto/salt in scrittura e verificate in lettura/varianti a Caveau sbloccato con fallback a `isValidBlob` a Caveau bloccato.
+<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.57+`)</b></summary>
+<br>Area sussidiaria per risorse utente dinamiche, vincolate al Time-To-Live (TTL) di 7 giorni (`CONFIG.userCacheTTL`), marcate con impronta `X-PWA-Hash` (`PANZER_USERCACHE_SALT_V1`) vincolata a contesto/salt in scrittura e verificate in lettura/varianti a Caveau sbloccato con fallback a `isValidBlob` a Caveau bloccato.
 </details>
 
 ***
@@ -299,7 +300,7 @@ Il motore implementa una logica di tolleranza ai guasti di tipo distruttivo-rige
 </details>
 
 ***
-## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.55+)
+## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.57+)
 
 ```mermaid
 graph TD
