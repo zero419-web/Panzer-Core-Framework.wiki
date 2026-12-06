@@ -43,7 +43,8 @@
 <sub><br>**🌐🚀 Concept :** Manifesto tecnologico e linee guida d'architettura per l'**Iper Cloud PA 🌩️**</sub>
 
 * 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
-<sub><br>**🌀🪖 Advanced Military UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...**</sub>
+<sub><br>**🌀🪖 Reference Architecture — Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
+**</sub>
 
 
 * 🛡️🪖 **[Capitolo 11 :<br>⚙️🛠️ Dal Hacking alla Difesa](11_Difesa_Mentalita_PurpleTeam)** 
