@@ -4,7 +4,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v3.1.5`
+>   - **📚 Wiki:** `v3.1.6`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
 Applica la filosofia:        
@@ -54,7 +54,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 
 | 📦 Stato del Progetto |
 | :--- |
-| ℹ️ **Stato del Progetto :**<br> 🔹 `( Stable )`<br> &nbsp;&nbsp; 🔹 **Service Worker :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 ⚙️ **CORE:**<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🔹 `🪖 Panzer v7.9.57+`<br> &nbsp;&nbsp; 🔹 **Client SDK, App & Viewer :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🌀 **SDK:** `v2.3.9.3` (`VaultManager v1.2.3`)<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 📊 **APP:** `v2.4.6.0`<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🔒👁️ **Visore:** `v1.0.3.0` (`PDF.js 6.2.108` isolato)<br><br> 🔹 📄 **Licenza :**<br> &nbsp;&nbsp; 🔹 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)<br><br> 🔹 🏛️ **PA Compliance :**<br> &nbsp;&nbsp; 🔹 📜 **AgID / CAD Art.** `68-69`.<br> &nbsp;&nbsp; 🔹 📜 **GDPR Art.** `5 / 25 / 32`.<br><br> 🔹 🔒 **Security :**<br> &nbsp;&nbsp; 🔹 🔐 Zero-Trust<br> &nbsp;&nbsp; 🔹 🔑 AES-GCM 256-bit ( PIN Key Wrapping PBKDF2 `900.000` iterazioni, fallback `100.000` + WebAuthn PRF / HKDF-SHA256 )<br> &nbsp;&nbsp; 🔹 ⏳ Session Key Store con TTL (10 min), filtro online caveau chiuso (`VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), slicing esatto viste e bonifica garantita in `finally` (`fill(0)`)<br> &nbsp;&nbsp; 🔹 🧬🗄️ Integrità `userCache` vincolata a contesto & salt (`PANZER_USERCACHE_SALT_V1` / `X-PWA-Hash`) con fallback `isValidBlob`<br> &nbsp;&nbsp; 🔹 🫙 RAM Isolation 🧹<br> &nbsp;&nbsp; 🔹 🐤 Canary String 💎<br> &nbsp;&nbsp; 🔹 🔬🧬 SW Forensics 🕵️<br> &nbsp;&nbsp; 🔹 🔒👁️ Sandboxed Viewer ( `js/sandbox_viewer.js` )<br> &nbsp;&nbsp; 🔹 ❌⏱️ Anti-Timing Attack<br> &nbsp;&nbsp; 🔹 🚫🕳️🏴‍☠️ Anti-Profiling |
+| ℹ️ **Stato del Progetto :**<br> 🔹 `( Stable )`<br> &nbsp;&nbsp; 🔹 **Service Worker :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 ⚙️ **CORE:**<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🔹 `🪖 Panzer v7.9.57+`<br> &nbsp;&nbsp; 🔹 **Client SDK, App & Viewer :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🌀 **SDK:** `v2.3.9.3` (`VaultManager v1.2.3`)<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 📊 **APP:** `v2.4.6.0`<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🔒👁️ **Visore:** `v1.0.3.0` (`PDF.js 6.2.108` isolato)<br><br> 🔹 📄 **Licenza :**<br> &nbsp;&nbsp; 🔹 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)<br><br> 🔹 🏛️ **PA Compliance :**<br> &nbsp;&nbsp; 🔹 📜 **AgID / CAD Art.** `68-69`.<br> &nbsp;&nbsp; 🔹 📜 **GDPR Art.** `5 / 25 / 32`.<br> &nbsp;&nbsp; 🔹 🛡️ **OWASP MASVS v2 (STORAGE/CRYPTO/RESILIENCE)**.<br> &nbsp;&nbsp; 🔹 🔐 **NIST SP 800-111 / SP 800-175B**.<br><br> 🔹 🔒 **Security :**<br> &nbsp;&nbsp; 🔹 🔐 Zero-Trust<br> &nbsp;&nbsp; 🔹 🔑 AES-GCM 256-bit ( PIN Key Wrapping PBKDF2 `900.000` iterazioni, fallback `100.000` + WebAuthn PRF / HKDF-SHA256 )<br> &nbsp;&nbsp; 🔹 ⏳ Session Key Store con TTL (10 min), filtro online caveau chiuso (`VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), slicing esatto viste e bonifica garantita in `finally` (`fill(0)`)<br> &nbsp;&nbsp; 🔹 🧬🗄️ Integrità `userCache` vincolata a contesto & salt (`PANZER_USERCACHE_SALT_V1` / `X-PWA-Hash`) con fallback `isValidBlob`<br> &nbsp;&nbsp; 🔹 🫙 RAM Isolation 🧹<br> &nbsp;&nbsp; 🔹 🐤 Canary String 💎<br> &nbsp;&nbsp; 🔹 🔬🧬 SW Forensics 🕵️<br> &nbsp;&nbsp; 🔹 🔒👁️ Sandboxed Viewer ( `js/sandbox_viewer.js` )<br> &nbsp;&nbsp; 🔹 ❌⏱️ Anti-Timing Attack<br> &nbsp;&nbsp; 🔹 🚫🕳️🏴‍☠️ Anti-Profiling |
 
 </details>
 
@@ -159,7 +159,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
  - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
 
 👉 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
- - 🌀🪖 Advanced Military UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
+ - 🌀🪖 Reference Architecture — Modulo firmware UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
 
 </details>
 <br>
@@ -209,7 +209,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
  - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
 
 👉 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
- - 🌀🪖 Advanced Military UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
+ - 🌀🪖 Reference Architecture — Modulo firmware UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
 
 👉 🛡️🪖 **[Capitolo 11 :<br>⚙️🛠️ Dal Hacking alla Difesa](11_Difesa_Mentalita_PurpleTeam)** 
  - 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale**
@@ -238,7 +238,7 @@ Il logo di **Panzer-Core-Framework** non è un semplice elemento grafico statico
 
 *   **🐤 Il Canarino Giallo e l'Evaporazione della Zona Rossa:** Appoggiato sopra la cassaforte, il canarino è il custode del loopback di controllo periodico (`CONFIG.vaultCanaryText`). La logica è binaria e spietata: *finché il canarino canta, tutto è al sicuro*. Al terzo tentativo di PIN errato o in caso di manomissione forense del database locale, **la zona delimitata dalla linea rossa evapora istantaneamente**. Scatta l'autodistruzione automatica ( 💣☢️ **Tabula Rasa** ): IndexedDB, Cache Storage e chiavi in RAM vengono polverizzati, lasciando l'attaccante a mani vuote.
 
-*   **🎯 Il Caveau ( Vault 🗄️ ) con Mirino Centrale:** Identifica il **Bunker locale ( `PWA_Vault su IndexedDB `)**, in cui i documenti e gli atti sensibili della PA vengono segregati e cifrati a riposo tramite algoritmo simmetrico militare **AES-GCM a 256-bit**.
+*   **🎯 Il Caveau ( Vault 🗄️ ) con Mirino Centrale:** Identifica il **Bunker locale ( `PWA_Vault su IndexedDB `)**, in cui i documenti e gli atti sensibili della PA vengono segregati e cifrati a riposo tramite algoritmo crittografico simmetrico **AES-GCM a 256-bit (standard NIST SP 800-38D / Linee Guida ACN-AgID)**.
 
 *   **🔑 La Chiave Blu ( Master Key RAM Store ):** Rappresenta la logica di derivazione e wrapping delle chiavi tramite standard nativi del browser ( **PBKDF2** e **WebAuthn PRF / Passkey** ), temporaneamente custodita nella RAM volatile del Service Worker con un TTL rigido di 10 minuti.
 
@@ -272,7 +272,7 @@ Il logo di **Panzer-Core-Framework** non è un semplice elemento grafico statico
 | **Reazione a Inattività / Accessi Forzati** | ❌ Sessione persistente | ✅ **Auto-lock (60s)**, avvisi Caveau/Visore, zero-out RAM e **Wipe locale atomico ( *Tabula Rasa* ☢️💣 )** | ✅ Remote Wipe / Blocco selettivo app |
 | **Tracciamento & Wipe Dispositivo** | ❌ Nessuno | 🟡 **Modello Ibrido** (via funzioni native gratuite Android/Windows) | ✅ Controllo hardware centralizzato |
 | **Indipendenza & Supply Chain** | ⚠️ Spesso legata a framework e pacchetti esterni | ✅ **Zero-Dependency nel Core/SDK** (Vanilla JS + PDF.js isolato) | ❌ Codice proprietario chiuso (*Vendor Lock-in*) |
-| **Costo Licenze & Riuso PA** | 🟢 Variabile | 🟢 **Gratuito — Riuso PA ( 🇪🇺 EUPL v1.2 / Art. 69 CAD )** | 🔴 Canoni annuali per singolo dispositivo/utente |
+| **Costo Licenze & Riuso PA** | 🟢 Variabile | 🟢 **Gratuito — Rilasciato con licenza aperta EUPL v1.2 e metadati `publiccode.yml` secondo le Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD), idoneo alla valutazione comparativa e all'adozione da parte degli Enti** | 🔴 Canoni annuali per singolo dispositivo/utente |
 
 * **ℹ️💡 Nota per RUP, RTD e CISO :** *Panzer-Core-Framework* non sostituisce un sistema **MDM** completo nella gestione hardware del dispositivo (es. policy di sistema operativo, blocco fotocamera o installazione pacchetti OS), ma **pareggia le garanzie di sicurezza sul perimetro applicativo e documentale**, *offrendo un presidio tattico immediato a costo zero per gli Enti Locali.* 🏛️
 
@@ -336,13 +336,13 @@ Separazione netta tra il magazzino di cache utente volatile con impronta di inte
 🛡️⚙️ Bunker Core cifrato.
 
 * 🇪🇺📜 **Licenza EUPL v1.2 :**    
-Il codice è interamente conforme al modello di riuso software ( 📜 *Art. 69 CAD* ), garantendo la massima interoperabilità e la tracciabilità delle modifiche.
+Il progetto è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti.
 
 ### ⚙️🏗️ I Tre Pilastri Tecnologici :
 
 <details>
 <summary><b>🔹📱💻 Progressive Web App ( PWA 📲 ) Nativa</b></summary>
-<br>* Sviluppo puro ( 🍦 Vanilla JavaScript ) da zero, senza l'ausilio di framework di terze parti, per garantire il massimo controllo del ciclo di vita del software, assenza di debito tecnologico e prestazioni ottimali anche su dispositivi datati.
+<br>* Core Engine e SDK 100% Zero-Dependency (Vanilla JS nativo), con integrazione isolata di PDF.js 6.2.108 esclusivamente dentro l'iframe del Visore Sandbox, per garantire il massimo controllo del ciclo di vita del software, assenza di debito tecnologico e prestazioni ottimali anche su dispositivi datati.
 <br><br>
 🔹 📥 Installazione nativa cross-platform senza intermediazione o dipendenza dagli store proprietari.
 </details>
@@ -464,8 +464,8 @@ Il ciclo di vita degli eventi di fetch è segregato all'interno del Fetch Strict
 
 Il ⚙️🪖 motore **Panzer v7.9.57+** (supportato da SDK v2.3.9.3 / VaultManager v1.2.3, App v2.4.6.0 e Sandbox Viewer v1.0.3.0 con PDF.js 6.2.108 isolato) è ingegnerizzato seguendo il principio di sovranità tecnologica :
 
-* **🟢 Zero Vendor Lock-in :** 100% codice nativo Vanilla JS. 🍦   
-L'assenza totale di librerie o framework di terze parti azzera la superficie d'attacco sulla Supply Chain ⛓️, **garantendo conformità assoluta all'Art. 69 del CAD per il riuso software nella PA** e superando i rigidi capitolati di ispezione e censimento su **Developers Italia.**
+* **🟢 Zero Vendor Lock-in :** Core Engine e SDK 100% Zero-Dependency (Vanilla JS nativo), con integrazione isolata di PDF.js 6.2.108 esclusivamente dentro l'iframe del Visore Sandbox. 🍦   
+Il progetto è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti e superando i rigidi capitolati di ispezione e censimento su **Developers Italia.**
 
 </details>
 
@@ -479,7 +479,7 @@ L'assenza totale di librerie o framework di terze parti azzera la superficie d'a
 > Al fine di garantire la massima aderenza ai paradigmi di sicurezza logica    
 > 🔐 **Zero-Trust**, **Defense-in-Depth** e **Fail-Closed** e ridurre i rischi di esposizione informativa, manipolazione dei flussi applicativi o fuga di dati diagnostici sensibili tramite la        
 > 📊🛠️ **Console del Browser** in ambiente di produzione :
->
+> 
 > 🏛️ **Tale architettura consente all'Istruttore Informatico 🧑‍💻 dell'Amministrazione o ai tecnici ispettivi** degli organi preposti ( **AgID / Developers Italia / ACN** ) 🏛️  
 > di eseguire il collaudo visivo e l'audit completo nei **DevTools** 🛠️ e, successivamente, **attivare la blindatura nativa** dell'applicazione per l'esercizio pubblico.
 > 
@@ -955,7 +955,7 @@ function inizializzaAuditServiceWorker() {
 > [!CAUTION]
 > ⚙️📜 Il codice sorgente di 
 >   ⚙️🪖 **Panzer-Core-Framework** 
->      è rilasciato sotto licenza :
+>      è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti:
 >
 > [ 🇪🇺 **EUPL v1.2** ](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
 >
