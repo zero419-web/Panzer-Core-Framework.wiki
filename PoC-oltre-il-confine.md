@@ -40,8 +40,8 @@
 
 ## ⚙️🔠 Specifica Tecnica<br>DNA_signed 🧬 : 
 
-- ✒️ La firma di validazione a 🔑 **1024-bit** è il parametro di autenticazione univoco tra il        
-**⚙️🪖 CORE: Panzer v7.x+** e il  
+- ✒️ La stringa di validazione esadecimale a 🔑 **512-bit** (`128` caratteri hex / `64` byte; per una firma a `1024-bit` servirebbero `256` caratteri hex / `128` byte) è il parametro di autenticazione univoco tra il        
+**⚙️🪖 framework: Panzer v7.x+** e il  
 🐺 Watchdog **A4 Sentinel 🚀☢️**.
 
 > [!CAUTION]
@@ -50,7 +50,7 @@
 > 🛠️ SPECIFICHE OPERATIVE:
 >
 > 📜 Questo script è stato ingegnerizzato esclusivamente per scopi di **Difesa Asimmetrica Civile** e protezione dell'integrità runtime per il nucleo di un applicativo `PWA`
-> Il **⚙️🪖 CORE: Panzer v7.x+**    
+> Il **⚙️🪖 framework: Panzer v7.x+**    
 > Opera secondo le seguenti specifiche tecniche:
 > - ⚔️🔄🛡️ **Behavioral Pattern ( Dual-Use ) :**    
 > Lo script effettua chiamate cicliche per l'ispezione della tabella dei processi di sistema e implementa routine di sbarramento ( *Process Termination* ). Questa tecnica è classificata come **Dual-Use**: legittima se usata come modulo **❌🔍 Anti-Tamper/DLP** proprietario per impedire il dump della RAM 📤, intrusiva se valutata fuori dal contesto simbiotico del *Panzer v7.x+* 🪖
@@ -69,7 +69,7 @@
 
 ```autoit
 #cs
-    PROJECT: 🛡️🚀☢️ A4 Sentinel ( Sub-system for ⚙️🪖 Core Panzer v7+ )
+    PROJECT: 🛡️🚀☢️ A4 Sentinel ( Sub-system for ⚙️🪖 Framework Panzer v7.x+ )
     LANGUAGE: AutoIt v3+ (.au3)
     CATEGORY: ⚔️🛡️ Offensive Defensive Security / Anti-Tampering Engine
 #ce
@@ -87,7 +87,7 @@
  - Filtri: MEM_PRIVATE, Jittering dinamico e Direct Syscalls.
 
  --- COSTANTI DI INTEGRITÀ ---
- Sequenza fissa di byte ( 1024-bit 🔑 ) speculare alla firma inserita nel software target: Panzer v7+ 🪖
+ Sequenza fissa esadecimale ( 512-bit / 128 hex chars 🔑 ) speculare alla firma inserita nel software target: Panzer v7.x+ 🪖
 
  Es. ( 📜 ServiceWorker.js ) : const Panzer_DNA = [ $DNA_signed ]
 #ce
