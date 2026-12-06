@@ -13,7 +13,7 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.57+* all'intern
 
 > [!CAUTION]
 > 🛑 **NOTA : ⚙️🪖 Panzer v7.9.57+** : Non alterare la variabile di runtime `encryptionKey`, il flag `vaultLocked`, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key`, lo store `sessionKeyStore` (con bonifica dei byte grezzi `rawBytes`) o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)`);
-> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.9.3` / `VaultManager v1.2.3` & `APP v2.4.5.0`) come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
+> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.9.3` / `VaultManager v1.2.3` & `APP v2.4.6.0` con `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji) come tentata compromissione, attiverà automaticamente la Purga Atomica (`Destroy_ALL_Caches`).
 
 ***
 
@@ -101,7 +101,7 @@ sequenceDiagram
     participant SW as ⚙️ Guardiano (SW v7.9.57+)
     participant CA as 💾 Magazzino (Cache)
     participant DB as 🗄️ Caveau (PWA_Vault)
-    participant FE as 🖥️ Schermo (App v2.4.5.0)
+    participant FE as 🖥️ Schermo (App v2.4.6.0)
 
     Note over SW: Rilevato pericolo/corruzione (VAULT_SECURITY_BREACH_INTEGRITY)
     SW->>CA: 🧹 Destroy_ALL_Caches()
@@ -139,7 +139,7 @@ sequenceDiagram
 <br><br>
 🔹 <b>✅ Risultato atteso :</b>
 <br>
-Il Service-Worker si riavvia, esegue `verifyVaultIntegrity()` (verificando coerentemente assenza chiave e stato di blocco) -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min, con bonifica dei byte grezzi) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF (`PanzerVaultManager` `v2.3.9.3` / `VaultManager v1.2.3` & `App v2.4.5.0` con controllo stato all'avvio/refresh, guardia anti-rientro e fallback multilivello) e convalida il canarino (con bonifica in `finally` dei relativi buffer in `getStoredKey`).
+Il Service-Worker si riavvia, esegue `verifyVaultIntegrity()` (verificando coerentemente assenza chiave e stato di blocco) -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min, con bonifica dei byte grezzi) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF (`PanzerVaultManager` `v2.3.9.3` / `VaultManager v1.2.3` & `App v2.4.6.0` con controllo stato all'avvio/refresh, guardia anti-rientro e fallback multilivello) e convalida il canarino (con bonifica in `finally` dei relativi buffer in `getStoredKey`).
 <br>
 L'applicazione si avvia normalmente senza alcun errore crittografico (e il visore `js/sandbox_viewer.js` `v1.0.3.0` esegue **PDF.js 6.2.108** nell'`iframe` isolato senza `innerHTML` e con bonifica RAM alla chiusura).
 </details>
