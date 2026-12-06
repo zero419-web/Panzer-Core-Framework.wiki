@@ -4,7 +4,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v3.1.6`
+>   - **📚 Wiki:** `v3.1.7`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
 Applica la filosofia:        
@@ -159,7 +159,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
  - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
 
 👉 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
- - 🌀🪖 Reference Architecture — Modulo firmware UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
+ - 🌀🪖 Reference Architecture — Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
 
 </details>
 <br>
@@ -209,7 +209,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
  - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
 
 👉 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
- - 🌀🪖 Reference Architecture — Modulo firmware UEFI Pre-Boot Guard Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
+ - 🌀🪖 Reference Architecture — Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
 
 👉 🛡️🪖 **[Capitolo 11 :<br>⚙️🛠️ Dal Hacking alla Difesa](11_Difesa_Mentalita_PurpleTeam)** 
  - 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale**
