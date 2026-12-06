@@ -4,7 +4,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v3.1.4`
+>   - **📚 Wiki:** `v3.1.5`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
 Applica la filosofia:        
@@ -153,7 +153,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 
 👉 🚀☢️ **[Capitolo 9 :<br>La Difesa Oltre il Confine 🛰️](PoC-oltre-il-confine)**
  - 🌀🧪 **Concept: Sistema di difesa attiva** progettato per operare in modalità *Out-of-Sandbox* 🔝🫙 per la **salvaguardia dell'integrità del framework :**   
-**Panzer v7.9.57+ 🪖**
+**Panzer v7.x+ 🪖**
 
 👉 🏛️🔮 **[PA Futuro Digitale](PA-Futuro-Digitale)**
  - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
@@ -203,7 +203,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 
 👉 🚀☢️ **[Capitolo 9 :<br>La Difesa Oltre il Confine 🛰️](PoC-oltre-il-confine)**
  - 🌀🧪 **Concept: Sistema di difesa attiva** progettato per operare in modalità *Out-of-Sandbox* 🔝🫙 per la **salvaguardia dell'integrità del framework :**   
-**Panzer v7.9.57+ 🪖**
+**Panzer v7.x+ 🪖**
 
 👉 🏛️🔮 **[PA Futuro Digitale](PA-Futuro-Digitale)**
  - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
