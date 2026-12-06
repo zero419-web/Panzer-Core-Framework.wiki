@@ -29,7 +29,7 @@
 - 📖 Ai sensi dell'**Articolo 68 del CAD** ( Analisi di comparazione e soluzioni riusabili ) e in conformità con i requisiti di sovranità digitale imposti dalla **Direttiva NIS 2**, l'Ente definisce gli standard di sicurezza.    
 
 - 🏢 **L'affidamento di servizi software a ditte esterne non solleva l'Amministrazione dalle proprie responsabilità penali e civili in materia di protezione dei dati ( Art. 5 e 32 GDPR ).**     
-Pertanto, il presente capitolo funge da **🚧 Sbarramento Tecnico d'Ufficio 🏛️** : i fornitori privati non possono imporre soluzioni proprietarie con standard inferiori a quelli del framework **Panzer v7.x+** (con Service Worker `v7.9.57+`, affiancato da `SDK v2.3.9.3` / `VaultManager v1.2.3`, `APP v2.4.5.0` e `Sandbox Viewer v1.0.3.0` con **PDF.js 6.2.108** confinato nell'`iframe`) 🪖
+Pertanto, il presente capitolo funge da **🚧 Sbarramento Tecnico d'Ufficio 🏛️** : i fornitori privati non possono imporre soluzioni proprietarie con standard inferiori a quelli del framework **Panzer v7.x+** (con Service Worker `v7.9.57+`, affiancato da `SDK v2.3.9.3` / `VaultManager v1.2.3`, `APP v2.4.6.0` con `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji, e `Sandbox Viewer v1.0.3.0` con **PDF.js 6.2.108** confinato nell'`iframe`) 🪖
 
 ---
 
@@ -89,13 +89,13 @@ sequenceDiagram
 
 ## ⚖️ Clausola d'Onere Giuridico :
 
-- 👨🚚 Il **fornitore esterno** accetta esplicitamente che l'onere della prova contraria ricade interamente sulla ditta stessa. **Qualora 🧑‍💻🏛️ l'Istruttore dell'Ente rilevi tramite ispezione dei DevTools ( Heap Snapshot, IndexedDB `PWA_Vault`, canali IPC o monitoraggio di console ) una violazione ⚠️🪱 degli standard militari 🎖️ sopra descritti**, la ditta non potrà addurre come scusa i limiti dei propri **Framework** o l'impossibilità tecnica, essendo **l'architettura nativa di riferimento, ( framework Panzer v7.x+ / Service Worker `v7.9.57+` / SDK `v2.3.9.3` / VaultManager `v1.2.3` / App `v2.4.5.0` / Visore `v1.0.3.0` 🪖 ) la prova matematica che tali standard ✅ sono raggiungibili** ed efficienti.
+- 👨🚚 Il **fornitore esterno** accetta esplicitamente che l'onere della prova contraria ricade interamente sulla ditta stessa. **Qualora 🧑‍💻🏛️ l'Istruttore dell'Ente rilevi tramite ispezione dei DevTools ( Heap Snapshot, IndexedDB `PWA_Vault`, canali IPC o monitoraggio di console ) una violazione ⚠️🪱 degli standard militari 🎖️ sopra descritti**, la ditta non potrà addurre come scusa i limiti dei propri **Framework** o l'impossibilità tecnica, essendo **l'architettura nativa di riferimento, ( framework Panzer v7.x+ / Service Worker `v7.9.57+` / SDK `v2.3.9.3` / VaultManager `v1.2.3` / App `v2.4.6.0` / Visore `v1.0.3.0` 🪖 ) la prova matematica che tali standard ✅ sono raggiungibili** ed efficienti.
 
 ## 📑 4. Formula di Sbarramento Amministrativo ( Inclusione nei Bandi ) :
 
 - 🏛️ La PA inserisce nei bandi di gara e nelle lettere di invito il seguente testo vincolante :
 
-   - ⛽⚙️ "I servizi di sviluppo software oggetto del presente affidamento dovranno obbligatoriamente integrarsi e uniformarsi agli **standard crittografici di grado militare 🎖️** (inclusi Key Wrapping PBKDF2/WebAuthn PRF, gestione sessione con TTL e DNA Check sul plaintext), di **hardening degli ingressi IPC**, di **resilienza hardware** e di **bonifica della memoria RAM 🧼** che sono già adottati dal **( ⚙️🪖 framework Panzer v7.x+ / Service Worker `v7.9.57+` / SDK `v2.3.9.3` / VaultManager `v1.2.3` / App `v2.4.5.0` / Visore `v1.0.3.0` ).** 
+   - ⛽⚙️ "I servizi di sviluppo software oggetto del presente affidamento dovranno obbligatoriamente integrarsi e uniformarsi agli **standard crittografici di grado militare 🎖️** (inclusi Key Wrapping PBKDF2/WebAuthn PRF, gestione sessione con TTL e DNA Check sul plaintext), di **hardening degli ingressi IPC**, di **resilienza hardware** e di **bonifica della memoria RAM 🧼** che sono già adottati dal **( ⚙️🪖 framework Panzer v7.x+ / Service Worker `v7.9.57+` / SDK `v2.3.9.3` / VaultManager `v1.2.3` / App `v2.4.6.0` / Visore `v1.0.3.0` ).** 
 Non saranno ammesse soluzioni **proprietarie o framework che compromettano la sovranità tecnologica** e i **principi di Privacy by Design dell'Amministrazione.**
 Ogni onere di validazione forense è a carico dell'aggiudicatario."
 
