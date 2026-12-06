@@ -40,7 +40,7 @@
 
 ## ⚙️🔠 Specifica Tecnica<br>DNA_signed 🧬 : 
 
-- ✒️ La stringa di validazione esadecimale a 🔑 **512-bit** (`128` caratteri hex / `64` byte; per una firma a `1024-bit` servirebbero `256` caratteri hex / `128` byte) è il parametro di autenticazione univoco tra il        
+- ✒️ La stringa di validazione esadecimale a 🔑 **512-bit** ( `128` caratteri hex / `64` byte ) è il parametro di autenticazione univoco tra il        
 **⚙️🪖 framework: Panzer v7.x+** e il  
 🐺 Watchdog **A4 Sentinel 🚀☢️**.
 
