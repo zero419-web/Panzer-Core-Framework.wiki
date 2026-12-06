@@ -1,13 +1,13 @@
 ![LOGO](https://img.shields.io/badge/Capitolo_:-Legislativo-1f4e79)
 
-# 🏛️ Perché la PA deve adottare l'Architettura Panzer v7.9.53+
+# 🏛️ Perché la PA deve adottare l'Architettura Panzer v7.x+
 
-- Per un **Ente Pubblico**, l'adozione dell'architettura basata sul motore core **Panzer v7.9.53+** 🪖 ( *affiancato da SDK v2.3.9.0, App v2.4.4.0 e Visore v1.0.3.0* ), rappresenta una decisione strategica in linea con le direttive **Nazionali ed Europee**, ora ulteriormente rafforzata dal protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, dalla sessione cifrata con TTL e bonifica esplicita dei byte grezzi (`sessionKeyStore`), dall'impronta d'integrità vincolata a contesto/salt (`X-PWA-Hash` su `userCache`), dalla consultazione isolata tramite Visore Sandbox (`js/sandbox_viewer.js`) e dalla protezione a riposo via PIN (`PBKDF2`) e Passkey (`WebAuthn PRF` / `HKDF-SHA256`) per la massima protezione del dato sensibile.
+- Per un **Ente Pubblico**, l'adozione dell'architettura basata sul motore core **Panzer v7.x+** 🪖 ( *con Service Worker `v7.9.57+`, filtro online selettivo a caveau chiuso `CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`, protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sessione cifrata con TTL e bonifica esplicita dei byte grezzi `sessionKeyStore`, impronta d'integrità `PANZER_USERCACHE_SALT_V1` / `X-PWA-Hash` su `userCache`, consultazione isolata tramite Visore Sandbox con **PDF.js 6.2.108** confinato nell'`iframe` e protezione a riposo via PIN `PBKDF2` `900.000` iterazioni con fallback `100.000` e Passkey `WebAuthn PRF` / `HKDF-SHA256` per la massima protezione del dato sensibile* ), rappresenta una decisione strategica in linea con le direttive **Nazionali ed Europee**.
 
 >[!NOTE]
 > **⚙️ Tutto il progetto :**
->  — incluso il codice del **Service-Worker** 📄 `ServiceWorker.js` (`v7.9.53+`),    
-il **⚙️🧩 Modulo DEMO Front-end / `app.js` (`v2.4.4.0`) & `SDK.js` (`v2.3.9.0`) & `sandbox_viewer.js` (`v1.0.3.0`)** e l'intera **💼 documentazione tecnica di questa Wiki 📚**.
+>  — incluso il codice del **Service-Worker** 📄 `ServiceWorker.js` (`v7.9.57+`),    
+il **⚙️🧩 Modulo DEMO Front-end / `app.js` & `SDK.js` (`VaultManager`) & `sandbox_viewer.js`** e l'intera **💼 documentazione tecnica di questa Wiki 📚**.
 > 
 > ♻️ è tutto rilasciato in modalità aperta per garantire il massimo riuso.
 
@@ -21,7 +21,7 @@ il **⚙️🧩 Modulo DEMO Front-end / `app.js` (`v2.4.4.0`) & `SDK.js` (`v2.3.
 </details>
 
 <details>
-<summary><b>🔹 🪖 La soluzione basata sul Core Panzer v7.9.53+ :</b></summary>
+<summary><b>🔹 🪖 La soluzione basata sul framework Panzer v7.x+ :</b></summary>
 <br>Rilasciato interamente sotto licenza <b>🇪🇺📜 EUPL v1.2</b> ( <i>estesa anche ai contenuti di questa Wiki</i> 📚 ), il codice sorgente promuove la sovranità tecnologica della Pubblica Amministrazione. 🇮🇹🏛️
 <br><br>
 🔹 🚫💰 L'Ente non paga alcun canone di licenza d'uso.
@@ -66,10 +66,10 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 </details>
 
 <details>
-<summary><b>🔹 🛡️💨 Protezione Volatile dei Dati ( 🚫🕵️ Anti-Memory Inspection & 🕳️ Black-Hole - dalla ⚙️🪖 v7.6+ alla v7.9.53+ ) :</b></summary>
+<summary><b>🔹 🛡️💨 Protezione Volatile dei Dati ( 🚫🕵️ Anti-Memory Inspection & 🕳️ Black-Hole - framework Panzer v7.x+ ) :</b></summary>
 <br>🔹 ⚙️🪖 Il motore applica il principio di <i>Accountability</i> e di minimizzazione del rischio previsto dal GDPR. 🚫💸
 <br><br>
-🔹 🔑 La Master Key di cifratura simmetrica AES-GCM a 256 bit è protetta a riposo su IndexedDB tramite <code>wrapped_master_key</code> (PBKDF2) e <code>prf_wrapped_master_key</code> (WebAuthn PRF + HKDF-SHA256), affiancata dal <code>sessionKeyStore</code> con TTL a 10 minuti e bonifica esplicita dei byte grezzi (<code>rawBytes</code>) con allineamento coerente dello stato di blocco del caveau, in formato nativo non esportabile ( 🚫🚚 <code>extractable: false</code> ) e isolata nello stato di runtime. Sul Magazzino locale (<code>userCache</code>), l'impronta <code>X-PWA-Hash</code> vincolata a contesto e salt (con fallback forense <code>isValidBlob</code> a Caveau bloccato) tutela ulteriormente l'integrità dei file, mentre il <b>Visore Sandbox</b> (<code>js/sandbox_viewer.js</code> <code>v1.0.3.0</code>) isola la consultazione dei documenti in <code>iframe</code> (<code>sandbox="allow-scripts"</code>) senza <code>innerHTML</code> e con zeroization preventiva della RAM alla chiusura.
+🔹 🔑 La Master Key di cifratura simmetrica AES-GCM a 256 bit è protetta a riposo su IndexedDB tramite <code>wrapped_master_key</code> (PBKDF2) e <code>prf_wrapped_master_key</code> (WebAuthn PRF + HKDF-SHA256), affiancata dal <code>sessionKeyStore</code> con TTL a 10 minuti e bonifica esplicita dei byte grezzi (<code>rawBytes</code>) con allineamento coerente dello stato di blocco del caveau, in formato nativo non esportabile ( 🚫🚚 <code>extractable: false</code> ) e isolata nello stato di runtime (con blocco automatico in background a 60s, avvisi dedicati di chiusura Caveau e inattività del visore e fallback multilivello lato client). Sul Magazzino locale (<code>userCache</code>), l'impronta <code>X-PWA-Hash</code> vincolata a contesto e salt (con fallback forense <code>isValidBlob</code> a Caveau bloccato) tutela ulteriormente l'integrità dei file, mentre il <b>Visore Sandbox</b> (con <b>PDF.js</b> confinato nell'<code>iframe</code> <code>sandbox="allow-scripts"</code>) isola la consultazione dei documenti senza <code>innerHTML</code> e con zeroization preventiva della RAM alla chiusura.
 <br><br>
 🔹 🪧🛡️ Subito dopo l'erogazione degli asset core protetti ( 🏷️ contrassegnati dall'header reale <code>X-PWA-Source: Bunker-Decrypted</code> e verificati anche tramite DNA Check sul plaintext ), i buffer temporanei in memoria RAM vengono sovrascritti forzatamente tramite <code>Uint8Array.fill(0)</code> 🧹, azzerando i rischi di ispezione della memoria a seguito di <b>📵 furto o smarrimento del dispositivo dell'Ente.</b>
 <br><br>
@@ -85,7 +85,7 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 
 ## 📊💰 Tabella Comparativa di Sostenibilità
 
-| 🧠 Funzionalità | 🏛️ Software PA Tradizionale | ​📲 PWA con Motore ( Core ⚙️🪖 Panzer v7.9.53+ ) |
+| 🧠 Funzionalità | 🏛️ Software PA Tradizionale | ​📲 PWA con Motore ( Framework ⚙️🪖 Panzer v7.x+ ) |
 | :--- | :--- | :--- |
 | **💰 Costo Licenza** | Canone Annuo Ricorrente ❌ | 🟢 Gratis al 100% ( Codice e Wiki sotto licenza copyleft **EUPL-1.2** 🇪🇺 ) |
 | **📡 Digital Divide & Rete** | Crash o blocco immediato dell'app / Schermo Bianco ❌ | 🔀🎭 **Erogazione Polimorfa** e Continuità Operativa in *Bunker-Mode* 🏰🛡️ |
@@ -97,7 +97,7 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 ***
 >[!NOTE]
 > 🏛️ *Nota di Sviluppo per l'Ente :*  
-> Il **Framework 🪖 Panzer v7.9.53+ è un ⚙️ motore infrastrutturale lato client incentrato sull'erogazione resiliente**, sulla sicurezza dei file di sistema e sulla protezione locale della stiva.
+> Il **Framework 🪖 Panzer v7.x+ è un ⚙️ motore infrastrutturale lato client incentrato sull'erogazione resiliente**, sulla sicurezza dei file di sistema e sulla protezione locale della stiva.
 > 
 > **🎛️ Le eventuali logiche verticali** di raccolta dati utente, database applicativi transitori e i relativi flussi di **📡🔄 trasmissione/sincronizzazione** dal client verso i database del server **rimangono interamente a carico del software applicativo verticale che l'Ente 🏛️ Integrerà e Svilupperà sopra l'Engine.**
 
