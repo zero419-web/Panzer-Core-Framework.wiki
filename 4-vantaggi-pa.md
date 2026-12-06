@@ -7,7 +7,7 @@
 >[!NOTE]
 > **⚙️ Tutto il progetto :**
 >  — incluso il codice del **Service-Worker** 📄 `ServiceWorker.js` (`v7.9.57+`),    
-il **⚙️🧩 Modulo DEMO Front-end / `app.js` & `SDK.js` (`VaultManager`) & `sandbox_viewer.js`** e l'intera **💼 documentazione tecnica di questa Wiki 📚**.
+il **⚙️🧩 Modulo DEMO Front-end / `app.js` (`v2.4.6.0` con `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji) & `SDK.js` (`v2.3.9.3` / `VaultManager v1.2.3`) & `sandbox_viewer.js` (`v1.0.3.0`)** e l'intera **💼 documentazione tecnica di questa Wiki 📚**.
 > 
 > ♻️ è tutto rilasciato in modalità aperta per garantire il massimo riuso.
 
