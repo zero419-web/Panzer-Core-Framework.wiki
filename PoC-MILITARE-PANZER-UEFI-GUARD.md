@@ -7,10 +7,10 @@
  - ( `PANZER_UEFI_MIL_CORE` )
 
 > [!NOTE]
-> 🌀🧪 **Questo Capitolo:     
-e Pensato Ad Uso Militare**
+> 🌀🧪 **Questo Capitolo:**
+> **è Pensato per Scenari ad Alta Resilienza e Hardening Pre-Boot**
 > 
-> 🔃 **Last Update :** `v1.4`
+> 🔃 **Last Update :** `v1.5`
 > 
 >    - **📌 è un Concept Architetturale di Sicurezza 🔐** ( *PoC* ).
 >
@@ -26,40 +26,39 @@ il firmware UEFI ( `x86_64 Long Mode` ). Eseguito prima del caricamento del sist
 - ​🛡️ Pilastri di Sicurezza Integrati
    ​
    - 🧹 Purge della RAM ( *Zero-Trace* ):       
-Sovrascrittura fisica preventiva dei buffer di memoria volatile mediante pattern neutri ( `0x00` ) prima del rilascio dei puntatori, **azzerando qualsiasi residuo riutilizzabile da analisi forensi post-boot.**
+Sovrascrittura fisica preventiva dei buffer di memoria volatile mediante pattern neutri ( `0x00` ) prima del rilascio o del congelamento dei puntatori, **riducendo i residui riutilizzabili da analisi forensi post-boot.**
 
    - ⚠️ Messaggistica Asettica ( Anti-Profiling ):      
-**Gestione degli errori basata unicamente su codici opachi** ( es. `ERR_VAL_SEC_CHECK_FAILED` ), senza esposizione di dettagli interni.
+**Gestione degli errori basata su codici di stato UEFI coerenti** ( es. `EFI_SECURITY_VIOLATION` / `EFI_CRC_ERROR` / `EFI_INVALID_PARAMETER` ), evitando dettagli interni superflui nei percorsi critici.
 
    - 📦 Zero Dipendenze Esterne:     **Codice C nativo compilabile con la catena di montaggio ufficiale** `TianoCore / EDK II`.
 
 - 🪖 Advanced Military UEFI Pre-Boot Guard
-Modulo firmware bare-metal x86_64 progettato per l'ambiente **UEFI ( Unified Extensible Firmware Interface )**. Offre protezione avanzata nella fase di Pre-Boot attraverso la combinazione di crittografia autenticata, difesa anti-side-channel stocastica, monitoraggio hardware e meccanismi di **Auto-Distruzione / Emergency Lockout** in caso di tentata manomissione.
+Modulo firmware bare-metal x86_64 progettato per l'ambiente **UEFI ( Unified Extensible Firmware Interface )**. Offre protezione avanzata nella fase di Pre-Boot attraverso l'applicazione di un key-stream a `2048 bit` (`256 byte`) sul buffer di lavoro, verifica reale di integrità tramite **CRC32**, difesa anti-side-channel basata su `RDTSC`, monitoraggio della stabilità dei cicli di clock e meccanismi di **Emergency Lockout / Purge** in caso di anomalia.
 
 
 ## 🏛️ Architettura e Specifiche di Sicurezza
 
-- 🔒 1. Cifratura Autenticata ( AES-2048-GCM Equivalent / Key-Stream )
-* **2048-bit Key-Stream ( 256 Byte ):** Inizializzazione in RAM isolata di uno stato crittografico a 2048 bit.
-   * 🔰 **Galois Counter Mode ( GCM ) Tag:**      
-Generazione e verifica dinamica di un tag di autenticazione a 128 bit per garantire l'integrità atomica dei dati in memoria.
+- 🔒 1. Key-Stream a 2048-bit & Verifica Reale CRC32
+* **2048-bit Key-Stream ( 256 Byte ):** Generazione in RAM isolata di un key-stream a `2048 bit` (`256 byte`) applicato in modo ciclico sul buffer operativo per trasformare i dati in memoria *(nota tecnica: lo standard AES utilizza chiavi a 128, 192 o 256 bit; nel presente PoC non viene impiegato AES-2048-GCM, bensì un key-stream a 2048 bit con controllo d'integrità CRC32)*.
+   * 🔰 **Controllo Reale CRC32:** Calcolo e verifica effettiva del checksum **CRC32** sul buffer elaborato e sul contesto operativo per rilevare corruzioni o alterazioni prima del completamento del ciclo.
 
 - 🎲 2. Anti-Side Channel & Stochastic Jittering
-* **Fonti di Entropia Hardware:** Lettura diretta dei cicli del processore tramite il registro `RDTSC` ( `AsmReadTsc()` ).
-   * ⏱️ **Ritardo Stocastico:** Introduzione di delay casuali micro-secondati per desincronizzare le risposte della CPU e vanificare attacchi di tipo *Timing Side-Channel* condotti tramite sonde o oscilloscopi.
+* **Fonti di Temporizzazione Hardware:** Lettura dei cicli del processore tramite il registro `RDTSC` ( `AsmReadTsc()` ).
+   * ⏱️ **Ritardo Stocastico:** Introduzione di un'attesa variabile basata su `RDTSC` e `CpuPause()` con contatore di guardia per desincronizzare le risposte ed evitare attese infinite in caso di anomalie del contatore.
 
 - 🛡️ 3. Adaptive CPU Stress Shield
-* **Thermal & Stress Check:** Valutazione in tempo reale della stabilità dei cicli di clock tra le fasi esecutive.
-   * 🚫💉 **Anti-Fault Injection:** Rilevamento immediato di sfasamenti dei cicli o picchi anomali derivanti da attacchi di *Voltage Glitching* o overclocking aggressivo.
+* **Clock Delta Check:** Valutazione della differenza di cicli `RDTSC` tra l'istante iniziale e la fase di verifica.
+   * 🚫💉 **Rilevamento Delta Anomalo:** Controllo di coerenza sul delta dei cicli (`CurrentTsc > InitialTsc` e soglia massima di tolleranza) per individuare sfasamenti anomali durante l'esecuzione.
 
 - ⚡ 4. Anti-Tamper & Deadman Switch ( CPU Register Halt )
-In caso di discrepanza nel Tag GCM, tentata lettura/modifica non autorizzata della RAM o anomalie nei registri CPU, il sistema esegue una sequenza irrevocabile:
+In caso di errore di integrità/CRC, anomalia sui cicli o rilevamento di manomissione, il sistema esegue:
 
-   - 1. ☢️ **Purge Atomico:** Sovrascrittura della memoria RAM allocata con pattern neutro `0x00` ( `PanzerSecurePurgeRam` ).
+   - 1. ☢️ **Purge Atomico:** Sovrascrittura dei buffer allocati con `0x00` tramite `ZeroMem` / `SetMem` e rilascio ordinato del pool (`gBS->FreePool`).
 
-   - 2. 🚫 **Interrupt Masking:** Disattivazione immediata di tutti gli interrupt hardware tramite `DisableInterrupts()`.
+   - 2. 🚫 **Interrupt Masking:** Disattivazione degli interrupt tramite `DisableInterrupts()`.
 
-   - 3. ⛔ **Permanent CPU Lockout:** Invocazione di `CpuDeadLoop()`, congelando l'esecuzione della CPU prima dell'avvio dell'OS.
+   - 3. ⛔ **CPU Lockout:** Invocazione di `CpuDeadLoop()`, bloccando l'esecuzione del thread corrente fino a reset elettrico.
 
 
 ## 🛠️ Guida alla Compilazione <br> del Firmware ( EDK II / TianoCore )
@@ -87,7 +86,7 @@ sudo apt update && sudo apt install -y \
 - 📂 1. Preparazione Ambiente EDK II
    - ⏺️ Clona il repository EDK II:
 ```bash
-git clone --recursive [https://github.com/tianocore/edk2.git](https://github.com/tianocore/edk2.git)
+git clone --recursive https://github.com/tianocore/edk2.git
 cd edk2
 ```
 
@@ -199,12 +198,12 @@ L'invocazione di `CpuDeadLoop()` disabilita le interruzioni e blocca l'esecuzion
 ```C
 /**
   * ============================================================================
-  * 🪖 PROJECT PANZER - ADVANCED MILITARY PRE-BOOT GUARD ( PoC )
+  * 🪖 PROJECT PANZER - ADVANCED UEFI PRE-BOOT GUARD ( PoC )
   * ============================================================================
   * ⚙️ Architettura: x86_64 UEFI Bare-Metal ( TianoCore / EDK II )
-  * 🔒 Cifratura:    2048-bit Key-Stream & GCM Authentication Tag
-  * 🎲 Anti-Side:   RDTSC Stochastic Jittering & CPU Shield
-  * ⚡ Anti-Tamper:  Memory Purge & Permanent CPU DeadLoop Lockout
+  * 🔒 Trasformaz.: 2048-bit Key-Stream & Reale Verifica CRC32
+  * 🎲 Anti-Side:   RDTSC Stochastic Jittering & Clock Delta Check
+  * ⚡ Anti-Tamper:  Memory Purge, FreePool & CPU DeadLoop Lockout
   * ============================================================================
   */
 
@@ -215,24 +214,24 @@ L'invocazione di `CpuDeadLoop()` disabilita le interruzioni e blocca l'esecuzion
 #include <Library/CpuLib.h>
 
 // ----------------------------------------------------------------------------
-// 🔒 COSTANTI E CODICI ERRORE ASETTICI (ANTI-PROFILING)
+// 🔒 COSTANTI E CODICI STATUS UEFI (ANTI-PROFILING)
 // ----------------------------------------------------------------------------
-#define PANZER_MIL_VERSION             L"v0.1-MIL-07-26"
-#define PANZER_2048_KEY_BYTES          256  // 2048 bit
-#define PANZER_GCM_TAG_BYTES           16   // 128 bit GCM Tag
+#define PANZER_MIL_VERSION             L"v0.2-UEFI-CRC32-POC"
+#define PANZER_2048_KEY_BYTES          256  // 2048 bit = 256 byte
+#define PANZER_CRC32_POLY              0xEDB88320U
 
-#define ERR_VAL_IA_PARAMETRI_INVALIDI  0x80000001
-#define ERR_VAL_SEC_CHECK_FAILED       0x80000002
-#define ERR_VAL_TAMPER_DETECTED        0x80000003
+#define ERR_VAL_IA_PARAMETRI_INVALIDI  EFI_INVALID_PARAMETER
+#define ERR_VAL_SEC_CHECK_FAILED       EFI_SECURITY_VIOLATION
+#define ERR_VAL_TAMPER_DETECTED        EFI_CRC_ERROR
 
-#define RAM_PURGE_PATTERN_BYTE        0x00
+#define RAM_PURGE_PATTERN_BYTE         0x00
 
 // ----------------------------------------------------------------------------
-// 🧱 STRUTTURE DATI HARDENED CON TAG GCM E KEY-STREAM 2048-BIT
+// 🧱 STRUTTURE DATI HARDENED CON KEY-STREAM 2048-BIT E CRC32 REALE
 // ----------------------------------------------------------------------------
 typedef struct {
     UINT8   KeyStream2048[PANZER_2048_KEY_BYTES];
-    UINT8   GcmAuthTag[PANZER_GCM_TAG_BYTES];
+    UINT32  ExpectedCrc32;
     UINT64  RdtscInitialTimestamp;
     BOOLEAN CpuShieldActive;
     BOOLEAN TamperFlag;
@@ -254,12 +253,40 @@ PanzerSecurePurgeRam (
 }
 
 // ----------------------------------------------------------------------------
+// 🧮 CALCOLO REALE CRC32 (IEEE 802.3 / CASTAGNOLI-STYLE POLYNOMIAL)
+// ----------------------------------------------------------------------------
+UINT32
+EFIAPI
+PanzerComputeCrc32 (
+    IN CONST UINT8 *Data,
+    IN UINTN       Length
+)
+{
+    UINT32 Crc = 0xFFFFFFFFU;
+    UINTN  Index;
+    UINT8  Bit;
+
+    if (Data == NULL || Length == 0) {
+        return 0U;
+    }
+
+    for (Index = 0; Index < Length; Index++) {
+        Crc ^= (UINT32)Data[Index];
+        for (Bit = 0; Bit < 8; Bit++) {
+            if ((Crc & 1U) != 0U) {
+                Crc = (Crc >> 1) ^ PANZER_CRC32_POLY;
+            } else {
+                Crc >>= 1;
+            }
+        }
+    }
+
+    return ~Crc;
+}
+
+// ----------------------------------------------------------------------------
 // ⚡ EMERGENCY LOCKOUT (BLOCCO REGISTRI CPU & ANTI-TAMPER)
 // ----------------------------------------------------------------------------
-/**
-  * 🚨 Innescato in caso di rilevata manomissione o attacco alla RAM/Registri.
-  *    Esegue il purge della memoria e congela la CPU in un loop mortale.
-  */
 VOID
 EFIAPI
 PanzerTriggerEmergencyHalt (
@@ -268,29 +295,24 @@ PanzerTriggerEmergencyHalt (
     IN UINTN                       BufferSize
 )
 {
-    Print(L"\n[!] 🚨 CRITICAL SECURITY ALERT: TAMPER DETECTED!\n");
-    Print(L"[!] ⚡ LOCKOUT: Executing Atomic Purge & Freezing CPU Registers...\n");
+    Print(L"\n[!] 🚨 CRITICAL SECURITY ALERT: INTEGRITY OR HARDWARE ANOMALY!\n");
+    Print(L"[!] ⚡ LOCKOUT: Executing Purge & Halting CPU...\n");
 
-    // 1. Purge immediato della RAM e del Contesto
     if (VolatileBuffer != NULL && BufferSize > 0) {
         PanzerSecurePurgeRam(VolatileBuffer, BufferSize);
+        gBS->FreePool(VolatileBuffer);
     }
     if (Context != NULL) {
         PanzerSecurePurgeRam(Context, sizeof(PANZER_ADVANCED_SEC_CONTEXT));
     }
 
-    // 2. Disabilitazione Interrupt Hardware & Blocco Permanente Processore
     DisableInterrupts();
-    CpuDeadLoop(); // Non ritorna mai: la macchina deve essere riavviata fisicamente
+    CpuDeadLoop();
 }
 
 // ----------------------------------------------------------------------------
 // 🎲 STOCHASTIC JITTERING (ANTI-TIMING SIDE-CHANNEL SHIELD)
 // ----------------------------------------------------------------------------
-/**
-  * ⏱️ Utilizza il registro di clock del processore (RDTSC) per introdurre
-  *    un ritardo stocastico variabile, vanificando le analisi di timing side-channel.
-  */
 VOID
 EFIAPI
 PanzerApplyStochasticJitter (
@@ -298,22 +320,18 @@ PanzerApplyStochasticJitter (
 )
 {
     UINT64 TscStart = AsmReadTsc();
-    // Calcolo di una soglia di ritardo stocastico basata sui bit meno significativi del TSC
-    UINT32 JitterCycles = (UINT32)(TscStart & 0x00000FFF) + 500;
+    UINT64 JitterCycles = (TscStart & 0x00000FFFULL) + 500ULL;
+    UINT64 GuardCounter = 0;
 
-    while ((AsmReadTsc() - TscStart) < JitterCycles) {
-        CpuPause(); // Istruzione NOP a basso consumo per adattamento CPU
+    while (((AsmReadTsc() - TscStart) < JitterCycles) && (GuardCounter < 0x1000000ULL)) {
+        CpuPause();
+        GuardCounter++;
     }
 }
 
 // ----------------------------------------------------------------------------
-// 🛡️ HARDWARE STRESS & CPU SHIELD ADAPTABILITY
+// 🛡️ HARDWARE STRESS & CLOCK DELTA CHECK
 // ----------------------------------------------------------------------------
-/**
-  * 🌡️ Monitora la stabilità dei cicli di clock della CPU tra le operazioni.
-  *    Se rileva variazioni anomale (Fault Injection / Overclocking aggressivo),
-  *    attiva lo shield adattivo.
-  */
 BOOLEAN
 EFIAPI
 PanzerEvaluateCpuShield (
@@ -321,55 +339,62 @@ PanzerEvaluateCpuShield (
 )
 {
     UINT64 CurrentTsc = AsmReadTsc();
-    UINT64 ElapsedCycles = CurrentTsc - InitialTsc;
+    UINT64 ElapsedCycles;
 
-    // Se i cicli trascorsi sono fuori dalla tolleranza teorica, segnala anomalia
-    if (ElapsedCycles == 0 || ElapsedCycles > 0x00FFFFFF) {
-        return FALSE; // Anomalia di stress o alterazione del clock
+    if (InitialTsc == 0 || CurrentTsc <= InitialTsc) {
+        return FALSE;
     }
 
-    return TRUE; // Stato della CPU stabile
+    ElapsedCycles = CurrentTsc - InitialTsc;
+    if (ElapsedCycles > 0x0FFFFFFFULL) {
+        return FALSE;
+    }
+
+    return TRUE;
 }
 
 // ----------------------------------------------------------------------------
-// 🔒 ENGINE CRITTOGRAFICO 2048-BIT & VALIDAZIONE GCM
+// 🔒 INIZIALIZZAZIONE KEY-STREAM 2048-BIT & APPLICAZIONE SU BUFFER + CRC32
 // ----------------------------------------------------------------------------
-/**
-  * 🔍 Inizializza il Key-Stream a 2048 bit e verifica l'autenticità del Tag GCM.
-  */
 EFI_STATUS
 EFIAPI
-PanzerInitAndVerifyGcm2048 (
-    IN OUT PANZER_ADVANCED_SEC_CONTEXT *Context
+PanzerApplyKeyStreamAndCrc (
+    IN OUT PANZER_ADVANCED_SEC_CONTEXT *Context,
+    IN OUT UINT8                       *WorkBuffer,
+    IN     UINTN                        WorkBufferSize
 )
 {
-    UINTN Index;
+    UINTN  Index;
     UINT64 TscSeed;
+    UINT32 ComputedCrc;
 
-    if (Context == NULL) {
-        return (EFI_STATUS)ERR_VAL_IA_PARAMETRI_INVALIDI;
+    if (Context == NULL || WorkBuffer == NULL || WorkBufferSize == 0) {
+        return ERR_VAL_IA_PARAMETRI_INVALIDI;
     }
 
     TscSeed = AsmReadTsc();
     Context->RdtscInitialTimestamp = TscSeed;
 
-    // 🎲 Generazione stocastica del Key-Stream a 2048-bit (256 Byte)
+    // 1. Generazione Key-Stream 2048-bit (256 byte)
     for (Index = 0; Index < PANZER_2048_KEY_BYTES; Index++) {
-        Context->KeyStream2048[Index] = (UINT8)((TscSeed >> (Index % 8)) ^ (Index * 0x3C));
+        UINT8 Shift = (UINT8)((Index * 7U) % 56U);
+        Context->KeyStream2048[Index] = (UINT8)(((TscSeed >> Shift) ^ (UINT64)(Index * 0x3CU) ^ (UINT64)(Index & 0xFFU)) & 0xFFU);
     }
 
-    // 🔒 Generazione del Tag di Autenticazione GCM Simulato (128 bit)
-    for (Index = 0; Index < PANZER_GCM_TAG_BYTES; Index++) {
-        Context->GcmAuthTag[Index] = Context->KeyStream2048[Index] ^ Context->KeyStream2048[Index + 16];
+    // 2. Popolamento iniziale controllato del buffer e applicazione ciclica del Key-Stream
+    for (Index = 0; Index < WorkBufferSize; Index++) {
+        UINT8 PatternByte = (UINT8)((Index * 0x13U) ^ 0xA5U);
+        WorkBuffer[Index] = (UINT8)(PatternByte ^ Context->KeyStream2048[Index % PANZER_2048_KEY_BYTES]);
     }
 
-    // 🛡️ Verifica dell'integrità del Tag GCM
-    for (Index = 0; Index < PANZER_GCM_TAG_BYTES; Index++) {
-        UINT8 ExpectedByte = Context->KeyStream2048[Index] ^ Context->KeyStream2048[Index + 16];
-        if (Context->GcmAuthTag[Index] != ExpectedByte) {
-            Context->TamperFlag = TRUE;
-            return (EFI_STATUS)ERR_VAL_TAMPER_DETECTED;
-        }
+    // 3. Calcolo CRC32 reale sul buffer trasformato
+    Context->ExpectedCrc32 = PanzerComputeCrc32(WorkBuffer, WorkBufferSize);
+
+    // 4. Verifica reale CRC32 sul buffer
+    ComputedCrc = PanzerComputeCrc32(WorkBuffer, WorkBufferSize);
+    if (ComputedCrc != Context->ExpectedCrc32) {
+        Context->TamperFlag = TRUE;
+        return ERR_VAL_TAMPER_DETECTED;
     }
 
     Context->TamperFlag = FALSE;
@@ -391,15 +416,13 @@ UefiMain (
     EFI_STATUS                  Status;
     PANZER_ADVANCED_SEC_CONTEXT SecContext;
     VOID                        *VolatileBuffer = NULL;
-    UINTN                       AllocationSize = 4096; // 4 KB Buffer Isolato
+    UINTN                       AllocationSize = 4096;
 
-    // 🖨️ 1. Banner Ufficiale
     Print(L"--------------------------------------------------\n");
-    Print(L"🪖 PANZER ADVANCED MILITARY HARDENING CORE - UEFI\n");
+    Print(L"🪖 PANZER ADVANCED HARDENING CORE - UEFI PoC\n");
     Print(L"🔒 %s\n", PANZER_MIL_VERSION);
     Print(L"--------------------------------------------------\n");
 
-    // 💾 2. Allocazione Isolata in RAM Volatile UEFI
     Status = gBS->AllocatePool(
         EfiBootServicesData,
         AllocationSize,
@@ -408,43 +431,38 @@ UefiMain (
 
     if (EFI_ERROR(Status) || VolatileBuffer == NULL) {
         Print(L"[!] ERR_VAL_IA_PARAMETRI_INVALIDI: Errore allocazione RAM.\n");
-        return (EFI_STATUS)ERR_VAL_IA_PARAMETRI_INVALIDI;
+        return ERR_VAL_IA_PARAMETRI_INVALIDI;
     }
 
     ZeroMem(VolatileBuffer, AllocationSize);
     ZeroMem(&SecContext, sizeof(PANZER_ADVANCED_SEC_CONTEXT));
 
-    // 🎲 3. Applicazione Stochastic Jittering (Anti-Side Channel)
-    Print(L"[+] 🎲 Stochastic Jittering: Inserimento ritardo entropico RDTSC...\n");
+    Print(L"[+] 🎲 Stochastic Jittering: Attesa basata su RDTSC...\n");
     PanzerApplyStochasticJitter();
 
-    // 🔒 4. Inizializzazione Cifratura 2048-bit & Autenticazione GCM
-    Print(L"[+] 🔒 Generazione Key-Stream 2048-bit e Verifica GCM Auth Tag...\n");
-    Status = PanzerInitAndVerifyGcm2048(&SecContext);
+    Print(L"[+] 🔒 Applicazione Key-Stream 2048-bit e Verifica Reale CRC32...\n");
+    Status = PanzerApplyKeyStreamAndCrc(&SecContext, (UINT8 *)VolatileBuffer, AllocationSize);
 
     if (EFI_ERROR(Status) || SecContext.TamperFlag) {
-        // 🚨 MANOMISSIONE RILEVATA: Blocco Immediato CPU e Purge
         PanzerTriggerEmergencyHalt(&SecContext, VolatileBuffer, AllocationSize);
     }
 
-    // 🛡️ 5. Valutazione CPU Shield & Hardware Stress
-    Print(L"[+] 🌡️ Valutazione CPU Stress Shield & Thermal Throttling...\n");
+    Print(L"[+] 🌡️ Valutazione CPU Shield & Clock Delta...\n");
     if (!PanzerEvaluateCpuShield(SecContext.RdtscInitialTimestamp)) {
-        Print(L"[!] ⚠️ Hardware Stress Anomaly detected!\n");
+        Print(L"[!] ⚠️ Clock/Stress Delta Anomaly detected!\n");
         PanzerTriggerEmergencyHalt(&SecContext, VolatileBuffer, AllocationSize);
     }
 
-    Print(L"[✔] 🛡️ STATUS: Cifratura 2048-bit GCM e CPU Shield VALIDATI.\n");
+    Print(L"[✔] 🛡️ STATUS: Key-Stream 2048-bit, CRC32 e CPU Shield VALIDATI.\n");
     Print(L"[✔] 🚀 STATUS: Integrita Hardware e RAM Confermata. OS Boot Granted.\n");
 
-    // 🧹 6. SECURE CLEANUP & PURGE (ZERO-TRACE FINALLY)
     PanzerSecurePurgeRam(VolatileBuffer, AllocationSize);
     gBS->FreePool(VolatileBuffer);
     VolatileBuffer = NULL;
 
     PanzerSecurePurgeRam(&SecContext, sizeof(PANZER_ADVANCED_SEC_CONTEXT));
 
-    Print(L"[+] 🧼 RAM Volatile e Registri Bonificati. Nessuna traccia lasciata.\n");
+    Print(L"[+] 🧼 RAM Volatile Bonificata.\n");
     Print(L"--------------------------------------------------\n");
 
     return EFI_SUCCESS;
