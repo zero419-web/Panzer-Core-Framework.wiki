@@ -6,16 +6,16 @@
 > ℹ️ **Stato della Documentazione**:
 >   - **📚 Wiki:** `v3.1.8`
 
-### `⚙️ il CORE = Service Worker`<br>**( SW )** di questa *PWA =*<br>`Progressive Web App`   
+### `⚙️ il CORE = Service Worker`<br>**( SW ⚙️ )** di questa *PWA =*<br>`Progressive Web App` 📲  
 Applica la filosofia:        
 🔐 **Zero-Trust** & 🔬 **SW Forensics**    
 alla connettività di rete 📡🌐, garantendo l'isolamento dei   
-🔀 flussi e la continuità in contesti isolati.
+🔀 flussi e la continuità in contesti isolati 🛡️.
 
 ---
 
 > [!NOTE]
-> 💡 **La demo live permette di testare immediatamente:** la Resilienza di rete, la Modalità Bunker 🗄️, la simulazione Lie-Fi 🤥🛜, lo sblocco tramite **PIN o WebAuthn PRF / Passkey** 🔐🧬, gli avvisi dedicati di **chiusura Caveau**, **inattività / limite massimo di consultazione del visore**, la consultazione isolata dei documenti nel visore sandbox 🔒👁️ (con **PDF.js 6.2.108** confinato nell'`iframe` isolato, canale `MessageChannel` autenticato, **watermark forense 64×64** ancorato al `DEV-ID` e kill-switch anti-tampering DOM), il Download 📥 simultaneo delle risorse dal Manifesto e la **verifica forense offline** (`PANZER_ANALISI_FORENSE_DEMO.html`) con calcolo/confronto del `DEV-ID` da PIN + parametri dispositivo (`💻 Rileva PC` o selezione manuale).
+> 💡 **La demo live 🌐 permette di testare immediatamente:** la Resilienza di rete 📡, la Modalità Bunker 🗄️, la simulazione Lie-Fi 🤥🛜, lo sblocco tramite **PIN o WebAuthn PRF / Passkey** 🔐🧬, gli avvisi dedicati di **chiusura Caveau** 🔒🔔, **inattività / limite massimo di consultazione del visore** 👁️⏳, la consultazione isolata dei documenti nel visore sandbox 🔒👁️ (con **PDF.js 6.2.108 📄** confinato nell'`iframe` isolato, canale `MessageChannel` 🔌 autenticato, **watermark forense 64×64 💧🫆** ancorato al `DEV-ID` e kill-switch anti-tampering DOM 🚨🛑), il Download 📥 simultaneo delle risorse dal Manifesto e la **verifica forense offline 🔍🧪** (`PANZER_ANALISI_FORENSE_DEMO.html`) con calcolo/confronto del `DEV-ID` da PIN + parametri dispositivo (`💻 Rileva PC` o selezione manuale 🎛️).
 > 
 <h2 align="center">
  <a href="https://zero419-web.github.io/Panzer-Core-Framework/">
@@ -33,18 +33,18 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 <summary><b>🌐 Compatibilità Motore del Browser & Manutenzione Rapida</b></summary>
 <br>
 
-| 🌐 Browser | 🔎 Stato | Note Tecniche |
+| 🌐 Browser | 🔎 Stato | Note Tecniche ⚙️ |
 | :--- | :--- | :--- |
-| 🌐 **Google Chrome** | Supportato ✅ | Pieno supporto a tutte le feature, Watchdog e WebAuthn PRF |
-| 🌐 **Chromium** | Supportato ✅ | Pieno supporto (motore JS V8 ⚡), inclusi **Microsoft Edge, Brave, Opera, Vivaldi e Arc** |
-| 🧭 **Safari** | **In sperimentazione** ☑️ | Watchdog Anti-Incognito non supportato; gestione buffer/slice dedicata |
-| 🦊 **Firefox** | **Non supportato** ❌ | Limitazioni architetturali sulle API richieste |
+| 🌐 **Google Chrome** | Supportato ✅ | Pieno supporto a tutte le feature ✨, Watchdog 🐕‍🦺 e WebAuthn PRF 🔐🧬 |
+| 🌐 **Chromium** | Supportato ✅ | Pieno supporto (motore JS V8 ⚡), inclusi **Microsoft Edge 🌐, Brave 🦁, Opera ⭕, Vivaldi 🎻 e Arc 🌈** |
+| 🧭 **Safari** | **In sperimentazione** ☑️ | Watchdog Anti-Incognito 🕵️‍♂️❌ non supportato; gestione buffer/slice dedicata ✂️🧹 |
+| 🦊 **Firefox** | **Non supportato** ❌ | Limitazioni architetturali 🚧 sulle API richieste |
 
 <br>
 
 | 💡 Manutenzione Rapida |
 | :--- |
-| ➡️ Benvenuto!<br> 🔹 💥 Se riscontri crash o disallineamenti dopo un aggiornamento...<br> &nbsp;&nbsp; 🔹 🧹🔄 pulisci la cache o forza l'aggiornamento del **Service Worker** per riallineare la Stiva 🏬 alla Versione Corrente... |
+| ➡️ Benvenuto 👋!<br> 🔹 💥 Se riscontri crash o disallineamenti dopo un aggiornamento 🔄...<br> &nbsp;&nbsp; 🔹 🧹🔄 pulisci la cache 🗄️ o forza l'aggiornamento del **Service Worker** ⚙️ per riallineare la Stiva 🏬 alla Versione Corrente 📌... |
 
 </details>
 
@@ -54,7 +54,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 
 | 📦 Stato del Progetto |
 | :--- |
-| ℹ️ **Stato del Progetto :**<br> 🔹 `( Stable )`<br> &nbsp;&nbsp; 🔹 **Service Worker :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 ⚙️ **CORE:**<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🔹 `🪖 Panzer v7.9.57+`<br> &nbsp;&nbsp; 🔹 **Client SDK, App & Viewer :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🌀 **SDK:** `v2.3.9.3` (`VaultManager v1.2.3`)<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 📊 **APP:** `v2.4.6.2`<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🔒👁️ **Visore:** `v1.6.2.3` (`PDF.js 6.2.108` isolato, watermark `64×64` & kill-switch DOM)<br><br> 🔹 📄 **Licenza :**<br> &nbsp;&nbsp; 🔹 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)<br><br> 🔹 🏛️ **PA Compliance :**<br> &nbsp;&nbsp; 🔹 📜 **AgID / CAD Art.** `68-69`.<br> &nbsp;&nbsp; 🔹 📜 **GDPR Art.** `5 / 25 / 32`.<br> &nbsp;&nbsp; 🔹 🛡️ **OWASP MASVS v2 (STORAGE/CRYPTO/RESILIENCE)**.<br> &nbsp;&nbsp; 🔹 🔐 **NIST SP 800-111 / SP 800-175B**.<br><br> 🔹 🔒 **Security :**<br> &nbsp;&nbsp; 🔹 🔐 Zero-Trust<br> &nbsp;&nbsp; 🔹 🔑 AES-GCM 256-bit ( PIN Key Wrapping PBKDF2 `900.000` iterazioni, fallback `100.000` + WebAuthn PRF / HKDF-SHA256 )<br> &nbsp;&nbsp; 🔹 ⏳ Session Key Store con TTL (10 min), filtro online caveau chiuso (`VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), slicing esatto viste e bonifica garantita in `finally` (`fill(0)`)<br> &nbsp;&nbsp; 🔹 🧬🗄️ Integrità `userCache` vincolata a contesto & salt (`PANZER_USERCACHE_SALT_V1` / `X-PWA-Hash`) con fallback `isValidBlob`<br> &nbsp;&nbsp; 🔹 🫙 RAM Isolation 🧹<br> &nbsp;&nbsp; 🔹 🐤 Canary String 💎<br> &nbsp;&nbsp; 🔹 🔬🧬 SW Forensics 🕵️<br> &nbsp;&nbsp; 🔹 🔒👁️ Sandboxed Viewer (`js/sandbox_viewer.js`, `MessageChannel`, watermark `64×64` con `DEV-ID` HMAC & CRC32, kill-switch DOM) & analisi forense offline (`PANZER_ANALISI_FORENSE_DEMO.html`)<br> &nbsp;&nbsp; 🔹 ❌⏱️ Anti-Timing Attack<br> &nbsp;&nbsp; 🔹 🚫🕳️🏴‍☠️ Anti-Profiling |
+| ℹ️ **Stato del Progetto :**<br> 🔹 `( Stable )` ✅<br> &nbsp;&nbsp; 🔹 **Service Worker :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 ⚙️ **CORE:**<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🔹 `🪖 Panzer v7.9.57+`<br> &nbsp;&nbsp; 🔹 **Client SDK, App & Viewer :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🌀 **SDK:** `v2.3.9.3` (`VaultManager v1.2.3`)<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 📊 **APP:** `v2.4.6.2`<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🔒👁️ **Visore:** `v1.6.2.3` (`PDF.js 6.2.108` 📄 isolato, watermark `64×64` 💧🫆 & kill-switch DOM 🚨🛑)<br><br> 🔹 📄 **Licenza :**<br> &nbsp;&nbsp; 🔹 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)<br><br> 🔹 🏛️ **PA Compliance :**<br> &nbsp;&nbsp; 🔹 📜 **AgID / CAD Art.** `68-69`.<br> &nbsp;&nbsp; 🔹 📜 **GDPR Art.** `5 / 25 / 32`.<br> &nbsp;&nbsp; 🔹 🛡️ **OWASP MASVS v2 (STORAGE/CRYPTO/RESILIENCE)**.<br> &nbsp;&nbsp; 🔹 🔐 **NIST SP 800-111 / SP 800-175B**.<br><br> 🔹 🔒 **Security :**<br> &nbsp;&nbsp; 🔹 🔐 Zero-Trust<br> &nbsp;&nbsp; 🔹 🔑 AES-GCM 256-bit ( PIN Key Wrapping 🔑🎁 PBKDF2 `900.000` iterazioni, fallback `100.000` + WebAuthn PRF 🔐🧬 / HKDF-SHA256 )<br> &nbsp;&nbsp; 🔹 ⏳ Session Key Store con TTL (10 min), filtro online caveau chiuso 🔒🌐 (`VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), slicing esatto viste ✂️ e bonifica garantita in `finally` 🧹 (`fill(0)`)<br> &nbsp;&nbsp; 🔹 🧬🗄️ Integrità `userCache` vincolata a contesto & salt (`PANZER_USERCACHE_SALT_V1` / `X-PWA-Hash`) con fallback `isValidBlob` 🔬🧬<br> &nbsp;&nbsp; 🔹 🫙 RAM Isolation 🧹<br> &nbsp;&nbsp; 🔹 🐤 Canary String 💎<br> &nbsp;&nbsp; 🔹 🔬🧬 SW Forensics 🕵️<br> &nbsp;&nbsp; 🔹 🔒👁️ Sandboxed Viewer (`js/sandbox_viewer.js`, `MessageChannel` 🔌, watermark `64×64` 💧🫆 con `DEV-ID` HMAC & CRC32, kill-switch DOM 🚨🛑) & analisi forense offline 🔍🧪 (`PANZER_ANALISI_FORENSE_DEMO.html`)<br> &nbsp;&nbsp; 🔹 ❌⏱️ Anti-Timing Attack<br> &nbsp;&nbsp; 🔹 🚫🕳️🏴‍☠️ Anti-Profiling |
 
 </details>
 
@@ -64,21 +64,21 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 
 | 🤝 Contribuire |
 | :--- |
-| 🤝 **Contribuire**:<br> 🔹 🐞 Per bug o migliorie CAD <br> apri una [Issue](https://github.com/zero419-web/Panzer-Core-Framework/issues) o una Pull Request. |
+| 🤝 **Contribuire**:<br> 🔹 🐞 Per bug o migliorie CAD 🏛️ <br> apri una [Issue](https://github.com/zero419-web/Panzer-Core-Framework/issues) o una Pull Request 🔀. |
 
 <br>
 
 | 📖 Nota Metodologica e Approccio Ingegneristico |
 | :--- |
-| 🔹 📖 Nota Metodologica e Approccio Ingegneristico...<br><br> 📘 **Nota di conformità e sicurezza:**<br> La presente documentazione utilizza la terminologia standard del paradigma:<br> 🔹 🟣 **Purple Teaming** e della<br> &nbsp;&nbsp; 🛡️ **Defense in Depth :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 ( *Sicurezza proattiva e Difensiva* ).<br><br> 📣 L'uso di analogie e metafore :<br> 🔹 🚀🪖 **Balistiche / Militari**<br> descrive formalmente le contromisure di indurimento applicativo ( **Software Hardening** 🪨 ) implementate nativamente nel<br> codice ( 🍦 **Vanilla JS** ) a tutela dell'integrità dei<br> 💾🏛️ **Dati della Pubblica Amministrazione**, in piena conformità con le linee guida<br> 📜 **AgID** e il *Codice dell'Amministrazione Digitale.* |
+| 🔹 📖 Nota Metodologica e Approccio Ingegneristico...<br><br> 📘 **Nota di conformità e sicurezza:**<br> La presente documentazione utilizza la terminologia standard del paradigma:<br> 🔹 🟣 **Purple Teaming** e della<br> &nbsp;&nbsp; 🛡️ **Defense in Depth :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 ( *Sicurezza proattiva e Difensiva* 🎯 ).<br><br> 📣 L'uso di analogie e metafore :<br> 🔹 🚀🪖 **Balistiche / Militari**<br> descrive formalmente le contromisure di indurimento applicativo ( **Software Hardening** 🪨 ) implementate nativamente nel<br> codice ( 🍦 **Vanilla JS** ⚡ ) a tutela dell'integrità dei<br> 💾🏛️ **Dati della Pubblica Amministrazione**, in piena conformità con le linee guida<br> 📜 **AgID** e il *Codice dell'Amministrazione Digitale.* |
 
 ### 📊 Stato del Progetto e Inserimento a Catalogo
 
 🕵️🗂️ **Il monitoraggio dell'indicizzazione e l'evoluzione dei requisiti sono tracciati pubblicamente :**
 
-* 🐙 **Repository Sorgente:** Ospitato su `GitHub` con pipeline pronte per il deployment.
+* 🐙 **Repository Sorgente:** Ospitato su `GitHub` con pipeline pronte per il deployment 🚀.
 
-* 📣 **Canale di Validazione :** Tracciato tramite la [ `Issue ufficiale di inserimento nel catalogo di Developers Italia.` ](https://github.com/italia/developers.italia.it/issues/1678)
+* 📣 **Canale di Validazione :** Tracciato tramite la [ `Issue ufficiale di inserimento nel catalogo di Developers Italia.` 🏛️ ](https://github.com/italia/developers.italia.it/issues/1678)
 
 </details>
 
@@ -95,7 +95,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 <br>
 
 👉 📊 **[Capitolo 0 : Scheda di Adozione e Metriche di Resilienza Tecnica](0-Metriche-di-Resilienza)**
-- **📈 Impatto e Validazione Empirica**
+- **📈 Impatto e Validazione Empirica 🧪**
 
 👉 📄 **[Capitolo 1 :<br>Introduzione alla 📲 PWA ed 🇪🇺 EUPL v1.2](1-introduzione)**
  - 👨‍⚖️📜 Analisi dei **requisiti legali, conformità al CAD ( Art. 68/69 )** e filosofia dello **sviluppo 🍦 Vanilla JS** senza framework esterni.
@@ -159,7 +159,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
  - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
 
 👉 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
- - 🌀🪖 Reference Architecture — Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
+ - 🌀🪖 Reference Architecture — Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI 💻🛡️...
 
 </details>
 <br>
@@ -171,7 +171,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 <br>
 
 👉 📊 **[Capitolo 0 : Scheda di Adozione e Metriche di Resilienza Tecnica](0-Metriche-di-Resilienza)**
-- **📈 Impatto e Validazione Empirica**
+- **📈 Impatto e Validazione Empirica 🧪**
 
 👉 📄 **[Capitolo 1 :<br>Introduzione alla 📲 PWA ed 🇪🇺 EUPL v1.2](1-introduzione)**
  - 👨‍⚖️📜 Analisi dei **requisiti legali, conformità al CAD ( Art. 68/69 )** e filosofia dello **sviluppo 🍦 Vanilla JS** senza framework esterni.
@@ -184,13 +184,6 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 
 👉 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.x+](4-vantaggi-pa)**
  - 🍃 **Studio comparativo sul risparmio economico** 💰, indipendenza tecnologica 🇮🇹 ( No Vendor Lock-in 🚫🔒 ) e 🛡️💾**sicurezza dei dati dei cittadini.** 👥
-
-👉 🔥 **[Capitolo 4 :<br>La Prova del Battesimo di Fuoco<br>( *Debug & Log* 🐞📊 )](5-collaudo-devtools)**
- - Telemetria di **console, log** ( `📦🛡️`, `📦🔓`, ... ) e diagrammi di sequenza per la **gestione delle emergenze.** 📊🚨
-
-👉 🛡️ **[Capitolo 5 :<br>Paradigma Difensivo Avanzato<br>e Logiche di Autodifesa](6-paradigma-difensivo)**
- - 🛠️🌐 Ingegneria inversa del rischio applicata al web.    
-🟥⚔️ **Analisi dei vettori d'attacco** client-side, mitigazione del tampering e protocolli di 🧽 **Zeroization ( Purga Atomica 💣💥 ).**
 
 👉 📑 **[Capitolo 6 :<br>Determina di Adozione Immediata](7-determina)**
  - 🏛️💼 Modello documentale pronto ed esecutivo per i **dirigenti della Pubblica Amministrazione.**
@@ -209,7 +202,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
  - 🌐🚀 **Concept : Manifesto tecnologico** e linee guida d'architettura per l'**Iper Cloud PA 🌩️**, progettato per la sovranità, l'efficienza **🍃 ITC** e la resilienza dello Stato. 🛡️🇮🇹
 
 👉 🛡️🏗️ **[Capitolo 10 :<br>⚙️🪖 CORE PANZER - UEFI PRE-BOOT GUARD](PoC-MILITARE-PANZER-UEFI-GUARD)**
- - 🌀🪖 Reference Architecture — Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI...
+ - 🌀🪖 Reference Architecture — Modulo firmware bare-metal x86_64 progettato per l'ambiente UEFI 💻🛡️...
 
 👉 🛡️🪖 **[Capitolo 11 :<br>⚙️🛠️ Dal Hacking alla Difesa](11_Difesa_Mentalita_PurpleTeam)** 
  - 🕵️❌👣 **Dall'AOB Scan all'Anti-Profiling – La Conversione della Mentalità Offensiva in Blindatura Istituzionale**
@@ -228,22 +221,22 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 
 ### 📐 Simbologia, Vettori e Dinamiche di Difesa Attiva nel Logo Panzer
 
-Il logo di **Panzer-Core-Framework** non è un semplice elemento grafico statico, ma un'architettura in **puro SVG animato** che traduce visivamente la postura e lo stato operativo delle contromisure crittografiche implementate nel codice:
+Il logo di **Panzer-Core-Framework** non è un semplice elemento grafico statico, ma un'architettura in **puro SVG animato 🎨⚡** che traduce visivamente la postura e lo stato operativo delle contromisure crittografiche implementate nel codice:
 
-*   **🇮🇹 Il Tricolore sventolante sulla Torretta/Elmetto:** Posizionato in cima alla struttura difensiva, simboleggia l'**Orgoglio Tecnico e la Sovranità Digitale Nazionale**. Rappresenta la blindatura informatica a protezione esclusiva degli operatori dello Stato sul campo (`Polizia Locale, Protezione Civile, Sanità`) e la ferma volontà di abbattere il *Vendor Lock-in*, offrendo codice italiano, trasparente e ispezionabile riga per riga.
+*   **🇮🇹 Il Tricolore sventolante sulla Torretta/Elmetto:** Posizionato in cima alla struttura difensiva, simboleggia l'**Orgoglio Tecnico e la Sovranità Digitale Nazionale 🏛️**. Rappresenta la blindatura informatica a protezione esclusiva degli operatori dello Stato sul campo (`Polizia Locale 🚓, Protezione Civile 🚨, Sanità 🏥`) e la ferma volontà di abbattere il *Vendor Lock-in* 🚫🔒, offrendo codice italiano, trasparente e ispezionabile riga per riga 🔍.
 
-*   **🪖 La Concertina Militare Viola (`Il Perimetro del Purple Team`):** Il perimetro esterno dello scudo è circondato da punte viola che richiamano la concertina (il filo spinato militare ad alta sicurezza). Il colore **viola** dichiara esplicitamente la postura da **Purple Team**: la fusione sinergica tra la mentalità offensiva ( *Red Team* 🔴 ) e la blindatura difensiva ( *Blue Team* 🔵 ). Il perimetro del client è attivamente difeso perché progettato prevedendo esattamente le tecniche di attacco ed esfiltrazione locali.
+*   **🪖 La Concertina Militare Viola (`Il Perimetro del Purple Team`):** Il perimetro esterno dello scudo è circondato da punte viola che richiamano la concertina (il filo spinato militare ad alta sicurezza 🛡️). Il colore **viola** dichiara esplicitamente la postura da **Purple Team**: la fusione sinergica tra la mentalità offensiva ( *Red Team* 🔴 ) e la blindatura difensiva ( *Blue Team* 🔵 ). Il perimetro del client è attivamente difeso perché progettato prevedendo esattamente le tecniche di attacco ed esfiltrazione locali 🕵️‍♂️❌.
 
-*   **🔴 La Linea Rossa Tratteggiata e Lampeggiante:** L'animazione pulsante che attraversa lo scudo delimita la zona del caveau. Finché il **Canarino è vivo** e il sistema rileva l'integrità dei dati, la linea pulsa regolarmente, indicando che la Master Key è attiva in RAM e il *Bunker Mode* è operativo.
+*   **🔴 La Linea Rossa Tratteggiata e Lampeggiante:** L'animazione pulsante ⚡ che attraversa lo scudo delimita la zona del caveau 🗄️. Finché il **Canarino 🐤 è vivo** e il sistema rileva l'integrità dei dati ✅, la linea pulsa regolarmente, indicando che la Master Key 🔑 è attiva in RAM 🧠 e il *Bunker Mode* 🛡️📦 è operativo.
 
-*   **🐤 Il Canarino Giallo e l'Evaporazione della Zona Rossa:** Appoggiato sopra la cassaforte, il canarino è il custode del loopback di controllo periodico (`CONFIG.vaultCanaryText`). La logica è netta: *finché il canarino canta, tutto è al sicuro*. Al terzo tentativo di PIN errato o in caso di manomissione forense del database locale, **la zona delimitata dalla linea rossa evapora istantaneamente**. Scatta l'autodistruzione automatica ( 💣☢️ **Tabula Rasa** ): IndexedDB, Cache Storage e chiavi in RAM vengono polverizzati, lasciando l'attaccante a mani vuote.
+*   **🐤 Il Canarino Giallo e l'Evaporazione della Zona Rossa:** Appoggiato sopra la cassaforte 🏦, il canarino è il custode del loopback di controllo periodico (`CONFIG.vaultCanaryText`). La logica è netta: *finché il canarino canta 🎶, tutto è al sicuro*. Al terzo tentativo di PIN errato ❌ o in caso di manomissione forense del database locale 🗄️💥, **la zona delimitata dalla linea rossa evapora istantaneamente**. Scatta l'autodistruzione automatica ( 💣☢️ **Tabula Rasa** ): IndexedDB 🗄️, Cache Storage 📦 e chiavi in RAM 🧠 vengono polverizzati, lasciando l'attaccante a mani vuote 🕳️.
 
-*   **🎯 Il Caveau ( Vault 🗄️ ) con Mirino Centrale:** Identifica il **Bunker locale ( `PWA_Vault su IndexedDB `)**, in cui i documenti e gli atti sensibili della PA vengono segregati e cifrati a riposo tramite algoritmo crittografico simmetrico **AES-GCM a 256-bit (standard NIST SP 800-38D / Linee Guida ACN-AgID)**.
+*   **🎯 Il Caveau ( Vault 🗄️ ) con Mirino Centrale:** Identifica il **Bunker locale ( `PWA_Vault su IndexedDB 🗄️ `)**, in cui i documenti 📄 e gli atti sensibili della PA 🏛️ vengono segregati e cifrati a riposo tramite algoritmo crittografico simmetrico **AES-GCM a 256-bit 🔐 (standard NIST SP 800-38D / Linee Guida ACN-AgID 📜)**.
 
-*   **🔑 La Chiave Blu ( Master Key RAM Store ):** Rappresenta la logica di derivazione e wrapping delle chiavi tramite standard nativi del browser ( **PBKDF2** e **WebAuthn PRF / Passkey** ), temporaneamente custodita nella RAM volatile del Service Worker con un TTL rigido di 10 minuti.
+*   **🔑 La Chiave Blu ( Master Key RAM Store ):** Rappresenta la logica di derivazione e wrapping 🔑🎁 delle chiavi tramite standard nativi del browser ( **PBKDF2** e **WebAuthn PRF / Passkey 🔐🧬** ), temporaneamente custodita nella RAM volatile del Service Worker ⚙️🧠 con un TTL rigido di 10 minuti ⏳.
 
 ---
-- ℹ️ *Un'architettura nata da una provocazione tecnica indipendente, rifinita sul campo e strutturata secondo lo standard publiccode.yml v0.7.0 per proteggere l'ultimo miglio delle istituzioni pubbliche con una sana, robusta e pulsante paranoia difensiva.*
+- ℹ️ *Un'architettura nata da una provocazione tecnica indipendente 💡, rifinita sul campo 🪖 e strutturata secondo lo standard publiccode.yml v0.7.0 📜 per proteggere l'ultimo miglio delle istituzioni pubbliche 🏛️ con una sana, robusta e pulsante paranoia difensiva 🛡️.*
 
 </details>
 
@@ -251,30 +244,30 @@ Il logo di **Panzer-Core-Framework** non è un semplice elemento grafico statico
 <summary><b>⚙️🧭 Espandi Posizionamento Architetturale & Equivalenza Funzionale ( A cosa si avvicina )</b></summary>
 <br>
 
-* 👀 Dal punto di vista della protezione del dato sul dispositivo e della continuità operativa sul campo, **⚙️🪖 Panzer-Core-Framework** colma il divario strutturale tra una comune Web App e le soluzioni commerciali enterprise di **Mobile Application Management (MAM)** / **Containerizzazione Sicura** (es. *BlackBerry Workspaces*, *VMware Workspace ONE Content* o *Microsoft Intune App Protection*), avvicinandosi agli standard di:
+* 👀 Dal punto di vista della protezione del dato sul dispositivo 📱💾 e della continuità operativa sul campo 🪖, **⚙️🪖 Panzer-Core-Framework** colma il divario strutturale tra una comune Web App 🌐 e le soluzioni commerciali enterprise di **Mobile Application Management (MAM)** / **Containerizzazione Sicura** (es. *BlackBerry Workspaces*, *VMware Workspace ONE Content* o *Microsoft Intune App Protection*), avvicinandosi agli standard di:
 
-   * **🔐 Vault Crittografici Client-Side (*Zero-Knowledge*):** Cifratura a riposo (AES-GCM 256-bit), derivazione chiavi tramite standard nativi (PBKDF2 / WebAuthn PRF), blocco automatico in background e bonifica della memoria volatile.
+   * **🔐 Vault Crittografici Client-Side (*Zero-Knowledge*):** Cifratura a riposo (AES-GCM 256-bit), derivazione chiavi tramite standard nativi (PBKDF2 / WebAuthn PRF 🔐🧬), blocco automatico in background 🔒⏱️ e bonifica della memoria volatile 🧹🧠.
 
-   * **🔬🧬 Sistemi di *Content Disarm & Reconstruction (CDR)* e Sandbox Documentale:** Validazione forense preventiva dei file binari (*Magic Numbers*, anti-append, scansione euristica PDF) e rendering isolato in `iframe` opaco senza esposizione del contesto applicativo.
+   * **🔬🧬 Sistemi di *Content Disarm & Reconstruction (CDR)* e Sandbox Documentale 🔒👁️:** Validazione forense preventiva dei file binari (*Magic Numbers* 🔢, anti-append 🪝, scansione euristica PDF 📄) e rendering isolato in `iframe` opaco senza esposizione del contesto applicativo 🛡️.
 
-   * **📴 Piattaforme *Offline-First / Tactical Edge*:** Resilienza totale in assenza di rete (*Bunker Mode*) o su connettività mobile degradata (*Lie-Fi*).
+   * **📴 Piattaforme *Offline-First / Tactical Edge*:** Resilienza totale in assenza di rete (*Bunker Mode* 🛡️📦) o su connettività mobile degradata (*Lie-Fi* 🤥🛜).
 
-* 🛡️ A differenza delle soluzioni proprietarie, questo paradigma opera **a costo zero** e **senza vendor lock-in**, sfruttando esclusivamente standard nativi del browser W3C senza richiedere l'installazione di agenti MDM invasivi sui terminali degli operatori.
+* 🛡️ A differenza delle soluzioni proprietarie, questo paradigma opera **a costo zero 💰** e **senza vendor lock-in 🚫🔒**, sfruttando esclusivamente standard nativi del browser W3C 🌐 senza richiedere l'installazione di agenti MDM invasivi sui terminali degli operatori 📱.
 
 ### 📊 Tabella Comparativa di Posizionamento
 
 | Dimensione Operativa | 🌐 PWA / Web App Standard | ⚙️🪖 Panzer-Core-Framework | 🏢 Soluzioni MAM / Container Enterprise |
 | :--- | :--- | :--- | :--- |
-| **Protezione Dati Offline** | ❌ Nessuna (dati in chiaro in Cache/IndexedDB) | ✅ **AES-GCM 256-bit** (`PWA_Vault`) con Key Wrapping | ✅ Cifratura container a livello applicativo/OS |
-| **Autenticazione & Sblocco** | ⚠️ Token di sessione standard | ✅ **PIN (PBKDF2)** + **Passkey/Biometria (WebAuthn PRF)** | ✅ SSO / Biometria / Certificati MDM |
-| **Difesa da Manomissione Locale** | ❌ Nessuna ( fiducia cieca nel disco 💾 ) | ✅ **Firma contestuale (`X-PWA-Hash`)**, Canary, **DEV-ID HMAC** & *Thermal Shield* | ✅ Controlli di integrità / Jailbreak-Root detection |
-| **Apertura Documenti Sensibili** | ⚠️ Viewer nativo del browser (rischio exploit) | ✅ **SW Forensics** + **Sandbox `iframe` opaco** con **PDF.js isolato**, **Watermark 64×64** & **Kill-Switch DOM** | ✅ Viewer isolato proprietario / CDR |
-| **Reazione a Inattività / Accessi Forzati** | ❌ Sessione persistente | ✅ **Auto-lock (60s)**, avvisi Caveau/Visore, tetto sessione visore, zero-out RAM e **Wipe locale atomico ( *Tabula Rasa* ☢️💣 )** | ✅ Remote Wipe / Blocco selettivo app |
-| **Tracciamento & Wipe Dispositivo** | ❌ Nessuno | 🟡 **Modello Ibrido** (via funzioni native gratuite Android/Windows) + **Audit Forense `DEV-ID` offline** | ✅ Controllo hardware centralizzato |
-| **Indipendenza & Supply Chain** | ⚠️ Spesso legata a framework e pacchetti esterni | ✅ **Zero-Dependency nel Core/SDK** (Vanilla JS + PDF.js isolato) | ❌ Codice proprietario chiuso (*Vendor Lock-in*) |
-| **Costo Licenze & Riuso PA** | 🟢 Variabile | 🟢 **Gratuito — Rilasciato con licenza aperta EUPL v1.2 e metadati `publiccode.yml` secondo le Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD), idoneo alla valutazione comparativa e all'adozione da parte degli Enti** | 🔴 Canoni annuali per singolo dispositivo/utente |
+| **Protezione Dati Offline 📴** | ❌ Nessuna (dati in chiaro in Cache/IndexedDB) | ✅ **AES-GCM 256-bit 🔐** (`PWA_Vault`) con Key Wrapping 🔑🎁 | ✅ Cifratura container a livello applicativo/OS |
+| **Autenticazione & Sblocco 🔑** | ⚠️ Token di sessione standard | ✅ **PIN (PBKDF2)** + **Passkey/Biometria (WebAuthn PRF 🔐🧬)** | ✅ SSO / Biometria / Certificati MDM |
+| **Difesa da Manomissione Locale 🛡️** | ❌ Nessuna ( fiducia cieca nel disco 💾 ) | ✅ **Firma contestuale (`X-PWA-Hash`)**, Canary 🐤, **DEV-ID HMAC 🫆** & *Thermal Shield 🌡️🛡️* | ✅ Controlli di integrità / Jailbreak-Root detection |
+| **Apertura Documenti Sensibili 📄** | ⚠️ Viewer nativo del browser (rischio exploit) | ✅ **SW Forensics 🔬🧬** + **Sandbox `iframe` opaco 🔒👁️** con **PDF.js isolato 📄**, **Watermark 64×64 💧🫆** & **Kill-Switch DOM 🚨🛑** | ✅ Viewer isolato proprietario / CDR |
+| **Reazione a Inattività / Accessi Forzati ⏳** | ❌ Sessione persistente | ✅ **Auto-lock (60s)**, avvisi Caveau/Visore 🔔, tetto sessione visore 👁️⏳, zero-out RAM 🧹 e **Wipe locale atomico ( *Tabula Rasa* ☢️💣 )** | ✅ Remote Wipe / Blocco selettivo app |
+| **Tracciamento & Wipe Dispositivo 📱** | ❌ Nessuno | 🟡 **Modello Ibrido** (via funzioni native gratuite Android/Windows) + **Audit Forense `DEV-ID` offline 🔍🧪** | ✅ Controllo hardware centralizzato |
+| **Indipendenza & Supply Chain ⛓️** | ⚠️ Spesso legata a framework e pacchetti esterni | ✅ **Zero-Dependency nel Core/SDK 🍦** (Vanilla JS + PDF.js isolato) | ❌ Codice proprietario chiuso (*Vendor Lock-in*) |
+| **Costo Licenze & Riuso PA 💰** | 🟢 Variabile | 🟢 **Gratuito — Rilasciato con licenza aperta EUPL v1.2 🇪🇺📜 e metadati `publiccode.yml` secondo le Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD 🏛️), idoneo alla valutazione comparativa e all'adozione da parte degli Enti** | 🔴 Canoni annuali per singolo dispositivo/utente |
 
-* **ℹ️💡 Nota per RUP, RTD e CISO :** *Panzer-Core-Framework* non sostituisce un sistema **MDM** completo nella gestione hardware del dispositivo (es. policy di sistema operativo, blocco fotocamera o installazione pacchetti OS), ma **pareggia le garanzie di sicurezza sul perimetro applicativo e documentale**, *offrendo un presidio tattico immediato a costo zero per gli Enti Locali.* 🏛️
+* **ℹ️💡 Nota per RUP, RTD e CISO 🏛️:** *Panzer-Core-Framework* non sostituisce un sistema **MDM** completo nella gestione hardware del dispositivo (es. policy di sistema operativo, blocco fotocamera o installazione pacchetti OS), ma **pareggia le garanzie di sicurezza sul perimetro applicativo e documentale 🛡️**, *offrendo un presidio tattico immediato a costo zero 💰 per gli Enti Locali.* 🏛️
 
 </details>
 
@@ -329,40 +322,40 @@ mindmap
 
 ## 🛡️ Modulo di Sicurezza Avanzata e Conformità AgID.
 
-* **Dalla v7.9.16+ fino alla v7.9.57+ del Motore Panzer** ⚙️🪖, l'engine introduce la **Protezione dei Dati a livello locale ai massimi standard previsti dal CAD e dall'AgID** per la gestione delle informazioni nei servizi pubblici digitali:
+* **Dalla v7.9.16+ fino alla v7.9.57+ del Motore Panzer** ⚙️🪖, l'engine introduce la **Protezione dei Dati 💾 a livello locale ai massimi standard previsti dal CAD e dall'AgID 📜** per la gestione delle informazioni nei servizi pubblici digitali 🏛️:
 
 * 🔐 **Isolamento dei Flussi ( Zero-Trust ) :**    
-Separazione netta tra il magazzino di cache utente volatile con impronta di integrità (`X-PWA-Hash`) e il    
-🛡️⚙️ Bunker Core cifrato.
+Separazione netta tra il magazzino di cache utente volatile 📦🔓 con impronta di integrità (`X-PWA-Hash`) e il    
+🛡️⚙️ Bunker Core cifrato 📦🛡️.
 
 * 🇪🇺📜 **Licenza EUPL v1.2 :**    
-Il progetto è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti.
+Il progetto è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD 🏛️)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti.
 
 ### ⚙️🏗️ I Tre Pilastri Tecnologici :
 
 <details>
 <summary><b>🔹📱💻 Progressive Web App ( PWA 📲 ) Nativa</b></summary>
-<br>* Core Engine e SDK 100% Zero-Dependency (Vanilla JS nativo), con integrazione isolata di PDF.js 6.2.108 esclusivamente dentro l'iframe del Visore Sandbox, per garantire il massimo controllo del ciclo di vita del software, assenza di debito tecnologico e prestazioni ottimali anche su dispositivi datati.
+<br>* Core Engine e SDK 100% Zero-Dependency (Vanilla JS nativo 🍦⚡), con integrazione isolata di PDF.js 6.2.108 📄 esclusivamente dentro l'iframe del Visore Sandbox 🔒👁️, per garantire il massimo controllo del ciclo di vita del software, assenza di debito tecnologico e prestazioni ottimali anche su dispositivi datati 📱.
 <br><br>
-🔹 📥 Installazione nativa cross-platform senza intermediazione o dipendenza dagli store proprietari.
+🔹 📥 Installazione nativa cross-platform senza intermediazione o dipendenza dagli store proprietari 🚫🔒.
 </details>
 
 <details>
 <summary><b>🔹 📦🛡️ Bunker Mode ( Resilienza 🌐 Network-First con Profilazione Dinamica e 🔬🧬 SW Forensics )</b></summary>
 <br>
-🔹 🌐🏎️ Network-First con Race Condition : Massima freschezza dei dati in tempo reale, regolata da timeout dinamici ( da 15 a 120 secondi ) calcolati dall'algoritmo `getNetworkProfile` in base alla qualità della connessione ( RTT e downlink ).
+🔹 🌐🏎️ Network-First con Race Condition : Massima freschezza dei dati in tempo reale ⏱️, regolata da timeout dinamici ( da 15 a 120 secondi ⏳ ) calcolati dall'algoritmo `getNetworkProfile` in base alla qualità della connessione ( RTT e downlink 📡 ).
 <br><br>
-🔹 🔬🧬 SW Forensics ( Ispezione Binaria Sequenziale ) Ogni risorsa in transito verso il Cache Storage o verso il rendering a schermo deve superare tre scomparti stagni di validazione forense prima di ricevere il visto di conformità 📄🪪 :
+🔹 🔬🧬 SW Forensics ( Ispezione Binaria Sequenziale ) Ogni risorsa in transito verso il Cache Storage 🗄️ o verso il rendering a schermo 🖥️ deve superare tre scomparti stagni di validazione forense prima di ricevere il visto di conformità 📄🪪 :
 
-* Fase 1 ( 🤯 HEAD - Anti-MIME-Sniffing ) : Analisi crittografica dei primi byte dell'asset per l'estrazione e la verifica dei Magic Numbers (firme esadecimali immutabili). Se l'estensione dichiarata non coincide con la struttura binaria reale, il flusso viene troncato.
+* Fase 1 ( 🤯 HEAD - Anti-MIME-Sniffing ) : Analisi crittografica dei primi byte dell'asset per l'estrazione e la verifica dei Magic Numbers 🔢 (firme esadecimali immutabili). Se l'estensione dichiarata non coincide con la struttura binaria reale, il flusso viene troncato ✂️.
 
-* Fase 2 ( 👣 TAIL - Anti-Append Attack ) : Ispezione dei marcatori strutturali di coda ( Footer 🐾 ). Questo livello assicura che il file non sia stato alterato tramite iniezione di codice post-compilazione, garantendo la compatibilità forense con i documenti firmati digitalmente in formato PAdES.
+* Fase 2 ( 👣 TAIL - Anti-Append Attack ) : Ispezione dei marcatori strutturali di coda ( Footer 🐾 ). Questo livello assicura che il file non sia stato alterato tramite iniezione di codice post-compilazione 🪝, garantendo la compatibilità forense con i documenti firmati digitalmente in formato PAdES 📄✍️.
 
-* Fase 3 ( 🪵 BODY - Analisi Euristica PDF 📃 ) : Scansione stringente del flusso binario dei documenti per intercettare, isolare ed eradicare macro-istruzioni e vettori script malevoli ( */JS, /JavaScript, ecc...* ) prima dell'erogazione nel contesto isolato.
+* Fase 3 ( 🪵 BODY - Analisi Euristica PDF 📃 ) : Scansione stringente del flusso binario dei documenti per intercettare, isolare ed eradicare macro-istruzioni e vettori script malevoli 🚨 ( */JS, /JavaScript, ecc...* ) prima dell'erogazione nel contesto isolato 🔒👁️.
 <br>
 
 🔹 🗄️ Separazione dei Magazzini :
-Isolamento logico stringente tra l'area protetta dei file di sistema ( `📦🛡️ Bunker` ) e quella volatile delle risorse utente ( `📦🔓 Magazzino` ) con verifica d'impronta `X-PWA-Hash` a Caveau sbloccato e fallback forense `isValidBlob` a Caveau bloccato, con routine automatiche di auto-rigenerazione e tabula rasa controllata via `postMessage` in caso di corruzione del Vault.
+Isolamento logico stringente tra l'area protetta dei file di sistema ( `📦🛡️ Bunker` ) e quella volatile delle risorse utente ( `📦🔓 Magazzino` ) con verifica d'impronta `X-PWA-Hash` a Caveau sbloccato 🔓 e fallback forense `isValidBlob` 🔬🧬 a Caveau bloccato 🔒, con routine automatiche di auto-rigenerazione 🔄 e tabula rasa controllata via `postMessage` 💣💥 in caso di corruzione del Vault.
 
 </details>
 
@@ -370,8 +363,8 @@ Isolamento logico stringente tra l'area protetta dei file di sistema ( `📦🛡
 <summary><b>🔹 📘 Conformità e Riuso Open Source</b></summary>
 <br>
 🔹 🇪🇺📜 Rilascio sotto licenza    
-[ EUPL v1.2 ], che garantisce la libera condivisione, la modifica e il riuso del codice da parte di qualsiasi altro Ente o Pubblica Amministrazione, azzerando i costi di licensing e promuovendo la sovranità tecnologica digitale.<br><br>
-🔹 🏷️ Metadati nativi integrati tramite file `publiccode.yml` per l'indicizzazione automatica nei motori di ricerca AgID.
+[ EUPL v1.2 ], che garantisce la libera condivisione, la modifica e il riuso del codice da parte di qualsiasi altro Ente o Pubblica Amministrazione 🏛️, azzerando i costi di licensing 💰 e promuovendo la sovranità tecnologica digitale 🇮🇹.<br><br>
+🔹 🏷️ Metadati nativi integrati tramite file `publiccode.yml` per l'indicizzazione automatica nei motori di ricerca AgID 🔍.
 </details>
 
 </details>
@@ -391,7 +384,7 @@ Isolamento logico stringente tra l'area protetta dei file di sistema ( `📦🛡
   
 * 🔢 Opera secondo una rigida dottrina di     
 **🔐 Zero-Trust Assoluto**        
-🛑 all'interno dello **Scope isolato e protetto del Service-Worker** ⚙️, assumendo per **Principio Tattico che l'ambiente Runtime del Client, il File System locale o la rete siano parzialmente compromessi, Ostili o sotto Intercettazione.** 🗡️🏴‍☠️
+🛑 all'interno dello **Scope isolato e protetto del Service-Worker** ⚙️, assumendo per **Principio Tattico che l'ambiente Runtime del Client, il File System locale 💾 o la rete 📡 siano parzialmente compromessi, Ostili o sotto Intercettazione.** 🗡️🏴‍☠️
 
 * Ogni singola contromisura è stata *concepita e forgiata* applicando     
 🚧 **Sbarramenti Difensivi Reali** basati su una dottrina di **🟣 Purple Teaming**,     
@@ -440,32 +433,32 @@ Nelle architetture **PWA tradizionali**, il Service-Worker si fida cecamente del
 ### **Il Paradigma di** *Panzer v7.9.57+* 🪖 **:**
 
    * 🫙🔑 **Isolamento della Chiave, Pin-Protected Key Wrapping & WebAuthn PRF :**
-      * La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB (`PWA_Vault`) mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN tramite **PBKDF2 ( `900.000` iterazioni, fallback `100.000`, `SHA-256` )** e tramite **WebAuthn PRF** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale). Nel `ServiceWorker.js` (`v7.9.57+`), il filtro online a caveau chiuso (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`) limita il traffico di rete a caveau chiuso alle sole estensioni consentite, `sessionKeyStore` (`SESSION_TTL_MS = 10 min`) ripristina la chiave di sessione dopo la sospensione del Worker con bonifica esplicita dei byte grezzi e `generateUnlockPage` offre la pagina di sblocco HTML con nonce CSP. Lato client, `PanzerVaultManager` (`SDK v2.3.9.3` / `VaultManager v1.2.3` & `APP v2.4.6.2` con derivazione `DEV-ID` forense via HMAC-SHA256, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji) gestisce controllo stato all'avvio/refresh (`initVaultCheck`), blocco in background a 60s, avvisi dedicati di chiusura Caveau, inattività del visore (`VIEWER_IDLE_MS`) e tetto massimo di consultazione (`VIEWER_MAX_SESSION_MS`), generatore PIN a 32 caratteri in setup, coordinamento sblocco PIN/PRF (`onPromptPin`, `_promptUnlockIfLocked`, `handleForegroundVaultResume`), fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e visore isolato `js/sandbox_viewer.js` (`v1.6.2.3`) con **PDF.js 6.2.108** confinato nell'`iframe`, canale `MessageChannel`, watermark `64×64`, kill-switch DOM e bonifica RAM/DOM senza `innerHTML`.
+      * La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB (`PWA_Vault` 🗄️) mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN tramite **PBKDF2 ( `900.000` iterazioni, fallback `100.000`, `SHA-256` )** e tramite **WebAuthn PRF 🔐🧬** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale). Nel `ServiceWorker.js` (`v7.9.57+`), il filtro online a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`) limita il traffico di rete a caveau chiuso alle sole estensioni consentite, `sessionKeyStore` (`SESSION_TTL_MS = 10 min` ⏳) ripristina la chiave di sessione dopo la sospensione del Worker con bonifica esplicita dei byte grezzi 🧹 e `generateUnlockPage` offre la pagina di sblocco HTML con nonce CSP. Lato client, `PanzerVaultManager` (`SDK v2.3.9.3` / `VaultManager v1.2.3` & `APP v2.4.6.2` con derivazione `DEV-ID` 🫆 forense via HMAC-SHA256, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` ❄️🛡️ e intestazioni JSDoc con emoji 📚✨) gestisce controllo stato all'avvio/refresh (`initVaultCheck`), blocco in background a 60s 🔒⏱️, avvisi dedicati di chiusura Caveau 🔔, inattività del visore (`VIEWER_IDLE_MS` 👁️⏳) e tetto massimo di consultazione (`VIEWER_MAX_SESSION_MS` ⏱️🔒), generatore PIN a 32 caratteri in setup 🔑, coordinamento sblocco PIN/PRF (`onPromptPin`, `_promptUnlockIfLocked`, `handleForegroundVaultResume`), fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e visore isolato `js/sandbox_viewer.js` (`v1.6.2.3` 🔒👁️) con **PDF.js 6.2.108 📄** confinato nell'`iframe`, canale `MessageChannel` 🔌, watermark `64×64` 💧🫆, kill-switch DOM 🚨🛑 e bonifica RAM/DOM 🧹 senza `innerHTML`.
 
    * 🧬🗄️ **Integrità e Coerenza del Magazzino (`userCache`):**
-      * In scrittura (`processAndStore`), le risorse non cifrate destinate a `userCache` ricevono un'impronta `X-PWA-Hash` (`getHash` con `PANZER_USERCACHE_SALT_V1`) legata al payload, al contesto (`path`, `type`, `date`, `lastMod`) e a un salt deterministico derivato dalla `encryptionKey` in RAM. In lettura e sulle varianti immagine, a Caveau sbloccato viene verificata l'impronta (con rimozione protetta in caso di manomissione), mentre a Caveau bloccato resta attivo il controllo forense `isValidBlob`.
+      * In scrittura (`processAndStore`), le risorse non cifrate destinate a `userCache` ricevono un'impronta `X-PWA-Hash` (`getHash` con `PANZER_USERCACHE_SALT_V1`) legata al payload, al contesto (`path`, `type`, `date`, `lastMod`) e a un salt deterministico derivato dalla `encryptionKey` 🔑 in RAM. In lettura e sulle varianti immagine 🖼️, a Caveau sbloccato 🔓 viene verificata l'impronta (con rimozione protetta in caso di manomissione), mentre a Caveau bloccato 🔒 resta attivo il controllo forense `isValidBlob` 🔬🧬.
 
    * 🚧⏱️ **Sbarramento - ( Anti-Timing Attack ) :** 
       * 💾 Il database locale non viene considerato infallibile.
-      * ⚙️ Il motore implementa una 🏁 gara asincrona contro un ⏱️ timeout casuale **calcolato sul reale stress della CPU.**  
+      * ⚙️ Il motore implementa una 🏁 gara asincrona contro un ⏱️ timeout casuale **calcolato sul reale stress della CPU 🧠.**  
 Questo meccanismo esclude i falsi positivi causati da freeze hardware dell'I/O e intercetta all'istante le **rimozioni dolose dei record** eseguite tramite manipolazione a caldo.
 
 * 🔬🕵️ **SW Forensics** <br> ( *Ispezione Binaria Sequenziale* ):
-   * 📦🚀 Ogni risorsa in transito verso il Cache Storage o verso il rendering a schermo deve superare la validazione forense (incluso il controllo sul plaintext decifrato estratto dal Bunker) prima di ricevere il visto di conformità 📄🪪 :
+   * 📦🚀 Ogni risorsa in transito verso il Cache Storage 🗄️ o verso il rendering a schermo 🖥️ deve superare la validazione forense (incluso il controllo sul plaintext decifrato estratto dal Bunker) prima di ricevere il visto di conformità 📄🪪 :
       * 1 ( 🚫🔖👃 *Anti-MIME-Sniffing* ).
       * 2 ( 🚫🪝⚔️ *Anti-Append Attack* ).
       * 3 ( 🕵️⚙️📄 *Analisi Euristica PDF* ). <br><br> ℹ️ **Nota :** `Migliorata di Versione in Versione...`
 
 * 🫙🔀 **Isolamento Compartimentato** dei Flussi e Continuità Cautelativa
 Il ciclo di vita degli eventi di fetch è segregato all'interno del Fetch Strict Layer, un'architettura di instradamento a `5` sezioni indipendenti.
-   * 🔀🌐 **I flussi telematici vengono normalizzati**, depurati dai parametri di query ed instradati dinamicamente in base alla telemetria hardware del segnale di rete.
+   * 🔀🌐 **I flussi telematici vengono normalizzati**, depurati dai parametri di query ed instradati dinamicamente in base alla telemetria hardware del segnale di rete 📡.
 
 * 🇮🇹🏛️ **Indipendenza e Longevità Istituzionale ( CAD & AgID ).**
 
-Il ⚙️🪖 motore **Panzer v7.9.57+** (supportato da SDK v2.3.9.3 / VaultManager v1.2.3, App v2.4.6.2 e Sandbox Viewer v1.6.2.3 con PDF.js 6.2.108 isolato) è ingegnerizzato seguendo il principio di sovranità tecnologica :
+Il ⚙️🪖 motore **Panzer v7.9.57+** (supportato da SDK v2.3.9.3 / VaultManager v1.2.3, App v2.4.6.2 e Sandbox Viewer v1.6.2.3 con PDF.js 6.2.108 isolato) è ingegnerizzato seguendo il principio di sovranità tecnologica 🇮🇹 :
 
-* **🟢 Zero Vendor Lock-in :** Core Engine e SDK 100% Zero-Dependency (Vanilla JS nativo), con integrazione isolata di PDF.js 6.2.108 esclusivamente dentro l'iframe del Visore Sandbox. 🍦   
-Il progetto è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti e superando i rigidi capitolati di ispezione e censimento su **Developers Italia.**
+* **🟢 Zero Vendor Lock-in :** Core Engine e SDK 100% Zero-Dependency (Vanilla JS nativo 🍦⚡), con integrazione isolata di PDF.js 6.2.108 📄 esclusivamente dentro l'iframe del Visore Sandbox 🔒👁️.   
+Il progetto è rilasciato con licenza aperta **EUPL v1.2 🇪🇺📜** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD 🏛️)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti e superando i rigidi capitolati di ispezione e censimento su **Developers Italia 🇮🇹.**
 
 </details>
 
@@ -481,9 +474,9 @@ Il progetto è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccod
 > 📊🛠️ **Console del Browser** in ambiente di produzione :
 > 
 > 🏛️ **Tale architettura consente all'Istruttore Informatico 🧑‍💻 dell'Amministrazione o ai tecnici ispettivi** degli organi preposti ( **AgID / Developers Italia / ACN** ) 🏛️  
-> di eseguire il collaudo visivo e l'audit completo nei **DevTools** 🛠️ e, successivamente, **attivare la blindatura nativa** dell'applicazione per l'esercizio pubblico.
+> di eseguire il collaudo visivo e l'audit completo nei **DevTools** 🛠️ e, successivamente, **attivare la blindatura nativa 🛡️** dell'applicazione per l'esercizio pubblico 🚀.
 > 
-> ℹ️ **L'Ente in fase di deployment definitivo deve applicare perentoriamente questo interruttore di inibizione globale** (o presidi equivalenti validati): il frontend intercetta, normalizza e inoltra via `postMessage` con buffer di attesa finché `navigator.serviceWorker.controller` non è attivo, mentre il Service Worker gestisce cifratura, stivaggio in Cache API e trasmissione verso l'endpoint, fermo restando che i presidi lato client operano come barriera difensiva complementare a **CSP**, autenticazione/integrità server-side e controllo accessi sull'endpoint.
+> ℹ️ **L'Ente in fase di deployment definitivo deve applicare perentoriamente questo interruttore di inibizione globale 🛑** (o presidi equivalenti validati): il frontend intercetta, normalizza e inoltra via `postMessage` 📨 con buffer di attesa ⏳ finché `navigator.serviceWorker.controller` non è attivo, mentre il Service Worker ⚙️ gestisce cifratura 🔐, stivaggio in Cache API 🗄️ e trasmissione verso l'endpoint 📡, fermo restando che i presidi lato client operano come barriera difensiva complementare a **CSP 🛡️**, autenticazione/integrità server-side e controllo accessi sull'endpoint.
 
 <details>
 <summary><b>🔹 🖥️⚙️ FRONTEND ( MAIN THREAD / WINDOW ) — INTERCETTAZIONE CONSOLE, ERRORI E INOLTRO VIA POSTMESSAGE :</b></summary>
