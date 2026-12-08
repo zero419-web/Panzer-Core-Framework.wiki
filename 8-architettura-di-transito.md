@@ -7,7 +7,7 @@
 >
 >    - 🏗️ **è un Concept Architetturale e Framework di Sicurezza per le Pubbliche Amministrazioni intenzionate ad adottare il Modello.**
 >
->       - 🔃 Last Revision: v8.6
+>       - 🔃 Last Revision: 9.0
 
 ---
 
@@ -16,14 +16,14 @@
 > [!IMPORTANT]
 > 🆘 **Linee Guida per il Responsabile della Transizione Digitale ( *RTD* ) e l'Istruttore Informatico 👩‍💻**
 >
-> 📜 In conformità con il quadro normativo nazionale 🇮🇹 ed 🇪🇺 **Europeo** che disciplina la digitalizzazione della **Pubblica Amministrazione** e la tutela dei **dati personali**, l'intero ciclo di vita del dato gestito dal modulo *Smart Upload* di *🪖 Panzer v7+* è progettato secondo i principi di **Privacy by Design** e **Privacy by Default** (Art. 25 del Regolamento UE 2016/679 - GDPR).
+> 📜 In conformità con il quadro normativo nazionale 🇮🇹 ed 🇪🇺 **Europeo** che disciplina la digitalizzazione della **Pubblica Amministrazione** e la tutela dei **dati personali**, l'intero ciclo di vita del dato gestito dal modulo *Smart Upload* di *🪖 Panzer v7.9.60+ (v2.x SDK)* è progettato secondo i principi di **Privacy by Design** e **Privacy by Default** (Art. 25 del Regolamento UE 2016/679 - GDPR).
 >
 > 🏛️👩‍💻 **L'Istruttore Informatico** è tenuto a vigilare sull'adozione delle seguenti **buone pratiche** e sul rispetto dei relativi riferimenti di legge:
 
 #### 1. 🧼 Annichilimento Obbligatorio della RAM e Forensics anti-Memory Inspection
 
 - **🧹 Buona pratica:** L'uso sistematico del metodo `.fill(0)` sugli ArrayBuffer contenenti il plaintext decifrato è una misura tecnica imperativa. L'Istruttore Informatico deve verificare che nessuna eccezione o crash a runtime lasci residui informativi nella memoria volatile del browser, bloccando preventivamente attacchi di tipo *memory scraping*.
-⚠️ Aggiornamento Tecnico 🪖 v7.6+: L'annichilimento tramite `.fill(0)` deve essere implementato utilizzando un blocco **finally** in ogni funzione asincrona che gestisce payload in chiaro, garantendo che la memoria venga bonificata anche in presenza di eccezioni non gestite nel thread del Service Worker.
+⚠️ Aggiornamento Tecnico 🪖 v7.9.60+: L'annichilimento tramite `.fill(0)` deve essere implementato utilizzando un blocco **finally** in ogni funzione asincrona che gestisce payload in chiaro, garantendo che la memoria venga bonificata anche in presenza di eccezioni non gestite nel thread del Service Worker.
 
 - **⚖️ Riferimento di Legge:** **Art. 5, par. 1, lett. f) del GDPR** (Integrità e riservatezza) e l'**Art. 51 del CAD (Codice dell'Amministrazione Digitale - D.Lgs. 82/2005)** riguardante la sicurezza dei dati e dei sistemi delle PA.
 
@@ -49,7 +49,7 @@
 
 ## 👀📌 1. Visione d'Insieme del Flusso Operativo (Pipeline Generale)
 
-- Il consolidamento, l'archiviazione e la trasmissione dei moduli amministrativi e dei relativi allegati binari (PDF, Immagini) all'interno del motore *🪖 Panzer v7.6+* seguono un protocollo asincrono rigoroso. Il sistema garantisce l'assenza totale di segreti o payload in chiaro all'interno dello storage persistente, isolando i dati fino al riscontro positivo del server dell'ente e mantenendo il caveau al sicuro anche quando la chiave volatile non è ancora sbloccata in RAM.
+- Il consolidamento, l'archiviazione e la trasmissione dei moduli amministrativi e dei relativi allegati binari (PDF, Immagini) all'interno del motore *🪖 Panzer v7.9.60+ (v2.x SDK)* seguono un protocollo asincrono rigoroso. Il sistema garantisce l'assenza totale di segreti o payload in chiaro all'interno dello storage persistente, isolando i dati fino al riscontro positivo del server dell'ente e mantenendo il caveau al sicuro anche quando la chiave volatile non è ancora sbloccata in RAM.
 
 ---
 
@@ -113,7 +113,7 @@ graph TD
 <summary><b>🔹📄 Log di Spedizione</b></summary>
 <br>
 
-| Esempi di Log di Console (SW - PANZER v7.6+ 🪖) | Innesco Operativo / Perimetro Zero-Trust 🔐 |
+| Esempi di Log di Console (SW - PANZER v7.9.60+ 🪖) | Innesco Operativo / Perimetro Zero-Trust 🔐 |
 | :--- | :--- |
 | `📦🛡️ SW: Modulo intercettato e sigillato nel Bunker.` | Intercettazione forense nell'evento `fetch`, cifratura nativa e stivaggio nel Cache Storage. |
 | `🔒⏳ SW: Caveau chiuso in RAM. Record in attesa di sblocco senza interruzione coda.` | Il modulo resta al sicuro nel Bunker Cache finché l'operatore non sblocca `encryptionKey` in memoria volatile. |
@@ -193,7 +193,7 @@ sequenceDiagram
 
 ```javascript
 /**
- * @fileoverview Intercettazione Forense e Messa in Sicurezza (Fetch Layer) - SPECIFICA PANZER v7.6+ 🪖
+ * @fileoverview Intercettazione Forense e Messa in Sicurezza (Fetch Layer) - SPECIFICA PANZER v7.9.60+ 🪖
  * @description Intercetta le richieste di tipo POST indirizzate alla sottomissione dei moduli.
  * Incapsulato in costante immutabile congelata a runtime tramite Object.freeze
  */
@@ -242,7 +242,7 @@ const PANZER_FETCH_LAYER = Object.freeze({
             const vaultUnlocked = (typeof encryptionKey !== 'undefined' && Boolean(encryptionKey));
 
             if (isOnline && vaultUnlocked) {
-                const spedito = await transCrittaESpedisci(vaultKey);
+                const spedito = await PANZER_CRYPTO_TRANSFER.transCrittaESpedisci(vaultKey);
                 if (spedito) {
                     console.info(`📦🛡️ SW: Modulo trasmesso con successo all'endpoint remoto`);
 
@@ -368,7 +368,7 @@ sequenceDiagram
 
 ```javascript
 /**
- * @fileoverview Sblocco Asincrono Background Sync e Gestore Centralizzato - COMPATIBILE PANZER v7.6+ 🪖
+ * @fileoverview Sblocco Asincrono Background Sync e Gestore Centralizzato - COMPATIBILE PANZER v7.9.60+ 🪖
  * @description Intercetta il risveglio radio telematico ed esegue lo svuotamento bilanciato in uscita (upload)
  * senza interrompersi in caso di caveau chiuso in RAM.
  */
@@ -423,6 +423,8 @@ const PANZER_SYNC_LAYER = Object.freeze({
 
                 const netProfile = getNetworkProfile(self.navigator);
                 const maxParallelRequests = netProfile.limit;
+                const totaliInCoda = codaSpedizione.length;
+                let inviatiConfermati = 0;
 
                 console.info(`🏎️ RET_DB: Sblocco parallelo agganciato a CONFIG. Concorrenza attiva: ${maxParallelRequests} canali.`);
 
@@ -446,11 +448,16 @@ const PANZER_SYNC_LAYER = Object.freeze({
                         }
 
                         if (await checkRealOnline('sync')) {
-                            const esitoInvio = await transCrittaESpedisci(req.url);
+                            const esitoInvio = await PANZER_CRYPTO_TRANSFER.transCrittaESpedisci(req.url);
 
                             if (esitoInvio) {
                                 await cache.delete(req);
+                                inviatiConfermati += 1;
                                 console.info(`🗑️🛡️ RET_DB: Record ${req.url} rimosso dal Bunker dopo conferma server.`);
+
+                                if (typeof PANZER_TELEMETRY_LAYER !== 'undefined' && typeof PANZER_TELEMETRY_LAYER.notificaAvanzamentoUI === 'function') {
+                                    await PANZER_TELEMETRY_LAYER.notificaAvanzamentoUI(inviatiConfermati, totaliInCoda, maxParallelRequests);
+                                }
                             }
                         }
                     }));
@@ -543,7 +550,7 @@ sequenceDiagram
 
 ```javascript
 /**
- * ⚙️ @fileoverview Core Trans-Cifratura e Spedizione - SPECIFICA PANZER v7.6+ 🪖
+ * ⚙️ @fileoverview Core Trans-Cifratura e Spedizione - SPECIFICA PANZER v7.9.60+ 🪖
  * 🛡️🤝 @description Gestisce l'handshake, la decrittazione volatile, la ricrittazione asimmetrica per il gateway
  * 🧽 ed esegue l'annichilimento sistematico della RAM e dello Stack Trace.
  */
@@ -730,7 +737,7 @@ sequenceDiagram
 ```php
 <?php
 /**
- * 📥🏛️ @fileoverview Gateway di Ricezione Forense e Trans-Cifratura (Server Side PA Layer) - METODO PANZER v7.6+ 🪖
+ * 📥🏛️ @fileoverview Gateway di Ricezione Forense e Trans-Cifratura (Server Side PA Layer) - METODO PANZER v7.9.60+ 🪖
  */
 
 header("Access-Control-Allow-Origin: " . ($_SERVER['REQUEST_SCHEME'] ?? 'https') . "://" . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
@@ -960,7 +967,7 @@ if (strpos($requestUri, '/api/secure-upload') !== false && ($_SERVER['REQUEST_ME
 
 ```javascript
 /**
- * @fileoverview Gateway di Cifratura Interna (Bunker Encrypt Layer) - COMPATIBILE PANZER v7.6+ 🪖
+ * @fileoverview Gateway di Cifratura Interna (Bunker Encrypt Layer) - COMPATIBILE PANZER v7.9.60+ 🪖
  */
 const PANZER_ENCRYPTION_GATEWAY = Object.freeze({
     handleBunkerEncrypt: async (event, startForensicTime) => {
@@ -983,6 +990,9 @@ const PANZER_ENCRYPTION_GATEWAY = Object.freeze({
             }
 
             const blobCifrato = await encryptBlob(blobGrezzo);
+            if (!blobCifrato) {
+                throw new Error("VAULT_LOCKED_NO_KEY");
+            }
 
             arrayBuffer = await blobCifrato.arrayBuffer();
             bufferUint8 = new Uint8Array(arrayBuffer);
@@ -1003,7 +1013,7 @@ const PANZER_ENCRYPTION_GATEWAY = Object.freeze({
                 status: 200,
                 headers: {
                     'Content-Type': 'text/plain',
-                    'X-Panzer-Gateway': 'Validated-v7.6'
+                    'X-Panzer-Gateway': 'Validated-v7.9.60'
                 }
             });
 
@@ -1055,7 +1065,7 @@ self.addEventListener('fetch', (event) => {
 
 ```javascript
 /**
- * 📊 @fileoverview Gateway PA - Script di Front-End (UI Context) - EDIZIONE PANZER v7.6+ 🪖
+ * 📊 @fileoverview Gateway PA - Script di Front-End (UI Context) - EDIZIONE PANZER v7.9.60+ 🪖
  */
 const PanzerAuthUI = Object.freeze({
     endpoints: Object.freeze({
@@ -1153,7 +1163,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 ## 🧪 6. Pre-Validazione Allegati via postMessage (Frontend Linkage)
 
-- 🔝 Al fine di ottimizzare l'esperienza utente e garantire l'integrità dei flussi documentali prima della fase di sottomissione telematica, il motore *Panzer v7+ 🪖* espone un canale di verifica preventiva. Il frontend può delegare il controllo strutturale dei file selezionati (es. conformità dei documenti PDF) al Service Worker sfruttando un `MessageChannel` protetto con verifica di origine e integrità e riciclando la funzione del core `isValidBlob`.
+- 🔝 Al fine di ottimizzare l'esperienza utente e garantire l'integrità dei flussi documentali prima della fase di sottomissione telematica, il motore *Panzer v7.9.60+ 🪖* espone un canale di verifica preventiva. Il frontend può delegare il controllo strutturale dei file selezionati (es. conformità dei documenti PDF) al Service Worker sfruttando un `MessageChannel` protetto con verifica di origine e integrità e riciclando la funzione del core `isValidBlob`.
 
 ---
 
@@ -1202,7 +1212,7 @@ graph LR
 
 ```javascript
 /**
- * 📣 @fileoverview Canale di Comunicazione ed Ispezione dei File - PANZER v7.6+ 🪖
+ * 📣 @fileoverview Canale di Comunicazione ed Ispezione dei File - PANZER v7.9.60+ 🪖
  */
 const PANZER_MESSAGE_LAYER = Object.freeze({
     handleMessageEvent: async (event) => {
@@ -1294,7 +1304,7 @@ self.addEventListener('message', (event) => {
 
 ```javascript
 /**
- * 🔬📦📊 @fileoverview Canale Client per Ispezione File (UI Context Bridge) - EDIZIONE PANZER v7.6+ 🪖
+ * 🔬📦📊 @fileoverview Canale Client per Ispezione File (UI Context Bridge) - EDIZIONE PANZER v7.9.60+ 🪖
  */
 const PANZER_VALIDATION_BRIDGE = Object.freeze({
     inviaFileAVerificaPWA: function(fileOggetto) {
@@ -1465,7 +1475,7 @@ graph TD
 
 ```javascript
 /**
- * @fileoverview Canale di Telemetria e Broadcast Avanzamento UI - COMPATIBILE PANZER v7.6+ 🪖
+ * @fileoverview Canale di Telemetria e Broadcast Avanzamento UI - COMPATIBILE PANZER v7.9.60+ 🪖
  */
 const PANZER_TELEMETRY_LAYER = Object.freeze({
     notificaAvanzamentoUI: async (inviati, totali, limiteConcorrenza) => {
@@ -1517,7 +1527,7 @@ const PANZER_TELEMETRY_LAYER = Object.freeze({
 
 ```javascript
 /**
- * 📥📊 @fileoverview Ricevitore degli Stati di Avanzamento Telematico (UI Context) - COMPATIBILE PANZER v7.6+ 🪖
+ * 📥📊 @fileoverview Ricevitore degli Stati di Avanzamento Telematico (UI Context) - COMPATIBILE PANZER v7.9.60+ 🪖
  */
 const PANZER_UI_TELEMETRY_RECEIVER = Object.freeze({
     handleProgressBroadcast: function(payload) {
@@ -1654,7 +1664,7 @@ graph TD
 
 ```javascript
 /**
- * 🔍🛒 @fileoverview Scanner di Inventario per la Cache del Bunker - COMPATIBILE PANZER v7.6+ 🪖
+ * 🔍🛒 @fileoverview Scanner di Inventario per la Cache del Bunker - COMPATIBILE PANZER v7.9.60+ 🪖
  */
 const PANZER_INVENTORY_SCANNER = Object.freeze({
     handleInventoryRequest: async (event) => {
@@ -1757,7 +1767,7 @@ self.addEventListener('message', (event) => {
 
 ```javascript
 /**
- * @fileoverview Canale Client per Inventario Bunker (UI Context Bridge) - COMPATIBILE PANZER v7.6+ 🪖
+ * @fileoverview Canale Client per Inventario Bunker (UI Context Bridge) - COMPATIBILE PANZER v7.9.60+ 🪖
  */
 const PANZER_INVENTORY_BRIDGE = Object.freeze({
     ottieniInventarioBunker: function() {
@@ -1993,7 +2003,7 @@ flowchart TD
 
 ```javascript
 /**
- * 💉 @fileoverview Iniettore Forense ad Adattabilità Massima - SPECIFICA MODELLO PANZER v7.6+ 🪖
+ * 💉 @fileoverview Iniettore Forense ad Adattabilità Massima - SPECIFICA MODELLO PANZER v7.9.60+ 🪖
  */
 const CODICE_SHIELD_FRONTEND = `
 (function() {
@@ -2186,7 +2196,7 @@ self.addEventListener('fetch', (event) => {
 > ⚖️ Inquadramento Giuridico-Amministrativo (📜🇮🇹 *Art. 68 CAD*):
 > - Al fine di contrastare il fenomeno del **🛑 Vendor lock-in** e garantire il trasferimento asettico e sicuro dei dati sensibili da applicativi proprietari **❌📖 Privi di API documentate**, questo livello realizza un ponte di migrazione in-page.
 >
-> - 👨‍💻 L'Istruttore Informatico può iniettare il modulo client direttamente nel vecchio applicativo, mentre il ⚙️🪖 Core Panzer v7.6+ valida il flusso di transito.
+> - 👨‍💻 L'Istruttore Informatico può iniettare il modulo client direttamente nel vecchio applicativo, mentre il ⚙️🪖 Core Panzer v7.9.60+ valida il flusso di transito.
 
 > [!NOTE]
 > IL [Passo 10-1.](https://github.com/zero419-web/PWA-Pizza-Engine/wiki/8-Architettura-di-Transito#%EF%B8%8F-10-1-gateway-restful-automatizzato) è la versione **automatizzata** e perfezionata del passo 10, quindi è quella **più consigliata da utilizzare** come esempio.
@@ -2214,7 +2224,7 @@ flowchart LR
 
     E --> F[🎁 Impacchettamento Blob JSON]
 
-    F --> G{🔬 3. DNA CHECK RIGOROSO: isValidBlob di Panzer v7.6?}
+    F --> G{🔬 3. DNA CHECK RIGOROSO: isValidBlob di Panzer v7.9.60?}
 
     G -- 🟢 SUPERATO --> H[🔐 4. CIFRATURA LOCALE: encryptBlob con Key Volatile]
     G -- ❌ AUTENTICAZIONE FALLITA --> Err
@@ -2456,7 +2466,7 @@ graph TD
 ```javascript
 javascript:(function() {
     /**
-     * @fileoverview Script di Estrazione ed Iniezione per Applicativi Legacy - PANZER v7.6+ 🪖
+     * @fileoverview Script di Estrazione ed Iniezione per Applicativi Legacy - PANZER v7.9.60+ 🪖
      */
     const PANZER_INJECTED_ADAPTER = Object.freeze({
         selettoriId: ['#txtIdPraticaLegacy', '[name="id_pratica_old"]', '#pratica_id', '#id_doc'],
@@ -2528,7 +2538,7 @@ javascript:(function() {
 
             const btn = document.createElement("button");
             btn.id = "panzer-inject-btn";
-            btn.innerHTML = "⚙️🪖 Esporta con Core Panzer v7+";
+            btn.innerHTML = "⚙️🪖 Esporta con Core Panzer v7.9.60+";
             btn.style.position = "fixed";
             btn.style.bottom = "20px";
             btn.style.right = "20px";
@@ -2784,7 +2794,7 @@ self.addEventListener('fetch', (event) => {
 
 - 🧩 Pipeline di verifica e intelligenza artificiale `IA` eseguita interamente sul client (*Local-First* 📵).
    - 📦 **Prima che qualsiasi pacchetto dati venga firmato, ricriptato e preparato per l'handshake di rete verso i gateway della PA** 🌩️🏛️.
-   - 🕵️ **il Service Worker (Core Panzer v7.6+ ⚙️🪖)** intercetta il flusso decifrato in RAM, 🧬🔍 ne estrae un campione semantico e lo sottopone a un'analisi euristica o basata su **modelli LLM locali** (*WebNN/Built-in AI* 🤖) per verificarne la conformità strutturale.
+   - 🕵️ **il Service Worker (Core Panzer v7.9.60+ ⚙️🪖)** intercetta il flusso decifrato in RAM, 🧬🔍 ne estrae un campione semantico e lo sottopone a un'analisi euristica o basata su **modelli LLM locali** (*WebNN/Built-in AI* 🤖) per verificarne la conformità strutturale.
 
 > [!IMPORTANT]
 > 🚨 **NOTA DI IMPLEMENTAZIONE OBBLIGATORIA !**
@@ -2875,7 +2885,7 @@ flowchart LR
 
 ```javascript
 /**
- * ⚙️🪖 PANZER v7.6+ - 🧩 MODULO ADDIZIONALE: VALUTAZIONE IA LOCALE ZERO-TRUST 🤖🔐
+ * ⚙️🪖 PANZER v7.9.60+ - 🧩 MODULO ADDIZIONALE: VALUTAZIONE IA LOCALE ZERO-TRUST 🤖🔐
  */
 const PANZER_LOCAL_AI_VALIDATOR = Object.freeze({
     analizzaContenuto: async function(idPratica, plainBuffer) {
@@ -3035,7 +3045,7 @@ sequenceDiagram
 
 ```javascript
 /**
- * ⚙️ @fileoverview Core Trans-Cifratura e Spedizione - SPECIFICA PANZER v7.6+ 🪖
+ * ⚙️ @fileoverview Core Trans-Cifratura e Spedizione - SPECIFICA PANZER v7.9.60+ 🪖
  */
 const PANZER_CRYPTO_TRANSFER = Object.freeze({
     transCrittaESpedisci: async (vaultUrl) => {
@@ -3314,7 +3324,7 @@ sequenceDiagram
 ```php
 <?php
 /**
- * 📥🏛️ @fileoverview Gateway di Ricezione Forense e Trans-Cifratura (Server Side PA Layer 🌩️🏛️) - METODO PANZER v7.6+ 🪖
+ * 📥🏛️ @fileoverview Gateway di Ricezione Forense e Trans-Cifratura (Server Side PA Layer 🌩️🏛️) - METODO PANZER v7.9.60+ 🪖
  */
 
 header("Access-Control-Allow-Origin: " . ($_SERVER['REQUEST_SCHEME'] ?? 'https') . "://" . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
@@ -3853,7 +3863,7 @@ self.addEventListener('message', (event) => {
 });
 
 /**
- * ⚙️🪖 PANZER v7.6+ - 🧩 VALUTAZIONE IA LOCALE ZERO-TRUST WITH MP-AI 🤖🔐🪖👮
+ * ⚙️🪖 PANZER v7.9.60+ - 🧩 VALUTAZIONE IA LOCALE ZERO-TRUST WITH MP-AI 🤖🔐🪖👮
  */
 const PANZER_LOCAL_AI_VALIDATOR = Object.freeze({
     analizzaContenuto: async function(idPratica, plainBuffer) {
