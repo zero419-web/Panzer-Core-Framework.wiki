@@ -7,7 +7,7 @@
 >
 >    - 🏗️ **è un Concept Architetturale e Framework di Sicurezza per le Pubbliche Amministrazioni intenzionate ad adottare il Modello.**
 >
->       - 🔃 Last Revision: v2.2
+>       - 🔃 Last Revision: v2.4
 
 ---
 
@@ -772,7 +772,7 @@ btnInviaDavvero.onclick = async () => {
 </details>
 
 <details>
-<summary><b>🔹Code's Example 🎛️ <br>📥 Nel Frontend del PC B ( Ricevente ):/b>
+<summary><b>🔹Code's Example 🎛️ <br>📥 Nel Frontend del PC B ( Ricevente ):</b>
 </summary>
 <br>
 
