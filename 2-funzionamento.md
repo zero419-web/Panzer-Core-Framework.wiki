@@ -2,7 +2,7 @@
 
 # ⚙️ Capitolo 2 : Architettura e Funzionamento <br> ( 🧐 Sotto il cofano )
 
-- Il funzionamento del Motore <br>🪖 *Panzer v7.9.57+* si basa sull'**Isolamento dei Flussi 🔀🛡️**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete 📡🌐, sul filtro online selettivo a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sull'integrità di `userCache` 🗄️ tramite impronta vincolata a contesto/salt (`getHash` con `PANZER_USERCACHE_SALT_V1` + `X-PWA-Hash` con fallback forense `isValidBlob` a Caveau bloccato 🔐), sulla persistenza di sessione con TTL ⏳🔑 e bonifica dei byte grezzi (`sessionKeyStore`), sulla bonifica RAM garantita nei blocchi `finally` 🧹 con slicing esatto delle viste (`byteOffset` / `byteLength`), sull'hardening del Cache Hit Layer (`204`/`304`, `response.bodyUsed` in `injectSecurityHeaders` 💉🔰) e del Critical Fallback Block 🚧, e sul meccanismo di **Key Wrapping 🔑🎁 (PBKDF2 `900.000` iterazioni con fallback `100.000` + WebAuthn PRF 🔐🧬 con fallback multilivello / HKDF-SHA256 + AES-GCM)**, affiancato dalla derivazione forense del `DEV-ID` 🫆 tramite **HMAC-SHA256**, dal **Visore Sandbox (`v1.6.2.3`) 🔒👁️** con **PDF.js 6.2.108 📄** confinato nell'`iframe`, canale `MessageChannel` 🔌, **watermark forense 64×64 💧🫆** e kill-switch DOM 🚨🛑, e dalla **verifica forense offline 🔍🧪** (`PANZER_ANALISI_FORENSE_DEMO.html`), progettato per garantire la massima tolleranza ai guasti 🛠️ e protezione dei dati della PA 🏛️.
+- Il funzionamento del Motore <br>🪖 *Panzer v7.9.60+* si basa sull'**Isolamento dei Flussi 🔀🛡️**, sull'**Erogazione Polimorfa 🔀🎭** basata sui profili hardware della rete 📡🌐, sul filtro online selettivo a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), sul protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sull'integrità di `userCache` 🗄️ tramite impronta vincolata a contesto/salt (`getHash` con `PANZER_USERCACHE_SALT_V1` + `X-PWA-Hash` con fallback forense `isValidBlob` a Caveau bloccato 🔐), sulla persistenza di sessione con TTL ⏳🔑, bonifica dei byte grezzi (`sessionKeyStore`) e continuità della chiave dedicata durante i download massivi di sync (`performSync` / `smartDownload` / `encryptBlob` 🔑📥), sulla bonifica RAM garantita nei blocchi `finally` 🧹 con slicing esatto delle viste (`byteOffset` / `byteLength`), sull'hardening del Cache Hit Layer (`204`/`304`, `response.bodyUsed` in `injectSecurityHeaders` 💉🔰) e del Critical Fallback Block 🚧, e sul meccanismo di **Key Wrapping 🔑🎁 (PBKDF2 `900.000` iterazioni con fallback `100.000` + WebAuthn PRF 🔐🧬 con fallback multilivello / HKDF-SHA256 + AES-GCM)**, affiancato dalla derivazione forense del `DEV-ID` 🫆 tramite **HMAC-SHA256**, dal **Visore Sandbox (`v1.6.2.3`) 🔒👁️** con **PDF.js 6.2.108 📄** confinato nell'`iframe`, canale `MessageChannel` 🔌, **watermark forense 64×64 💧🫆** e kill-switch DOM 🚨🛑, e dalla **verifica forense offline 🔍🧪** (`PANZER_ANALISI_FORENSE_DEMO.html`), progettato per garantire la massima tolleranza ai guasti 🛠️ e protezione dei dati della PA 🏛️.
 
 > [!NOTE]
 > 🔀🎭 Il **Regolatore di Flusso Polimorfo** si attiva a ogni singola richiesta dell'utente 📱 tramite la routine `assegnaFlussoPolimorfo`, decidendo in tempo reale ⏱️⚡ se instradare la richiesta via `Network-First` 🌐🏎️ o `Stale-While-Revalidate` ( **SWR 🔄** ) in base ai *profili hardware* estratti da `getNetworkProfile`.
@@ -16,7 +16,7 @@
 
 ## ⚖️ Analisi Comparativa: 
 - Standard Minimi di Sicurezza 🛡️
-  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.57+
+  - 🏦 PA ( 🥊Vs🥊 ) 🪖 Panzer v7.9.60+
 
 
 ```mermaid
@@ -45,11 +45,11 @@ graph LR
     PA --> PA_TELE[📊 Telemetria e Log]:::pa
     PA_TELE --> PA_TELE_VULN[💬 Log di debug dispersi e attivi in produzione<br>Briciole di pane informative per reverse engineering]:::pa
 
-    %% Ramo Architettura Panzer v7.9.57+
-    ROOT --> PZ[🪖 Motore Panzer v7.9.57+<br>Architettura Zero-Trust Resiliente]:::panzer
+    %% Ramo Architettura Panzer v7.9.60+
+    ROOT --> PZ[🪖 Motore Panzer v7.9.60+<br>Architettura Zero-Trust Resiliente]:::panzer
     
     PZ --> PZ_MEM[🧠 Gestione Memoria Volatile]:::panzer
-    PZ_MEM --> PZ_MEM_SEC[🔐 <b>Key Wrapping & Session TTL:</b> Master Key protetta a riposo<br>tramite PBKDF2 / WebAuthn PRF + AES-GCM, sessionKeyStore, slicing viste & purga in finally ☢️]:::panzer
+    PZ_MEM --> PZ_MEM_SEC[🔐 <b>Key Wrapping & Session TTL:</b> Master Key protetta a riposo<br>tramite PBKDF2 / WebAuthn PRF + AES-GCM, sessionKeyStore, sync key, slicing viste & purga in finally ☢️]:::panzer
     
     PZ --> PZ_NET[🌐 Resilienza di Rete]:::panzer
     PZ_NET --> PZ_NET_SEC[🛡️ <b>Offline Bunker Mode:</b> Dynamic Adaptive Network Resiliency<br>con UI di fallback e protocollo 🕳️ Black Hole]:::panzer
@@ -152,7 +152,7 @@ graph TD
 
 <details>
 <summary><b>🔹🚦 Validazione Anticipata, Vincoli del Profilo & Abort Controller :</b></summary>
-<br>Prima di alterare lo stato globale (<code>isSyncing</code>), il motore valida il limite massimo di risorse consentite (<code>MAX_ALLOWED_ASSETS = 500</code> su <code>overrideCoreAssets</code> 🛑) e verifica lo stato del Caveau 🔐. Successivamente interroga <code>getNetworkProfile</code> 📡: se il profilo è <em>Verylow</em> 🚨 o la rete decade 📉, il ciclo impone un blocco preventivo (<code>syncAbortController.abort()</code> 🛑) per non saturare la banda degradata dell'utente.
+<br>Prima di alterare lo stato globale (<code>isSyncing</code>), il motore valida il limite massimo di risorse consentite (<code>MAX_ALLOWED_ASSETS = 500</code> su <code>overrideCoreAssets</code> 🛑) e verifica lo stato del Caveau 🔐 (agganciando una chiave dedicata al sync <code>syncEncryptionKey</code> se il caveau è sbloccato, vincolata al segnale di abort e ripulita con <code>clearSyncKey()</code> su uscita, errore e <code>finally</code>). Successivamente interroga <code>getNetworkProfile</code> 📡: se il profilo è <em>Verylow</em> 🚨 o la rete decade 📉, il ciclo impone un blocco preventivo (<code>syncAbortController.abort()</code> 🛑) per non saturare la banda degradata dell'utente.
 </details>
 <details>
 <summary><b>🔹🧠 Universal Scanner & Download in Parallelo :</b></summary>
@@ -268,21 +268,21 @@ graph LR
 - ⚙️ Il sistema opera una separazione netta dello storage logico locale 🗄️, protetto da crittografia hardware-assisted 🔐 e IndexedDB (`PWA_Vault` 🏦):
 
 > [!IMPORTANT]
-> ➡️ **Sicurezza Volatile in RAM 🧠, Key Wrapping 🔑🎁 & Session TTL ⏳🔑 :**
+> ➡️ **Sicurezza Volatile in RAM 🧠, Key Wrapping 🔑🎁, Session TTL ⏳🔑 & Continuità Sync 🔑📥 :**
 >
-> - 🔑 Sul `ServiceWorker.js` (`v7.9.57+`), la **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB 🗄️ tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** `900.000` iterazioni con fallback `100.000`, `SHA-256`) e tramite **WebAuthn PRF 🔐🧬** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale), con slicing esatto delle viste (`byteOffset` / `byteLength`), bonifica sistematica in `finally` (`.fill(0)` 🧹), filtro online a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), pagina di sblocco HTML con nonce CSP (`generateUnlockPage` 🖥️) e `sessionKeyStore` con TTL a 10 minuti e bonifica esplicita dei `rawBytes` (`fill(0)` 🧹) per la continuità durante l'ibernazione del Service Worker.
+> - 🔑 Sul `ServiceWorker.js` (`v7.9.60+`), la **Master Key** non risiede in chiaro ma viene protetta a riposo su IndexedDB 🗄️ tramite il pacchetto `wrapped_master_key` derivato dai byte del PIN inserito dall'operatore (**PBKDF2** `900.000` iterazioni con fallback `100.000`, `SHA-256`) e tramite **WebAuthn PRF 🔐🧬** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale), con slicing esatto delle viste (`byteOffset` / `byteLength`), bonifica sistematica in `finally` (`.fill(0)` 🧹), filtro online a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), pagina di sblocco HTML con nonce CSP (`generateUnlockPage` 🖥️), `sessionKeyStore` con TTL a 10 minuti e bonifica esplicita dei `rawBytes` (`fill(0)` 🧹) per la continuità durante l'ibernazione del Service Worker, e continuità della chiave dedicata (`syncEncryptionKey` su `performSync` / `smartDownload` / `encryptBlob`, pulita con `clearSyncKey()`) per completare i download massivi già avviati senza estendere il TTL globale.
 > - 🔏 Lato client (`SDK v2.3.9.3` / `VaultManager v1.2.3` & `APP v2.4.6.2` con derivazione `DEV-ID` 🫆 forense via HMAC-SHA256, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` ❄️🛡️ e intestazioni JSDoc con emoji 📚✨), `PanzerVaultManager` gestisce il controllo di stato all'avvio/refresh (`initVaultCheck` con guardia anti-rientro, rilevamento coerente dello stato di blocco e ascolto di `pageshow`/`controllerchange`), il blocco automatico in background dopo 60 secondi su desktop e Chrome mobile (`visibilitychange`, `pageshow`, `focus` con timestamp persistente), gli avvisi dedicati di chiusura Caveau 🔒🔔, inattività del visore (`VIEWER_IDLE_MS` 👁️⏳) e tetto massimo di consultazione (`VIEWER_MAX_SESSION_MS` ⏱️🔒), la guardia *single-flight* (`_promptUnlockIfLocked`) che previene doppi prompt PIN/Passkey offline o al rientro dal background e la catena di fallback WebAuthn PRF (`platform` -> esterno `USB/NFC/QR` -> PIN).
 > - 🔒👁️ **Visore Isolato Sandbox (`js/sandbox_viewer.js` v1.6.2.3) & Analisi Forense Offline 🔍🧪 (`PANZER_ANALISI_FORENSE_DEMO.html`):** Rendering protetto in `iframe` (`sandbox="allow-scripts"`) con **PDF.js 6.2.108 📄** confinato nell'`iframe`, canale `MessageChannel` 🔌 autenticato con `nonce`, **watermark forense 64×64 💧🫆** (payload 32 byte + CRC32 ancorato al `DEV-ID` HMAC), kill-switch anti-tampering DOM (`MutationObserver` 🚨🛑), assenza di script inline e di `innerHTML` (uso esclusivo di `replaceChildren()` e `DocumentFragment`), zeroization della RAM (`Uint8Array.fill(0)` 🧹) alla chiusura e verifica forense offline tramite `PANZER_ANALISI_FORENSE_DEMO.html` (`💻 Rileva PC` o selettori manuali + calcolo/confronto del `DEV-ID` dal PIN Break-Glass 🔨🔐).
 > - 🕳️ **Protocollo Black-Hole :** Ogni anomalia runtime viene catturata tramite `createCleanError`, sterilizzando gli stack trace per prevenire reverse engineering 🕵️❌ e restituendo risposte HTTP coerenti (`403` / `404` / `500` / `generateErrorPage`) o `503` con corpo `null` su richieste `HEAD` nel Critical Fallback Block (con `await CoreAssets_Destroy_Caches()` 🧹🗄️ su risorsa critica non recuperabile a rete attiva).
 > - 🧼 **Pacchetti Binari** 📦0️⃣1️⃣: I buffer temporanei di transito, sessione, test canarino 🐤 e cifratura (`encryptBlob`, `decryptBuffer`, `getStoredKey`, `getHash`, `sessionKeyStore` e Cache Hit Layer / varianti / placeholder 🖼️) vengono sovrascritti forzatamente tramite `.fill(0)` 🧹 dopo la creazione dei relativi `Blob`/`Response` (Anti-Memory Inspection 🕵️❌).
 
 <details>
-<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.57+`)</b></summary>
+<summary><b>🔹📦🛡 ( Bunker ), mappato in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.60+`)</b></summary>
 <br>Area protetta 🛡️ per i file core e d'infrastruttura ⚙️. Le risorse subiscono cifratura simmetrica AES-GCM a 256 bit 🔐. In lettura offline 📴, il Service Worker decifra al volo 🔓, esegue il DNA Check sul plaintext 🔬🧬, bonifica la RAM 🧹 e serve il file con header personalizzati 💉🔰.
 </details>
 
 <details>
-<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.57+`)</b></summary>
+<summary><b>🔹📦🔓 ( Magazzino ), mappato in `CONFIG.userCacheName` (`user_PA_PANZER_ENGINE_v7.9.60+`)</b></summary>
 <br>Area sussidiaria 🗄️ per risorse utente dinamiche 📱, vincolate al Time-To-Live (TTL) di 7 giorni (`CONFIG.userCacheTTL` ⏳), marcate con impronta `X-PWA-Hash` (`PANZER_USERCACHE_SALT_V1`) vincolata a contesto/salt in scrittura e verificate in lettura/varianti a Caveau sbloccato 🔓 con fallback a `isValidBlob` 🔬🧬 a Caveau bloccato 🔒.
 </details>
 
@@ -300,7 +300,7 @@ Il motore implementa una logica di tolleranza ai guasti 🛠️ di tipo distrutt
 </details>
 
 ***
-## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.57+)
+## 🛠️ Diagramma Globale (Fetch & Sync Engine v7.9.60+)
 
 ```mermaid
 graph TD
