@@ -118,7 +118,7 @@ sequenceDiagram
 <br><br>
 🔹 ℹ️ Se la comunicazione diretta con il frontend dovesse fallire durante la crisi, l'effetto si concretizza in modo deterministico alla primissima riapertura o aggiornamento manuale dell'applicazione da parte dell'utente, costringendo il sistema a ripartire da uno stato nativo pulito e a riscaricare tutti gli asset core integri direttamente dal server d'origine 🌐.
 <br><br>
-🔹 📵 Nel caso limite in cui la rete sia totalmente assente e il re-fetch fallisca, il motore si isolerà nello stato logico protetto <b>`VAULT_LOCKED_NO_KEY`</b> (restituendo HTTP `403` 🛑, o segnalando <code>SYNC_RETRY</code> 🔄 se il blocco avviene durante la sincronizzazione), dirottando le richieste grafiche 🖼️ verso `CONFIG.defPlaceHolderLogo` (o `GLOBAL_BROKEN_BLOB`) oppure generando la pagina d'emergenza HTML `503` 🖥️ tramite `generateErrorPage` (con corpo `null` per `HEAD` e `await CoreAssets_Destroy_Caches()` su risorsa critica non recuperabile con rete attiva).
+🔹 📵 Nel caso limite in cui la rete sia totalmente assente e il re-fetch fallisca, il motore si isolerà nello stato logico protetto <b>`VAULT_LOCKED_NO_KEY`</b> (restituendo HTTP `403` 🛑, o segnalando <code>SYNC_RETRY</code> 🔄 se il blocco avviene durante la sincronizzazione), dirottando le richieste grafiche 🖼️ verso `CONFIG.defPlaceHolderLogo` (o `GLOBAL_BROKEN_BLOB`) oppure generando la pagina d'emergenza HTML `503` 🖥️ tramite `generateErrorPage` (con corpo `null` per `HEAD` e `await CoreAssets_Destroy_Caches()` 🧹🗄️ su risorsa critica non recuperabile con rete attiva).
 </details>
 
 ***
@@ -141,7 +141,7 @@ sequenceDiagram
 <br>
 Il Service-Worker ⚙️ si riavvia, esegue `verifyVaultIntegrity()` (verificando coerentemente assenza chiave e stato di blocco) -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min ⏳, con bonifica dei byte grezzi 🧹, mantenendo la continuità tramite chiave dedicata durante i download massivi di sync `performSync` / `smartDownload` / `encryptBlob` 🔑📥) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF 🔐🧬 (`PanzerVaultManager` `v2.3.9.3` / `VaultManager v1.2.3` & `App v2.4.6.2` con derivazione `DEV-ID` 🫆, controllo stato all'avvio/refresh, guardia anti-rientro e fallback multilivello) e convalida il canarino 🐤💎 (con bonifica in `finally` 🧹 dei relativi buffer in `getStoredKey`).
 <br>
-L'applicazione si avvia normalmente senza alcun errore crittografico (e il visore `js/sandbox_viewer.js` `v1.6.2.3` 🔒👁️ esegue **PDF.js 6.2.108 📄** nell'`iframe` isolato con canale `MessageChannel` 🔌, watermark `64×64` 💧🫆, kill-switch DOM 🚨🛑, senza `innerHTML` e con bonifica RAM 🧹 alla chiusura, mentre `PANZER_ANALISI_FORENSE_DEMO.html` 🔍🧪 consente la verifica forense offline).
+L'applicazione si avvia normalmente senza alcun errore crittografico (e il visore `js/sandbox_viewer.js` `v1.6.3.0` 🔒👁️ esegue **PDF.js 6.2.108 📄** nell'`iframe` isolato con canale `MessageChannel` 🔌, watermark `64×64` 💧🫆 con ECC `RS(28, 22)` + `CRC32`, kill-switch DOM 🚨🛑, senza `innerHTML` e con bonifica RAM 🧹 alla chiusura, mentre `PANZER_ANALISI_FORENSE_DEMO.html` 🔍🧪 consente la verifica forense offline).
 </details>
 
 <details>
