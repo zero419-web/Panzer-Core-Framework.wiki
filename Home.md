@@ -1,7 +1,18 @@
-> [!TIP]
-> 🇮🇹 **Catalogo Software PA  ( Developers Italia ):**
->
-> **[👉 Scheda Ufficiale su Developers Italia](https://catalogo-software.developers.italia.it/software/97277934-47b7-4310-92fc-e13927026f4e)**.
+## 🇮🇹🇪🇺 Cataloghi Ufficiali :
+
+* 🇮🇹 **[👉 Scheda Ufficiale <br> Developers Italia](https://catalogo-software.developers.italia.it/software/97277934-47b7-4310-92fc-e13927026f4e)**
+
+* 🇪🇺 **[👉 Scheda Ufficiale <br> EU OSS Catalogue](https://interoperable-europe.ec.europa.eu/it/eu-oss-catalogue/solutions/panzer-core-framework)**
+
+  <details>
+    <summary><strong>🏛️ Logo ( PWA - Demo ):</strong></summary>
+
+    <p align="center">
+      <img src="/Panzer-Core-Framework_Logo_PA.svg" width="180" alt="Panzer-Core-Framework Logo PA">
+    </p>
+  </details>
+
+***
 
 ![LOGO](https://img.shields.io/badge/Introduzione_:-Manuale_Guida-210387)
 
