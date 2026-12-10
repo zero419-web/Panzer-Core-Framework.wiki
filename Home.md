@@ -8,7 +8,7 @@
     <summary><strong>🏛️ Logo ( PWA - Demo ):</strong></summary>
 
     <p align="center">
-      <img src="../Panzer-Core-Framework_Logo_PA.svg" width="180" alt="Panzer-Core-Framework Logo PA">
+      <img src="https://github.com/zero419-web/Panzer-Core-Framework/blob/main/Panzer-Core-Framework_Logo_PA.svg" width="180" alt="Panzer-Core-Framework Logo PA">
     </p>
   </details>
 
