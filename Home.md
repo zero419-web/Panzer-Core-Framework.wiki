@@ -20,7 +20,7 @@
 
 > [!NOTE]
 > ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v3.4.0`
+>   - **📚 Wiki:** `v3.4.3`
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW ⚙️ )** di questa *PWA =*<br>`Progressive Web App` 📲  
 Applica la filosofia:        
@@ -483,7 +483,7 @@ Il progetto è rilasciato con licenza aperta **EUPL v1.2 🇪🇺📜** e metada
 ## 📦🚨 Protocollo di Blindatura in Produzione
 
 > [!WARNING]
-> 📦🚨 **PROTOCOLLO DI BLINDATURA IN PRODUZIONE** <br> ( *OVERRIDE NATIVO DEGLI INTERCETTORI GLOBALI E DELEGA VIA POSTMESSAGE* )
+> 📦🚨 **PROTOCOLLO DI BLINDATURA IN PRODUZIONE** <br> ( *OVERRIDE CONSOLE / `CONFIG.DEBUG_LOG` E DELEGA TELEMETRIA VIA POSTMESSAGE* )
 > 
 > Al fine di garantire la massima aderenza ai paradigmi di sicurezza logica    
 > 🔐 **Zero-Trust**, **Defense-in-Depth** e **Fail-Closed** e ridurre i rischi di esposizione informativa, manipolazione dei flussi applicativi o fuga di dati diagnostici sensibili tramite la        
@@ -492,25 +492,38 @@ Il progetto è rilasciato con licenza aperta **EUPL v1.2 🇪🇺📜** e metada
 > 🏛️ **Tale architettura consente all'Istruttore Informatico 🧑‍💻 dell'Amministrazione o ai tecnici ispettivi** degli organi preposti ( **AgID / Developers Italia / ACN** ) 🏛️  
 > di eseguire il collaudo visivo e l'audit completo nei **DevTools** 🛠️ e, successivamente, **attivare la blindatura nativa 🛡️** dell'applicazione per l'esercizio pubblico 🚀.
 > 
-> ℹ️ **L'Ente in fase di deployment definitivo deve applicare perentoriamente questo interruttore di inibizione globale 🛑** (o presidi equivalenti validati): il frontend intercetta, normalizza e inoltra via `postMessage` 📨 con buffer di attesa ⏳ finché `navigator.serviceWorker.controller` non è attivo, mentre il Service Worker ⚙️ gestisce cifratura 🔐, stivaggio in Cache API 🗄️ e trasmissione verso l'endpoint 📡, fermo restando che i presidi lato client operano come barriera difensiva complementare a **CSP 🛡️**, autenticazione/integrità server-side e controllo accessi sull'endpoint.
+> ℹ️ **Allineamento operativo con `ServiceWorker.js` (`v7.9.65+`) in fase di rilascio:**
+> * 🔇🧊 **Kill-Switch nativo nel Service Worker (`CONFIG.DEBUG_LOG = false`):** impostando `DEBUG_LOG: false` in `CONFIG` prima di `deepFreeze(CONFIG)`, il motore sostituisce e congela (`Object.freeze`) tutti i metodi `console.*` all'interno del worker.
+> * 📨🔐 **Canale forense `PA_AUDIT_BATCH_TELEMETRY`:** se si attiva la telemetria cifrata verso l'endpoint dell'Ente, occorre includere `'PA_AUDIT_BATCH_TELEMETRY'` in `CONFIG.ALLOWED_IPC_TYPES` (prima di `deepFreeze(CONFIG)`), invocare `inizializzaAuditServiceWorker()` nel worker e `blindaTelemetriaFrontendPA()` nel frontend.
+> * 🗄️🧹 **Stiva e bonifica RAM:** il frontend accoda e inoltra via `postMessage` con buffer di attesa finché `navigator.serviceWorker.controller` non è attivo; il Service Worker cifra con `encryptBlob`, normalizza la chiave cache con `normalize`, stiva in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.65`), decifra con `decryptBuffer` e bonifica i buffer in RAM (`fill(0)`) nei blocchi `finally`. I presidi lato client restano complementari a **CSP 🛡️**, autenticazione/integrità server-side e controllo accessi sull'endpoint.
 
 <details>
 <summary><b>🔹 🖥️⚙️ FRONTEND ( MAIN THREAD / WINDOW ) — INTERCETTAZIONE CONSOLE, ERRORI E INOLTRO VIA POSTMESSAGE :</b></summary>
 <br>
 
 ```javascript
-// Logiche per il REGISTRO FORENSE — FRONTEND !
+// 🏛️ Logiche per il REGISTRO FORENSE — FRONTEND (allineate a Panzer v7.9.65+)
 /**
- * @description 💾 Acquisizione e vincolo dei descrittori nativi della console di pagina prima dell'override.
- * Mantiene un riferimento diagnostico interno non ricorsivo e non riassegnabile nel contesto window.
+ * 💾 Riferimenti ai descrittori nativi della console acquisiti prima dell'override.
+ * Permettono l'emissione diagnostica controllata senza innescare ricorsione.
+ * @type {function(...*): void}
  */
 const originaleConsoleWarn = console.warn.bind(console);
+/** @type {function(...*): void} */
 const originaleConsoleError = console.error.bind(console);
 
 /**
- * @fileoverview 📄 CONFIGURAZIONE TELEMETRIA DIAGNOSTICA FRONTEND
- * @module PA_Audit_Bunker/Frontend
- * @description Definisce soglie di batching, debounce, limiti anti-flood e canale di inoltro verso il SW.
+ * 📄 Configurazione immutabile della telemetria diagnostica frontend.
+ * Definisce nome del canale IPC, soglie di batching, debounce, limiti anti-flood e tetto caratteri.
+ * @readonly
+ * @type {Readonly<{
+ *   channelType: string,
+ *   batchSize: number,
+ *   flushDebounceMs: number,
+ *   maxQueueSize: number,
+ *   maxPendingSwBatchQueue: number,
+ *   maxPayloadChars: number
+ * }>}
  */
 const AUDIT_FRONTEND_CONFIG = Object.freeze({
     channelType: "PA_AUDIT_BATCH_TELEMETRY",
@@ -521,7 +534,7 @@ const AUDIT_FRONTEND_CONFIG = Object.freeze({
     maxPayloadChars: 8192
 });
 
-// 🛡️ Stato interno isolato per anti-ricorsione, batching e fallback in attesa del controller SW
+// 🛡️ Stato interno isolato per anti-ricorsione, batching e coda di attesa pre-controller SW
 let isLogging = false;
 let flushTimerId = null;
 let droppedEventsCount = 0;
@@ -530,10 +543,16 @@ const codaEventiMemoria = [];
 const codaBatchInAttesaSW = [];
 
 /**
- * @function bloccaProprieta
- * @description 🔒 Applica una proprietà non sovrascrivibile e non riconfigurabile su un oggetto target.
+ * 🔒 Blinda una proprietà su un oggetto target rendendola non scrivibile e non riconfigurabile.
+ * Ignora in sicurezza le proprietà già rese non configurabili in precedenza.
+ * @param {Object} target - Oggetto su cui definire la proprietà protetta (es. `console`).
+ * @param {string} prop - Nome del metodo o proprietà da sigillare.
+ * @param {*} value - Valore o funzione da vincolare in modo immutabile.
+ * @returns {void}
  */
 function bloccaProprieta(target, prop, value) {
+    const desc = Object.getOwnPropertyDescriptor(target, prop);
+    if (desc && desc.configurable === false) return;
     Object.defineProperty(target, prop, {
         value,
         writable: false,
@@ -543,9 +562,10 @@ function bloccaProprieta(target, prop, value) {
 }
 
 /**
- * @function serializzaArgomentiLog
- * @description 🧩 Serializza in modo sicuro argomenti misti (Error, oggetti, BigInt, riferimenti circolari)
- * applicando un limite di caratteri per prevenire sovraccarichi in memoria.
+ * 🧩 Serializza in modo sicuro argomenti diagnostici eterogenei (`Error`, oggetti con riferimenti
+ * circolari, `BigInt`, primitive) applicando un troncamento massimo anti-DoS in memoria.
+ * @param {Array<*>} args - Elenco degli argomenti passati a `console.warn` / `console.error`.
+ * @returns {string} Payload testuale normalizzato e troncato entro `maxPayloadChars`.
  */
 function serializzaArgomentiLog(args) {
     const seen = new WeakSet();
@@ -583,8 +603,9 @@ function serializzaArgomentiLog(args) {
 }
 
 /**
- * @function registraSincronizzazioneControllerSW
- * @description 🔄 Svuota i batch accumulati in fallback non appena il controller del Service Worker è attivo.
+ * 🔄 Registra i listener sul ciclo di vita del Service Worker (`controllerchange` e `ready`)
+ * per drenare automaticamente i batch accumulati prima dell'attivazione del controller.
+ * @returns {void}
  */
 function registraSincronizzazioneControllerSW() {
     if (swListenerRegistered || !("serviceWorker" in navigator)) return;
@@ -600,8 +621,9 @@ function registraSincronizzazioneControllerSW() {
 }
 
 /**
- * @function drenaBatchInAttesaSW
- * @description 📡 Invia al controller attivo del Service Worker i batch rimasti in attesa del suo avvio.
+ * 📡 Invia al controller attivo del Service Worker tutti i batch accodati durante la fase di boot.
+ * In caso di errore transitorio riposiziona il batch in testa alla coda senza perdita di eventi.
+ * @returns {Promise<void>}
  */
 async function drenaBatchInAttesaSW() {
     if (!("serviceWorker" in navigator)) return;
@@ -623,9 +645,10 @@ async function drenaBatchInAttesaSW() {
 }
 
 /**
- * @function inoltraBatchAlServiceWorker
- * @description 📨 Inoltra il batch normalizzato al Service Worker, oppure lo mette in coda di fallback
- * finché navigator.serviceWorker.controller non è disponibile.
+ * 📨 Trasmette un batch normalizzato al Service Worker tramite `postMessage`,
+ * oppure lo parcheggia nella coda circolare di fallback finché il controller non è pronto.
+ * @param {Object} batchPayload - Pacchetto strutturato contenente timestamp, contesto ed eventi.
+ * @returns {void}
  */
 function inoltraBatchAlServiceWorker(batchPayload) {
     registraSincronizzazioneControllerSW();
@@ -639,7 +662,7 @@ function inoltraBatchAlServiceWorker(batchPayload) {
             });
             return;
         } catch {
-            // Fallback su coda locale se postMessage fallisce a runtime
+            // 🛡️ Fallback su coda locale se postMessage fallisce a runtime
         }
     }
 
@@ -650,8 +673,8 @@ function inoltraBatchAlServiceWorker(batchPayload) {
 }
 
 /**
- * @function spedisciBatchFrontend
- * @description 📦 Estrae atomicamente gli eventi raccolti sul frontend e li inoltra al Service Worker.
+ * 📦 Estrae atomicamente gli eventi accumulati in memoria sul frontend e avvia l'inoltro al SW.
+ * @returns {void}
  */
 function spedisciBatchFrontend() {
     if (codaEventiMemoria.length === 0) return;
@@ -666,8 +689,11 @@ function spedisciBatchFrontend() {
 }
 
 /**
- * @function accodaEventoDiagnosticoFrontend
- * @description 🛡️ Accumula warning, errori e rejection della pagina con guardia anti-ricorsione e anti-flood.
+ * 🛡️ Accoda un evento diagnostico (`warn`, `error`, eccezioni non catturate) con guardia
+ * anti-ricorsione, protezione anti-flood a coda circolare e invio a batch/debounce.
+ * @param {string} livello - Categoria di severità dell'evento intercettato.
+ * @param {string} messaggio - Dettaglio serializzato dell'evento.
+ * @returns {void}
  */
 function accodaEventoDiagnosticoFrontend(livello, messaggio) {
     if (isLogging) return;
@@ -710,9 +736,11 @@ function accodaEventoDiagnosticoFrontend(livello, messaggio) {
 }
 
 /**
- * @function blindaTelemetriaFrontendPA
- * @description ⚙️🔨🏛️ Inibisce i canali diagnostici ordinari della pagina, blocca la sovrascrittura dei metodi
- * console e intercetta error e unhandledrejection sul contesto window.
+ * ⚙️🔨🏛️ Attiva la blindatura della telemetria sul thread principale (`window`):
+ * - neutralizza e sigilla `console.log`, `info`, `debug` e `trace`;
+ * - intercetta `console.warn` e `console.error` inoltrandoli al Service Worker;
+ * - cattura `error` e `unhandledrejection` globali senza esporre stack grezzi al DOM.
+ * @returns {void}
  */
 function blindaTelemetriaFrontendPA() {
     registraSincronizzazioneControllerSW();
@@ -754,17 +782,32 @@ function blindaTelemetriaFrontendPA() {
 <br>
 
 ```javascript
-// Logiche per il REGISTRO FORENSE — SERVICE WORKER !
+// ⚓ Logiche per il REGISTRO FORENSE — SERVICE WORKER (allineate a Panzer v7.9.65+)
 /**
- * @description 💾 Acquisizione dei descrittori nativi della console nel contesto Service Worker.
+ * 💾 Riferimenti sicuri ai metodi nativi della console nel contesto Service Worker.
+ * Se `CONFIG.DEBUG_LOG === false` ha già congelato `console`, ripiega su funzioni no-op sicure.
+ * @type {function(...*): void}
  */
-const originaleSwConsoleWarn = console.warn.bind(console);
-const originaleSwConsoleError = console.error.bind(console);
+const originaleSwConsoleWarn = typeof console.warn === "function" ? console.warn.bind(console) : function() {};
+/** @type {function(...*): void} */
+const originaleSwConsoleError = typeof console.error === "function" ? console.error.bind(console) : function() {};
 
 /**
- * @fileoverview 📄 CONFIGURAZIONE TELEMETRIA FORENSE E TRASPORTO NEL SERVICE WORKER
- * @module PA_Audit_Bunker/ServiceWorker
- * @description Definisce endpoint istituzionale, prefisso risorsa in Cache API e intestazioni formali.
+ * 📄 Configurazione immutabile del sottosistema di telemetria forense nel Service Worker.
+ * Nota: aggiungere `'PA_AUDIT_BATCH_TELEMETRY'` a `CONFIG.ALLOWED_IPC_TYPES` prima di `deepFreeze(CONFIG)`.
+ * @readonly
+ * @type {Readonly<{
+ *   channelType: string,
+ *   endpointTelemetria: string,
+ *   pathFintoLog: string,
+ *   headersFormali: Readonly<{
+ *     origin: string,
+ *     contentType: string,
+ *     headerCifrato: string,
+ *     headerData: string,
+ *     headerProvenienza: string
+ *   }>
+ * }>}
  */
 const AUDIT_SW_CONFIG = Object.freeze({
     channelType: "PA_AUDIT_BATCH_TELEMETRY",
@@ -779,12 +822,16 @@ const AUDIT_SW_CONFIG = Object.freeze({
     })
 });
 
+// 🔒 Semaforo anti-rientranza per la trasmissione sequenziale dei log stivati in Cache API
 let isSwFlushing = false;
 
 /**
- * @function stivaLogInCacheSW
+ * 🏛️🔐 Cifra un batch diagnostico tramite `encryptBlob` (AES-GCM 256-bit) e lo stiva
+ * nella Cache API (`CONFIG.cacheName`) con URI normalizzato (`normalize`) e bonifica
+ * garantita in RAM (`Uint8Array.prototype.fill(0)`) nel blocco `finally`.
  * @async
- * @description 🏛️🔐 Cifra il batch ricevuto e lo stiva come risorsa nella Cache API con bonifica del buffer in RAM.
+ * @param {Object} logPayload - Batch telemetrico ricevuto dal frontend via `postMessage`.
+ * @returns {Promise<void>}
  */
 async function stivaLogInCacheSW(logPayload) {
     let bufferGrezzo = null;
@@ -814,10 +861,10 @@ async function stivaLogInCacheSW(logPayload) {
         const rispostaLog = new Response(blobCifrato, { status: 200, headers: nuoveHeaders });
         await cache.put(logUri, rispostaLog);
     } catch {
-        originaleSwConsoleError.apply(console, [
-            "[ 🚨 PA AUDIT SW - CACHE STOWAGE FAULT ]",
-            "ERR_CACHE_STOWAGE_DENIED"
-        ]);
+        const cleanErr = typeof createCleanError === "function"
+            ? createCleanError("AuditCacheStowageError", "ERR_CACHE_STOWAGE_DENIED")
+            : "ERR_CACHE_STOWAGE_DENIED";
+        originaleSwConsoleError.apply(console, ["[ 🚨 PA AUDIT SW - CACHE STOWAGE FAULT ]", cleanErr]);
     } finally {
         if (bufferGrezzo instanceof Uint8Array) {
             bufferGrezzo.fill(0);
@@ -827,10 +874,12 @@ async function stivaLogInCacheSW(logPayload) {
 }
 
 /**
- * @function svuotaCodaLogDallaCacheSW
+ * 📡🔄 Decifra i batch salvati nella Cache API tramite `decryptBuffer`, li trasmette
+ * all'endpoint istituzionale rispettando il profilo dinamico `getNetworkProfile(self.navigator)`
+ * ed elimina ciascuna risorsa solo dopo conferma HTTP positiva (`rispostaRete.ok`),
+ * bonificando i buffer decifrati in RAM in ogni percorso d'uscita.
  * @async
- * @description 📡🔄 Decifra i batch salvati nella Cache API, li invia all'endpoint dell'Ente
- * ed elimina ciascuna risorsa solo in caso di risposta HTTP positiva.
+ * @returns {Promise<void>}
  */
 async function svuotaCodaLogDallaCacheSW() {
     if (isSwFlushing) return;
@@ -839,7 +888,8 @@ async function svuotaCodaLogDallaCacheSW() {
     }
 
     const profile = getNetworkProfile(self.navigator);
-    if (!profile || profile.limit === CONFIG.networkResilient.profiles["Verylow"].limit) {
+    const veryLowLimit = CONFIG?.networkResilient?.profiles?.Verylow?.limit ?? 1;
+    if (!profile || profile.limit === veryLowLimit) {
         return;
     }
 
@@ -853,7 +903,7 @@ async function svuotaCodaLogDallaCacheSW() {
 
         for (const richiesta of logPendenti) {
             const controlloProfiloCorrente = getNetworkProfile(self.navigator);
-            if (!controlloProfiloCorrente || controlloProfiloCorrente.limit === CONFIG.networkResilient.profiles["Verylow"].limit) {
+            if (!controlloProfiloCorrente || controlloProfiloCorrente.limit === veryLowLimit) {
                 break;
             }
 
@@ -895,10 +945,10 @@ async function svuotaCodaLogDallaCacheSW() {
                     break;
                 }
             } catch (erroreInvio) {
-                originaleSwConsoleError.apply(console, [
-                    "[ 🚨 PA AUDIT SW - RETRANSMIT NETWORK INTERRUPTED ]",
-                    erroreInvio.message
-                ]);
+                const cleanErr = typeof createCleanError === "function"
+                    ? createCleanError("AuditRetransmitError", erroreInvio?.message || "NETWORK_INTERRUPTED")
+                    : (erroreInvio?.message || "NETWORK_INTERRUPTED");
+                originaleSwConsoleError.apply(console, ["[ 🚨 PA AUDIT SW - RETRANSMIT NETWORK INTERRUPTED ]", cleanErr]);
                 break;
             } finally {
                 clearTimeout(timeoutId);
@@ -912,22 +962,24 @@ async function svuotaCodaLogDallaCacheSW() {
             }
         }
     } catch {
-        originaleSwConsoleError.apply(console, [
-            "[ 🚨 PA AUDIT SW - CACHE ENGINE CRITICAL ]",
-            "ERR_CACHE_ENGINE_FAULT"
-        ]);
+        const cleanErr = typeof createCleanError === "function"
+            ? createCleanError("AuditCacheEngineError", "ERR_CACHE_ENGINE_FAULT")
+            : "ERR_CACHE_ENGINE_FAULT";
+        originaleSwConsoleError.apply(console, ["[ 🚨 PA AUDIT SW - CACHE ENGINE CRITICAL ]", cleanErr]);
     } finally {
         isSwFlushing = false;
     }
 }
 
 /**
- * @function inizializzaAuditServiceWorker
- * @description ⚓ Registra il listener postMessage per acquisire i batch provenienti dal frontend
- * e avvia la cifratura, la persistenza in Cache e il flush di rete nel Service Worker.
+ * ⚓ Registra gli handler del Service Worker per la telemetria forense same-origin:
+ * - intercetta `message` sul canale `PA_AUDIT_BATCH_TELEMETRY` e aggancia cifratura/invio a `event.waitUntil`;
+ * - cattura `error` e `unhandledrejection` interni del worker instradandoli ai descrittori protetti.
+ * @returns {void}
  */
 function inizializzaAuditServiceWorker() {
     self.addEventListener("message", (event) => {
+        if (event.origin && event.origin !== self.origin) return;
         const dati = event.data;
         if (!dati || dati.type !== AUDIT_SW_CONFIG.channelType || !dati.payload) {
             return;
@@ -964,7 +1016,7 @@ function inizializzaAuditServiceWorker() {
 > [!CAUTION]
 > ⚙️📜 Il codice sorgente di 
 >   ⚙️🪖 **Panzer-Core-Framework** 
->      è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti:
+>      è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso software per le PA (Art. 68 e 69 del CAD)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti:
 > 
 > [ 🇪🇺 **EUPL v1.2** ](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
 > 
