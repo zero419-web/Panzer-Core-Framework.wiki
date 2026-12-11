@@ -97,5 +97,5 @@ Il framework **🪖 Panzer v7.x+** (con Service Worker `v7.9.65+` ⚙️ e licen
 👈 ⚙️ **[Capitolo 2:<br>Architettura e Funzionamento<br>( *Bunker Mode* 🛡️📦) ](2-funzionamento)**
  - 🔀🎛️ Flussi logici di intercettazione, crittografia AES-GCM (PIN & WebAuthn PRF) del Vault e logica dei timeout di rete.
 
-👉 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.9.65+](4-vantaggi-pa)**
+👉 🏛️ **[Perché la PA deve adottare<br>l'Architettura 🪖 Panzer v7.x+](4-vantaggi-pa)**
  - 🍃 Studio comparativo sul risparmio economico, indipendenza tecnologica (No Vendor Lock-in 🚫🔒) e sicurezza dei dati dei cittadini.
