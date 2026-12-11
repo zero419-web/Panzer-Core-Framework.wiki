@@ -22,14 +22,17 @@ Il framework **🪖 Panzer v7.x+** (con Service Worker `v7.9.65+` ⚙️ e licen
 🔹 📡📶 Il controllo di rete reale (<code>checkRealOnline</code>) e la profilazione del canale (<code>getNetworkProfile</code>) aiutano a riconoscere i cali di linea o il finto segnale (<i>Anti-Lie-Fi</i>) ⚙️, mentre la gestione degli errori con <code>createCleanError</code> e <code>injectTimingNoise</code> ripulisce le segnalazioni tecniche 🛡️ evitando che dettagli interni finiscano esposti 📊❌.
 </details>
 
-> [!NOTE]
-> 📝 Nota di Sviluppo per l'Ente 🏛️:
-> Il framework 🪖 Panzer v7.x+
->   - ✅ aiuta a prevenire i blocchi dell'interfaccia 🚫💥 e permette all'applicazione di aprirsi e funzionare anche senza rete 📴.
-> 
->   - 🎛️ La gestione specifica dei dati inseriti dall'operatore (ad esempio il salvataggio locale su IndexedDB 🗄️) ...
-> 
->   - 📤📦 **e il successivo invio o allineamento verso i sistemi centrali dell'Ente 🌐 spettano alle funzioni applicative del singolo servizio costruite sopra questo motore ⚙️.**
+<details>
+<summary>📝 <strong>Nota di Sviluppo per l'Ente 🏛️</strong></summary>
+
+Il framework 🪖 Panzer v7.x+
+  - ✅ aiuta a prevenire i blocchi dell'interfaccia 🚫💥 e permette all'applicazione di aprirsi e funzionare anche senza rete 📴.
+
+  - 🎛️ La gestione specifica dei dati inseriti dall'operatore (ad esempio il salvataggio locale su IndexedDB 🗄️) ...
+
+  - 📤📦 **e il successivo invio o allineamento verso i sistemi centrali dell'Ente 🌐 spettano alle funzioni applicative del singolo servizio costruite sopra questo motore ⚙️.**
+
+</details>
 
 ***
 
