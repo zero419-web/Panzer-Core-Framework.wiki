@@ -3,9 +3,8 @@
 # 🏛️🚨 Capitolo 8 : Protezione PA
 
 <details>
-<summary>ℹ️ <strong>Disciplinare Tecnico di Tutela dell'Ente con linee guida per Affidamenti Esterni</strong></summary>
-
-📜 Disciplinare Tecnico di Tutela dell'Ente con linee guida per Affidamenti Esterni.
+<summary>ℹ️📜<strong>Disciplinare Tecnico di Tutela dell'Ente con linee guida per Affidamenti Esterni</strong></summary>
+<br>
 
 🏛️ **La PA Commissiona e Impone i seguenti Standard di Sicurezza :**
      
