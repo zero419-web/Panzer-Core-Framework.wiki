@@ -24,14 +24,14 @@
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW ⚙️ )** di questa *PWA =*<br>`Progressive Web App` 📲  
 Applica la filosofia:        
-🔐 **Zero-Trust** & 🔬 **SW Forensics** (`v5.6` streaming multi-chunk con catene di filtri ordinate)    
+🔐 **Zero-Trust** & 🔬 **SW Forensics** (`v5.6` streaming multi-chunk con catene di filtri ordinate, policy DNA PDF & firme PAdES/CAdES/P7M)    
 alla connettività di rete 📡🌐, garantendo l'isolamento dei   
 🔀 flussi e la continuità in contesti isolati 🛡️.
 
 ---
 
 > [!NOTE]
-> 💡 **La demo live 🌐 permette di testare immediatamente:** la Resilienza di rete 📡, la Modalità Bunker 🗄️, la simulazione Lie-Fi 🤥🛜, lo sblocco tramite **PIN o WebAuthn PRF / Passkey** 🔐🧬 (con contatore biometrico separato e non distruttivo da 9 tentativi `MAX_PRF_ATTEMPTS = 9`), gli avvisi dedicati di **chiusura Caveau** 🔒🔔, **inattività / limite massimo di consultazione del visore** 👁️⏳, la consultazione isolata dei documenti nel visore sandbox 🔒👁️ (con **PDF.js 6.2.108 📄** confinato nell'`iframe` isolato, canale `MessageChannel` 🔌 autenticato, **watermark forense 64×64 💧🫆** con ECC `RS(28, 22)` su `GF(256)` + `CRC32` ancorato al `DEV-ID` e kill-switch anti-tampering DOM 🚨🛑), il Download 📥 simultaneo delle risorse dal Manifesto (con epoca atomica `activeSyncId` e continuità della chiave dedicata durante i download massivi di sync `performSync` / `smartDownload` / `encryptBlob` 🔑📥) e la **verifica forense offline 🔍🧪** (`PANZER_ANALISI_FORENSE_DEMO.html` `v3.8` con catena di aggancio reticolo/foto/tessere `runGridLock` / `runPhotoLock` / `runPhotoTiles`, residuo *High-Pass* con riquadro verde e modale dettaglio tag `openTagModal`, validazione formati/magic bytes, correzione ECC `RS(28, 22)` e calcolo/confronto del `DEV-ID` da PIN + parametri dispositivo `💻 Rileva PC` o selezione manuale 🎛️).
+> 💡 **La demo live 🌐 permette di testare immediatamente:** la Resilienza di rete 📡, la Modalità Bunker 🗄️, la simulazione Lie-Fi 🤥🛜, lo sblocco tramite **PIN o WebAuthn PRF / Passkey** 🔐🧬 (con helper/rate-limit `500 ms`, gestione `prfLocked` e contatore biometrico separato e non distruttivo da 9 tentativi `MAX_PRF_ATTEMPTS = 9`), gli avvisi dedicati di **chiusura Caveau** 🔒🔔, **inattività / limite massimo di consultazione del visore** 👁️⏳, la consultazione isolata dei documenti nel visore sandbox 🔒👁️ (con **PDF.js 6.2.108 📄** confinato nell'`iframe` isolato, canale `MessageChannel` 🔌 autenticato, **watermark forense 64×64 💧🫆** con ECC `RS(28, 22)` su `GF(256)` + `CRC32` ancorato al `DEV-ID` e kill-switch anti-tampering DOM 🚨🛑), il Download 📥 simultaneo delle risorse dal Manifesto (con epoca atomica `activeSyncId` e continuità della chiave dedicata durante i download massivi di sync `performSync` / `smartDownload` / `encryptBlob` 🔑📥) e la **verifica forense offline 🔍🧪** (`PANZER_ANALISI_FORENSE_DEMO.html` `v3.8` con catena di aggancio reticolo/foto/tessere `runGridLock` / `runPhotoLock` / `runPhotoTiles`, residuo *High-Pass* con riquadro verde e modale dettaglio tag `openTagModal`, validazione formati/magic bytes, correzione ECC `RS(28, 22)` e calcolo/confronto del `DEV-ID` da PIN + parametri dispositivo `💻 Rileva PC` o selezione manuale 🎛️).
 > 
 <h2 align="center">
  <a href="https://zero419-web.github.io/Panzer-Core-Framework/">
@@ -70,7 +70,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 
 | 📦 Stato del Progetto |
 | :--- |
-| ℹ️ **Stato del Progetto :**<br> 🔹 `( Stable )` ✅<br> &nbsp;&nbsp; 🔹 **Service Worker :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 ⚙️ **CORE:**<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🔹 `🪖 Panzer v7.9.64+` (`SW Forensics v5.6`)<br> &nbsp;&nbsp; 🔹 **Client SDK, App & Viewer :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🌀 **SDK:** `v2.3.9.3` (`VaultManager v1.2.3`)<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 📊 **APP:** `v2.4.6.2`<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🔒👁️ **Visore:** `v1.6.3.0` (`PDF.js 6.2.108` 📄 isolato, watermark `64×64` 💧🫆 con ECC `RS(28, 22)` su `GF(256)` + `CRC32` & kill-switch DOM 🚨🛑)<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🔍🧪 **Analisi Forense Offline:** `PANZER_ANALISI_FORENSE_DEMO.html` `v3.8`<br><br> 🔹 📄 **Licenza :**<br> &nbsp;&nbsp; 🔹 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)<br><br> 🔹 🏛️ **PA Compliance :**<br> &nbsp;&nbsp; 🔹 📜 **AgID / CAD Art.** `68-69`.<br> &nbsp;&nbsp; 🔹 📜 **GDPR Art.** `5 / 25 / 32`.<br> &nbsp;&nbsp; 🔹 🛡️ **OWASP MASVS v2 (STORAGE/CRYPTO/RESILIENCE)**.<br> &nbsp;&nbsp; 🔹 🔐 **NIST SP 800-111 / SP 800-175B**.<br><br> 🔹 🔒 **Security :**<br> &nbsp;&nbsp; 🔹 🔐 Zero-Trust<br> &nbsp;&nbsp; 🔹 🔑 AES-GCM 256-bit ( PIN Key Wrapping 🔑🎁 PBKDF2 `900.000` iterazioni, fallback `100.000` + WebAuthn PRF 🔐🧬 / HKDF-SHA256 con separazione errori PIN/PRF, contatore biometrico non distruttivo `MAX_PRF_ATTEMPTS = 9` e validazione PIN `validateNonTrivialPin` 16–32 char )<br> &nbsp;&nbsp; 🔹 ⏳ Session Key Store con TTL (10 min), timer attivo `sessionExpiryTimer` + epoca di blocco `vaultLockEpoch`, protezione rollback orologio 🕰️, coda mutex FIFO `enqueuePinOperation`, epoca atomica `activeSyncId`, continuità chiave dedicata su download massivi di sync (`performSync` / `smartDownload` / `encryptBlob` 🔑📥), filtro online caveau chiuso 🔒🌐 (`VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), anti-CSRF su `fetch`, slicing esatto viste ✂️ e bonifica garantita in `finally` 🧹 (`fill(0)`)<br> &nbsp;&nbsp; 🔹 🧬🗄️ Integrità `userCache` vincolata a contesto & salt (`PANZER_USERCACHE_SALT_V1` / `X-PWA-Hash`) con fallback `isValidBlob` `v5.6` (decodifica streaming multi-chunk PDF con catene di filtri ordinate `ASCIIHexDecode`, `ASCII85Decode`, `RunLengthDecode`, `LZWDecode`, `FlateDecode` via `scanPdfStreamStreaming` 🌊🔬)<br> &nbsp;&nbsp; 🔹 🫙 RAM Isolation 🧹<br> &nbsp;&nbsp; 🔹 🐤 Canary String 💎<br> &nbsp;&nbsp; 🔹 🔬🧬 SW Forensics `v5.6` 🕵️<br> &nbsp;&nbsp; 🔹 🔒👁️ Sandboxed Viewer (`js/sandbox_viewer.js` `v1.6.3.0`, `MessageChannel` 🔌, watermark `64×64` 💧🫆 con `DEV-ID` HMAC, ECC `RS(28, 22)` su `GF(256)` + `CRC32`, kill-switch DOM 🚨🛑) & analisi forense offline 🔍🧪 (`PANZER_ANALISI_FORENSE_DEMO.html` `v3.8`)<br> &nbsp;&nbsp; 🔹 ❌⏱️ Anti-Timing Attack<br> &nbsp;&nbsp; 🔹 🚫🕳️🏴‍☠️ Anti-Profiling |
+| ℹ️ **Stato del Progetto :**<br> 🔹 `( Stable )` ✅<br> &nbsp;&nbsp; 🔹 **Service Worker :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 ⚙️ **CORE:**<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 🔹 `🪖 Panzer v7.9.65+` (`SW Forensics v5.6`)<br> &nbsp;&nbsp; 🔹 **Client SDK, App & Viewer :**<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🌀 **SDK:** `v2.3.9.5` (`VaultManager v1.2.3`)<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 📊 **APP:** `v2.4.6.5`<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🔒👁️ **Visore:** `v1.6.3.0` (`PDF.js 6.2.108` 📄 isolato, watermark `64×64` 💧🫆 con ECC `RS(28, 22)` su `GF(256)` + `CRC32` & kill-switch DOM 🚨🛑)<br> &nbsp;&nbsp;&nbsp;&nbsp; 🔹 🔍🧪 **Analisi Forense Offline:** `PANZER_ANALISI_FORENSE_DEMO.html` `v3.8`<br><br> 🔹 📄 **Licenza :**<br> &nbsp;&nbsp; 🔹 🇪🇺📜 👉 [EUPL v1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)<br><br> 🔹 🏛️ **PA Compliance :**<br> &nbsp;&nbsp; 🔹 📜 **AgID / CAD Art.** `68-69`.<br> &nbsp;&nbsp; 🔹 📜 **GDPR Art.** `5 / 25 / 32`.<br> &nbsp;&nbsp; 🔹 🛡️ **OWASP MASVS v2 (STORAGE/CRYPTO/RESILIENCE)**.<br> &nbsp;&nbsp; 🔹 🔐 **NIST SP 800-111 / SP 800-175B**.<br><br> 🔹 🔒 **Security :**<br> &nbsp;&nbsp; 🔹 🔐 Zero-Trust<br> &nbsp;&nbsp; 🔹 🔑 AES-GCM 256-bit ( PIN Key Wrapping 🔑🎁 PBKDF2 `900.000` iterazioni, fallback `100.000`, lockout unificato `registerPinFailure` + WebAuthn PRF 🔐🧬 / HKDF-SHA256 con separazione errori PIN/PRF, rate-limit `500 ms`, contatore biometrico non distruttivo `MAX_PRF_ATTEMPTS = 9` e validazione PIN `validateNonTrivialPin` 16–32 char )<br> &nbsp;&nbsp; 🔹 ⏳ Session Key Store con TTL (10 min), timer attivo `sessionExpiryTimer` + epoca di blocco `vaultLockEpoch`, protezione rollback orologio 🕰️, coda mutex FIFO `enqueuePinOperation`, epoca atomica `activeSyncId`, continuità chiave dedicata su download massivi di sync (`performSync` / `smartDownload` / `encryptBlob` 🔑📥), filtro online caveau chiuso 🔒🌐 (`VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), anti-CSRF su `fetch`, slicing esatto viste ✂️ e bonifica garantita in `finally` 🧹 (`fill(0)`)<br> &nbsp;&nbsp; 🔹 🧬🗄️ Integrità `userCache` vincolata a contesto & salt (`PANZER_USERCACHE_SALT_V1` / `X-PWA-Hash`) con fallback `isValidBlob` `v5.6` (decodifica streaming multi-chunk PDF con catene di filtri ordinate `ASCIIHexDecode`, `ASCII85Decode`, `RunLengthDecode`, `LZWDecode`, `FlateDecode` via `scanPdfStreamStreaming` 🌊🔬, politica DNA PDF & firme PAdES/CAdES/P7M)<br> &nbsp;&nbsp; 🔹 🫙 RAM Isolation 🧹<br> &nbsp;&nbsp; 🔹 🐤 Canary String 💎<br> &nbsp;&nbsp; 🔹 🔬🧬 SW Forensics `v5.6` 🕵️<br> &nbsp;&nbsp; 🔹 🔒👁️ Sandboxed Viewer (`js/sandbox_viewer.js` `v1.6.3.0`, `MessageChannel` 🔌, watermark `64×64` 💧🫆 con `DEV-ID` HMAC, ECC `RS(28, 22)` su `GF(256)` + `CRC32`, kill-switch DOM 🚨🛑) & analisi forense offline 🔍🧪 (`PANZER_ANALISI_FORENSE_DEMO.html` `v3.8`)<br> &nbsp;&nbsp; 🔹 ❌⏱️ Anti-Timing Attack<br> &nbsp;&nbsp; 🔹 🚫🕳️🏴‍☠️ Anti-Profiling |
 
 </details>
 
@@ -227,7 +227,7 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 
 ---
 
-## ℹ️ **Introduzione :**<br>⚙️ **CORE : Panzer v7.9.64+** 🪖
+## ℹ️ **Introduzione :**<br>⚙️ **CORE : Panzer v7.9.65+** 🪖
 
 ![LOGO](https://img.shields.io/badge/Logo-⚙️🪖_CORE_PANZER_v7.x+-1f4e79)
 <p align="center"><img src="https://raw.githubusercontent.com/zero419-web/Panzer-Core-Framework/main/sw_logo.svg" width="200" alt="Core Panzer v7.x+ - Logo"></p>
@@ -293,7 +293,7 @@ Il logo di **Panzer-Core-Framework** non è un semplice elemento grafico statico
 
 ```mermaid
 timeline
-    title ⚡ Ciclo Operativo di ⚙️🪖 Panzer-Core-Framework (⚙️ Core: 🪖 Panzer v7.9.64+) 📦
+    title ⚡ Ciclo Operativo di ⚙️🪖 Panzer-Core-Framework (⚙️ Core: 🪖 Panzer v7.9.65+) 📦
     Fase 1 : 🌐 Caricamento della Root : ⚙️ Identificazione di CONFIG.ROOT : 🚷 Intercettazione Proxy Globale
     Fase 2 : 🔄 Attivazione del SW : 🔬 deepVaultValidation & sessionKeyStore : 🛡️ Canary Check (Vettore KANARY) : 🔑 Sblocco via PIN (PBKDF2) o Passkey (WebAuthn PRF)
     Fase 3 : 📱 Navigazione Utente : 🚥 getNetworkProfile (Analisi RTT/Downlink) : 🏎️ Fetch asincrona parallela
@@ -307,7 +307,7 @@ timeline
 
 ```mermaid
 mindmap
-  root((⚙️ Core: 🪖 Panzer v7.9.64+))
+  root((⚙️ Core: 🪖 Panzer v7.9.65+))
     🌐 Scope Globale
       ⚙️ CONFIG.ROOT
       🚷 Intercettazione Proxy
@@ -338,7 +338,7 @@ mindmap
 
 ## 🛡️ Modulo di Sicurezza Avanzata e Conformità AgID.
 
-* **Dalla v7.9.16+ fino alla v7.9.64+ del Motore Panzer** ⚙️🪖, l'engine introduce la **Protezione dei Dati 💾 a livello locale ai massimi standard previsti dal CAD e dall'AgID 📜** per la gestione delle informazioni nei servizi pubblici digitali 🏛️:
+* **Dalla v7.9.16+ fino alla v7.9.65+ del Motore Panzer** ⚙️🪖, l'engine introduce la **Protezione dei Dati 💾 a livello locale ai massimi standard previsti dal CAD e dall'AgID 📜** per la gestione delle informazioni nei servizi pubblici digitali 🏛️:
 
 * 🔐 **Isolamento dei Flussi ( Zero-Trust ) :**    
 Separazione netta tra il magazzino di cache utente volatile 📦🔓 con impronta di integrità (`X-PWA-Hash`) e il    
@@ -395,7 +395,7 @@ Isolamento logico stringente tra l'area protetta dei file di sistema ( `📦🛡
     * 🟣 **Purple-Team Driven** 🦾
 
 * 🫡 Il nome riflette fedelmente la filosofia ingegneristica del   
-⚙️ Core : **🪖 Panzer** — la *versione v7.9.64+* è un motore **🛡️ Corazzato** progettato per la **Resilienza applicativa istituzionale 🏛️**, privo di fronzoli o dipendenze esterne    
+⚙️ Core : **🪖 Panzer** — la *versione v7.9.65+* è un motore **🛡️ Corazzato** progettato per la **Resilienza applicativa istituzionale 🏛️**, privo di fronzoli o dipendenze esterne    
 ( **Zero-Framework** 🚫📦 ).
   
 * 🔢 Opera secondo una rigida dottrina di     
@@ -434,7 +434,7 @@ Un *software indurito 🪨* al massimo dal suo stesso creatore secondo la dura l
 </details>
 
 <details>
-<summary><b>🏆 Espandi La Dottrina & Il Paradigma di Panzer v7.9.64+</b></summary>
+<summary><b>🏆 Espandi La Dottrina & Il Paradigma di Panzer v7.9.65+</b></summary>
 <br>
 
 ### 🏆 La Dottrina : 
@@ -446,10 +446,10 @@ La continuità operativa e la 🛡️💾 **Protezione del dato sensibile della 
 * 🔐 **Filosofia Zero-Trust Radicale ( Mai fidarsi, verificare sempre )**
 Nelle architetture **PWA tradizionali**, il Service-Worker si fida cecamente delle risposte del Network o dell'integrità dei Database locali.
    
-### **Il Paradigma di** *Panzer v7.9.64+* 🪖 **:**
+### **Il Paradigma di** *Panzer v7.9.65+* 🪖 **:**
 
    * 🫙🔑 **Isolamento della Chiave, Pin-Protected Key Wrapping, WebAuthn PRF & Continuità Sync :**
-      * La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB (`PWA_Vault` 🗄️) mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN tramite **PBKDF2 ( `900.000` iterazioni, fallback `100.000`, `SHA-256` )** e tramite **WebAuthn PRF 🔐🧬** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale). Nel `ServiceWorker.js` (`v7.9.64+`), il filtro online a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`) limita il traffico di rete a caveau chiuso alle sole estensioni consentite, `sessionKeyStore` (`SESSION_TTL_MS = 10 min` ⏳, con timer attivo `sessionExpiryTimer`, epoca atomica `vaultLockEpoch` e protezione contro rollback dell'orologio di sistema 🕰️) ripristina la chiave di sessione dopo la sospensione del Worker con bonifica esplicita dei byte grezzi 🧹, la coda mutex FIFO `enqueuePinOperation` serializza le operazioni critiche (`SUBMIT_PIN`, `CHANGE_PIN`, `LOCK_VAULT`, `UNLOCK_PRF`, `REGISTER_PRF`), `MAX_PRF_ATTEMPTS = 9` isola gli errori biometrici senza distruggere il caveau, `performSync` (`INIT_DB`) usa l'epoca atomica `activeSyncId` e mantiene un riferimento locale dedicato (`syncEncryptionKey`, passato a `smartDownload` ed `encryptBlob` e azzerato con `clearSyncKey()` su uscita, errore e `finally` 🔑📥) per completare i download massivi già avviati senza allungare il TTL globale, e `generateUnlockPage` `v2.3` offre la pagina di sblocco HTML con nonce CSP. Lato client, `PanzerVaultManager` (`SDK v2.3.9.3` / `VaultManager v1.2.3` & `APP v2.4.6.2` con derivazione `DEV-ID` 🫆 forense via HMAC-SHA256, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` ❄️🛡️ e intestazioni JSDoc con emoji 📚✨) gestisce controllo stato all'avvio/refresh (`initVaultCheck`), blocco in background a 60s 🔒⏱️, avvisi dedicati di chiusura Caveau 🔔, inattività del visore (`VIEWER_IDLE_MS` 👁️⏳) e tetto massimo di consultazione (`VIEWER_MAX_SESSION_MS` ⏱️🔒), generatore PIN a 32 caratteri in setup 🔑, coordinamento sblocco PIN/PRF (`onPromptPin`, `_promptUnlockIfLocked`, `handleForegroundVaultResume`), fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e visore isolato `js/sandbox_viewer.js` (`v1.6.3.0` 🔒👁️) con **PDF.js 6.2.108 📄** confinato nell'`iframe`, canale `MessageChannel` 🔌, watermark `64×64` 💧🫆 con ECC `RS(28, 22)` su `GF(256)` + `CRC32`, kill-switch DOM 🚨🛑 e bonifica RAM/DOM 🧹 senza `innerHTML`.
+      * La `🔑💨 KEY` crittografica non è semplicemente non esportabile in RAM, ma viene protetta a riposo su IndexedDB (`PWA_Vault` 🗄️) mediante un pacchetto cifrato (`wrapped_master_key`) derivato dai byte del PIN tramite **PBKDF2 ( `900.000` iterazioni, fallback `100.000`, `SHA-256`, lockout unificato `registerPinFailure` )** e tramite **WebAuthn PRF 🔐🧬** (`prf_wrapped_master_key` derivato via **HKDF-SHA256** con dominio `PANZER_WEBAUTHN_PRF_KEK_V1` e salt casuale). Nel `ServiceWorker.js` (`v7.9.65+`), il filtro online a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`) limita il traffico di rete a caveau chiuso alle sole estensioni consentite, `sessionKeyStore` (`SESSION_TTL_MS = 10 min` ⏳, con timer attivo `sessionExpiryTimer`, epoca atomica `vaultLockEpoch` e protezione contro rollback dell'orologio di sistema 🕰️) ripristina la chiave di sessione dopo la sospensione del Worker con bonifica esplicita dei byte grezzi 🧹, la coda mutex FIFO `enqueuePinOperation` serializza le operazioni critiche (`SUBMIT_PIN`, `CHANGE_PIN`, `LOCK_VAULT`, `UNLOCK_PRF`, `REGISTER_PRF`), gli helper/rate-limit (`500 ms`) e `MAX_PRF_ATTEMPTS = 9` isolano gli errori biometrici senza distruggere il caveau, `performSync` (`INIT_DB`) usa l'epoca atomica `activeSyncId` e mantiene un riferimento locale dedicato (`syncEncryptionKey`, passato a `smartDownload` ed `encryptBlob` e azzerato con `clearSyncKey()` su uscita, errore e `finally` 🔑📥) per completare i download massivi già avviati senza allungare il TTL globale, e `generateUnlockPage` `v2.3` offre la pagina di sblocco HTML con nonce CSP. Lato client, `PanzerVaultManager` (`SDK v2.3.9.5` / `VaultManager v1.2.3` & `APP v2.4.6.5` con derivazione `DEV-ID` 🫆 forense via HMAC-SHA256, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` ❄️🛡️ e intestazioni JSDoc con emoji 📚✨) gestisce controllo stato all'avvio/refresh (`initVaultCheck`), blocco in background a 60s 🔒⏱️, avvisi dedicati di chiusura Caveau 🔔, inattività del visore (`VIEWER_IDLE_MS` 👁️⏳) e tetto massimo di consultazione (`VIEWER_MAX_SESSION_MS` ⏱️🔒), generatore PIN a 32 caratteri in setup 🔑, coordinamento sblocco PIN/PRF (`onPromptPin`, `_promptUnlockIfLocked`, `handleForegroundVaultResume`), fallback multilivello (`platform` -> esterno `USB/NFC/QR` -> PIN) e visore isolato `js/sandbox_viewer.js` (`v1.6.3.0` 🔒👁️) con **PDF.js 6.2.108 📄** confinato nell'`iframe`, canale `MessageChannel` 🔌, watermark `64×64` 💧🫆 con ECC `RS(28, 22)` su `GF(256)` + `CRC32`, kill-switch DOM 🚨🛑 e bonifica RAM/DOM 🧹 senza `innerHTML`.
 
    * 🧬🗄️ **Integrità e Coerenza del Magazzino (`userCache`):**
       * In scrittura (`processAndStore`), le risorse non cifrate destinate a `userCache` ricevono un'impronta `X-PWA-Hash` (`getHash` con `PANZER_USERCACHE_SALT_V1`) legata al payload, al contesto (`path`, `type`, `date`, `lastMod`) e a un salt deterministico derivato dalla `encryptionKey` 🔑 in RAM. In lettura e sulle varianti immagine 🖼️, a Caveau sbloccato 🔓 viene verificata l'impronta (con rimozione protetta in caso di manomissione), mentre a Caveau bloccato 🔒 resta attivo il controllo forense `isValidBlob` `v5.6` 🔬🧬.
@@ -471,7 +471,7 @@ Il ciclo di vita degli eventi di fetch è segregato all'interno del Fetch Strict
 
 * 🇮🇹🏛️ **Indipendenza e Longevità Istituzionale ( CAD & AgID ).**
 
-Il ⚙️🪖 motore **Panzer v7.9.64+** (supportato da SDK v2.3.9.3 / VaultManager v1.2.3, App v2.4.6.2, Sandbox Viewer v1.6.3.0 con PDF.js 6.2.108 isolato, watermark 64×64 con ECC `RS(28, 22)` su `GF(256)` + `CRC32` e kill-switch DOM, e tool forense offline `PANZER_ANALISI_FORENSE_DEMO.html` `v3.8`) è ingegnerizzato seguendo il principio di sovranità tecnologica 🇮🇹 :
+Il ⚙️🪖 motore **Panzer v7.9.65+** (supportato da SDK v2.3.9.5 / VaultManager v1.2.3, App v2.4.6.5, Sandbox Viewer v1.6.3.0 con PDF.js 6.2.108 isolato, watermark 64×64 con ECC `RS(28, 22)` su `GF(256)` + `CRC32` e kill-switch DOM, e tool forense offline `PANZER_ANALISI_FORENSE_DEMO.html` `v3.8`) è ingegnerizzato seguendo il principio di sovranità tecnologica 🇮🇹 :
 
 * **🟢 Zero Vendor Lock-in :** Core Engine e SDK 100% Zero-Dependency (Vanilla JS nativo 🍦⚡), con integrazione isolata di PDF.js 6.2.108 📄 esclusivamente dentro l'iframe del Visore Sandbox 🔒👁️.   
 Il progetto è rilasciato con licenza aperta **EUPL v1.2 🇪🇺📜** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD 🏛️)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti e superando i rigidi capitolati di ispezione e censimento su **Developers Italia 🇮🇹.**
