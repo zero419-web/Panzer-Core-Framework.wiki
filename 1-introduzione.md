@@ -2,12 +2,14 @@
 
 # 📄 Capitolo 1 : <br> Introduzione al 🪖 Core Panzer v7.x+
 
-> [!NOTE]
-> 📚🏛️ **Documenti Semplificati** <br> **( RTD 🎬 / Dipendenti PA 👨‍💼👩‍💼 ) :**
-> 
-> - 👉 [DOC Sintetico 🇮🇹 📄](https://github.com/zero419-web/Panzer-Core-Framework/blob/main/Panzer_Simple_DOC_for_PA/Panzer-Core-Framework_Doc_Sintetico_per_PA.pdf)
-> 
-> - 👉 [DOC Sintetico EN 🇬🇧 📄](https://github.com/zero419-web/Panzer-Core-Framework/blob/main/Panzer_Simple_DOC_for_PA/Panzer-Core-Framework_Doc_Sintetic_of_PA_ENG.pdf)
+<details>
+<summary>ℹ️ <strong>Documenti Semplificati ( RTD 🎬 / Dipendenti PA 👨‍💼👩‍💼 )</strong></summary>
+
+- 👉 [DOC Sintetico 🇮🇹 📄](https://github.com/zero419-web/Panzer-Core-Framework/blob/main/Panzer_Simple_DOC_for_PA/Panzer-Core-Framework_Doc_Sintetico_per_PA.pdf)
+
+- 👉 [DOC Sintetico EN 🇬🇧 📄](https://github.com/zero419-web/Panzer-Core-Framework/blob/main/Panzer_Simple_DOC_for_PA/Panzer-Core-Framework_Doc_Sintetic_of_PA_ENG.pdf)
+
+</details>
 
 ## 🎯 Obiettivo del Progetto :
 
