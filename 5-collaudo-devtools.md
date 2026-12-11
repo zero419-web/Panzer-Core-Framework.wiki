@@ -4,16 +4,24 @@
 
 Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.65+* all'interno delle infrastrutture della Pubblica Amministrazione 🏛️ richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 ) 🛠️**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ), inclusi il filtro online a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), i controlli anti-CSRF su `fetch`, i controlli d'integrità su `userCache` 🗄️ tramite `getHash` (`PANZER_USERCACHE_SALT_V1`) / `X-PWA-Hash` 🧬 (a Caveau sbloccato 🔓) e fallback forense `isValidBlob` `v5.6` (inclusa la scansione streaming multi-chunk su catene di filtri ordinate via `createPdfFilterStream` e `scanPdfStreamStreaming` 🌊🔬, la politica PDF configurabile e il ramo firme digitali) a Caveau bloccato 🔒, la persistenza di sessione con TTL, timer attivo `sessionExpiryTimer`, epoca atomica `vaultLockEpoch`, protezione contro il rollback dell'orologio di sistema 🕰️ e bonifica dei byte grezzi (`sessionKeyStore` ⏳🔑), la coda mutex FIFO `enqueuePinOperation`, l'epoca atomica di sync `activeSyncId` e continuità della chiave dedicata durante i download massivi di sync (`performSync` / `smartDownload` / `encryptBlob` + `clearSyncKey()` 🔑📥), la bonifica RAM garantita nei blocchi `finally` 🧹 (`.fill(0)`) con slicing esatto delle viste ✂️ (`byteOffset` / `byteLength`) e le tutele sul Cache Hit Layer / Critical Fallback Block 🚧.
 
-> [!WARNING]
-> ➡️ **Falsi Positivi in Debug 🐛**:
-> Quando i **DevTools di Chrome 🌐** sono aperti con l'opzione **🚫💾 "Disable cache"** attiva, il *Service Worker* ⚙️ potrebbe bypassare le logiche del Bunker 🛡️📦. Disattiva questa opzione per i test di resilienza reale.
->
-> ⚠️ **Configurazione :**  `getNetworkProfile` richiede monitoraggio RTT e Downlink 📡. 
-> Non disabilitare le API di rete (`navigator.connection`).
+<details>
+<summary>⚠️ <strong>Falsi Positivi in Debug 🐛 & Configurazione Telemetria</strong></summary>
 
-> [!CAUTION]
-> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.65+** : Non alterare la variabile di runtime `encryptionKey` 🔑, il riferimento dedicato di sync (`syncEncryptionKey`), l'epoca `activeSyncId` / `vaultLockEpoch`, il flag `vaultLocked` 🔒, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key` 🔑🎁, lo store `sessionKeyStore` ⏳🔑 (con timer attivo, difesa anti-rollback orologio 🕰️ e bonifica dei byte grezzi `rawBytes` 🧹) o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)` ❄️🛡️);
-> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino 🐤💎 o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.9.5` / `VaultManager v1.2.3` & `APP v2.4.6.5` con derivazione `DEV-ID` 🫆, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji 📚✨) come tentata compromissione 🗡️🏴‍☠️, attiverà automaticamente la Purga Atomica 💣☢️ (`Destroy_ALL_Caches`).
+➡️ **Falsi Positivi in Debug 🐛**:
+Quando i **DevTools di Chrome 🌐** sono aperti con l'opzione **🚫💾 "Disable cache"** attiva, il *Service Worker* ⚙️ potrebbe bypassare le logiche del Bunker 🛡️📦. Disattiva questa opzione per i test di resilienza reale.
+
+⚠️ **Configurazione :**  `getNetworkProfile` richiede monitoraggio RTT e Downlink 📡. 
+Non disabilitare le API di rete (`navigator.connection`).
+
+</details>
+
+<details>
+<summary>🛑 <strong>NOTA : ⚙️🪖 Panzer v7.9.65+ (Integrità Runtime & Purga Atomica)</strong></summary>
+
+🛑 **NOTA : ⚙️🪖 Panzer v7.9.65+** : Non alterare la variabile di runtime `encryptionKey` 🔑, il riferimento dedicato di sync (`syncEncryptionKey`), l'epoca `activeSyncId` / `vaultLockEpoch`, il flag `vaultLocked` 🔒, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key` 🔑🎁, lo store `sessionKeyStore` ⏳🔑 (con timer attivo, difesa anti-rollback orologio 🕰️ e bonifica dei byte grezzi `rawBytes` 🧹) o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)` ❄️🛡️);
+il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino 🐤💎 o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.9.5` / `VaultManager v1.2.3` & `APP v2.4.6.5` con derivazione `DEV-ID` 🫆, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji 📚✨) come tentata compromissione 🗡️🏴‍☠️, attiverà automaticamente la Purga Atomica 💣☢️ (`Destroy_ALL_Caches`).
+
+</details>
 
 ***
 
@@ -233,13 +241,14 @@ req.onsuccess = function(e) {
 
  - ✅ Questo permette di validare visivamente il corretto funzionamento della routine `getNetworkProfile`, l'estrazione dei limiti da `CONFIG.networkResilient.profiles` e lo scatto automatico dei relativi timeout dinamici ⏳.
 
-> [!TIP]
-> 🌌🛡️
-> **SIMULAZIONE DEL TOTAL BLACKOUT NEI TEST DI COLLAUDO :**
->
-> 🎚️ Nel pannello **Application** -> **Service-Workers** dei **DevTools** 🛠️, spunta la casella **"Offline" 📴** e monitora i log 📊.
->
-> Se il sistema è a regime, vedrai comparire esclusivamente stringhe con il marcatore `💾🛡️ SW: Risorsa estratta dal, 📦🛡️ (Bunker)` e risposte con header `X-PWA-Source: Bunker-Decrypted` 💉🔰, a testimonianza del fatto che la **PWA 📲** sta girando in **Totale isolamento 🛡️** dal server e decifrando le risorse al volo via **Web Crypto API 🔐.**
+<details>
+<summary>🌌🛡️ <strong>SIMULAZIONE DEL TOTAL BLACKOUT NEI TEST DI COLLAUDO</strong></summary>
+
+🎚️ Nel pannello **Application** -> **Service-Workers** dei **DevTools** 🛠️, spunta la casella **"Offline" 📴** e monitora i log 📊.
+
+Se il sistema è a regime, vedrai comparire esclusivamente stringhe con il marcatore `💾🛡️ SW: Risorsa estratta dal, 📦🛡️ (Bunker)` e risposte con header `X-PWA-Source: Bunker-Decrypted` 💉🔰, a testimonianza del fatto che la **PWA 📲** sta girando in **Totale isolamento 🛡️** dal server e decifrando le risorse al volo via **Web Crypto API 🔐.**
+
+</details>
 
 ***
 
