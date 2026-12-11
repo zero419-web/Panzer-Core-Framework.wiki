@@ -4,12 +4,15 @@
 
 - Per un **Ente Pubblico 🏛️**, l'adozione dell'architettura basata sul motore core **Panzer v7.x+** 🪖 ( *con Service Worker `v7.9.65+` ⚙️, filtro online selettivo a caveau chiuso 🔒🌐 `CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`, controlli anti-CSRF su `fetch`, pagina di sblocco autonoma `generateUnlockPage` `v2.3` 🔐🪖, protocollo di sterilizzazione forense **🕳️ "Black-Hole"**, sessione cifrata con TTL, timer attivo `sessionExpiryTimer`, epoca atomica `vaultLockEpoch`, difesa anti-rollback dell'orologio di sistema ⏳🔑 e bonifica esplicita dei byte grezzi 🧹 `sessionKeyStore`, coda mutex FIFO `enqueuePinOperation`, epoca atomica `activeSyncId` e continuità della chiave dedicata sui download massivi di sync `performSync` / `smartDownload` / `encryptBlob` 🔑📥, controllo di robustezza del PIN `validateNonTrivialPin` su 16–32 caratteri, lockout unificato `registerPinFailure` e protezione anti-sovrascrittura del caveau 🔐🎁, impronta d'integrità `PANZER_USERCACHE_SALT_V1` / `X-PWA-Hash` 🧬 su `userCache` 🗄️, derivazione forense del `DEV-ID` 🫆 via HMAC-SHA256, consultazione isolata tramite Visore Sandbox `v1.6.3.0` 🔒👁️ con **PDF.js 6.2.108 📄** confinato nell'`iframe`, canale `MessageChannel` 🔌, watermark `64×64` 💧🫆 con ECC `RS(28, 22)` su `GF(256)` + `CRC32` e kill-switch DOM 🚨🛑, verifica forense offline 🔍🧪 tramite `PANZER_ANALISI_FORENSE_DEMO.html` `v3.8` con catena di aggancio reticolo/foto/tessere `runGridLock` / `runPhotoLock` / `runPhotoTiles`, riquadro verde con dettaglio tag `openTagModal`, validazione formati/magic bytes e recupero ECC `RS(28, 22)`, e protezione a riposo via PIN `PBKDF2` `900.000` iterazioni con fallback `100.000` e Passkey `WebAuthn PRF` 🔐🧬 / `HKDF-SHA256` con separazione errori PIN/PRF, rate-limit `500 ms` e contatore biometrico non distruttivo `MAX_PRF_ATTEMPTS = 9` per la massima protezione del dato sensibile 💾* ), rappresenta una decisione strategica in linea con le direttive **Nazionali 🇮🇹 ed Europee 🇪🇺**.
 
->[!NOTE]
-> **⚙️ Tutto il progetto :**
->  — incluso il codice del **Service Worker** 📄 `ServiceWorker.js` (`v7.9.65+`),    
+<details>
+<summary>⚙️ <strong>Tutto il progetto</strong></summary>
+
+ — incluso il codice del **Service Worker** 📄 `ServiceWorker.js` (`v7.9.65+`),    
 il **⚙️🧩 Modulo DEMO Front-end / `app.js` (`v2.4.6.5` con derivazione `DEV-ID` 🫆, `deepFreeze` ricorsivo ❄️🛡️ su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji 📚✨) & `SDK.js` (`v2.3.9.5` / `VaultManager v1.2.3`) & `sandbox_viewer.js` (`v1.6.3.0`)** e l'intera **💼 documentazione tecnica di questa Wiki 📚**.
-> 
-> ♻️ è tutto rilasciato in modalità aperta per garantire il massimo riuso.
+
+♻️ è tutto rilasciato in modalità aperta per garantire il massimo riuso.
+
+</details>
 
 ***
 
@@ -95,11 +98,15 @@ Questo approccio adempie nativamente agli obblighi di <b>valutazione comparativa
 | **🔐 Sicurezza a Runtime** | Persistenza dati sensibili in chiaro nella cache del browser ❌ | Cifratura **🔑 AES-GCM 256-bit** (PIN + WebAuthn PRF 🔐🧬), `sessionKeyStore` con timer attivo e anti-rollback, `X-PWA-Hash`, `DEV-ID` 🫆, Sandbox Viewer 🔒👁️ (`64×64` ECC `GF(256)` + CRC32 & kill-switch DOM), bonifica RAM `.fill(0)` 🧹 e Black-Hole Sterilization 🕳️ |
 
 ***
->[!NOTE]
-> 🏛️ *Nota di Sviluppo per l'Ente :*  
-> Il **Framework 🪖 Panzer v7.x+ è un ⚙️ motore infrastrutturale lato client incentrato sull'erogazione resiliente**, sulla sicurezza dei file di sistema e sulla protezione locale della stiva.
-> 
-> **🎛️ Le eventuali logiche verticali** di raccolta dati utente, database applicativi transitori e i relativi flussi di **📡🔄 trasmissione/sincronizzazione** dal client verso i database del server **rimangono interamente a carico del software applicativo verticale che l'Ente 🏛️ Integrerà e Svilupperà sopra l'Engine.**
+<details>
+<summary>🏛️ <strong>Nota di Sviluppo per l'Ente</strong></summary>
+
+*Nota di Sviluppo per l'Ente :*  
+Il **Framework 🪖 Panzer v7.x+ è un ⚙️ motore infrastrutturale lato client incentrato sull'erogazione resiliente**, sulla sicurezza dei file di sistema e sulla protezione locale della stiva.
+
+**🎛️ Le eventuali logiche verticali** di raccolta dati utente, database applicativi transitori e i relativi flussi di **📡🔄 trasmissione/sincronizzazione** dal client verso i database del server **rimangono interamente a carico del software applicativo verticale che l'Ente 🏛️ Integrerà e Svilupperà sopra l'Engine.**
+
+</details>
 
 ***
 
