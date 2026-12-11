@@ -18,9 +18,19 @@
 
 # 📚 Wiki Ufficiale:<br>⚙️🪖 Panzer-Core-Framework
 
-> [!NOTE]
-> ℹ️ **Stato della Documentazione**:
->   - **📚 Wiki:** `v3.4.3`
+<details>
+<summary>ℹ️ <b>NOTA</b> — ℹ️ Stato della Documentazione</summary>
+<br>
+
+| ℹ️ **NOTA** |
+| :--- |
+| <div>
+
+ℹ️ **Stato della Documentazione**:
+  - **📚 Wiki:** `v3.4.0`
+
+</div> |
+</details>
 
 ### `⚙️ il CORE = Service Worker`<br>**( SW ⚙️ )** di questa *PWA =*<br>`Progressive Web App` 📲  
 Applica la filosofia:        
@@ -30,9 +40,16 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
 
 ---
 
-> [!NOTE]
-> 💡 **La demo live 🌐 permette di testare immediatamente:** la Resilienza di rete 📡, la Modalità Bunker 🗄️, la simulazione Lie-Fi 🤥🛜, lo sblocco tramite **PIN o WebAuthn PRF / Passkey** 🔐🧬 (con helper/rate-limit `500 ms`, gestione `prfLocked` e contatore biometrico separato e non distruttivo da 9 tentativi `MAX_PRF_ATTEMPTS = 9`), gli avvisi dedicati di **chiusura Caveau** 🔒🔔, **inattività / limite massimo di consultazione del visore** 👁️⏳, la consultazione isolata dei documenti nel visore sandbox 🔒👁️ (con **PDF.js 6.2.108 📄** confinato nell'`iframe` isolato, canale `MessageChannel` 🔌 autenticato, **watermark forense 64×64 💧🫆** con ECC `RS(28, 22)` su `GF(256)` + `CRC32` ancorato al `DEV-ID` e kill-switch anti-tampering DOM 🚨🛑), il Download 📥 simultaneo delle risorse dal Manifesto (con epoca atomica `activeSyncId` e continuità della chiave dedicata durante i download massivi di sync `performSync` / `smartDownload` / `encryptBlob` 🔑📥) e la **verifica forense offline 🔍🧪** (`PANZER_ANALISI_FORENSE_DEMO.html` `v3.8` con catena di aggancio reticolo/foto/tessere `runGridLock` / `runPhotoLock` / `runPhotoTiles`, residuo *High-Pass* con riquadro verde e modale dettaglio tag `openTagModal`, validazione formati/magic bytes, correzione ECC `RS(28, 22)` e calcolo/confronto del `DEV-ID` da PIN + parametri dispositivo `💻 Rileva PC` o selezione manuale 🎛️).
-> 
+<details>
+<summary>ℹ️ <b>NOTA</b> — 💡 La demo live 🌐 permette di testare immediatamente: la Resilienza di rete 📡, la M...</summary>
+<br>
+
+| ℹ️ **NOTA** |
+| :--- |
+| <div>
+
+💡 **La demo live 🌐 permette di testare immediatamente:** la Resilienza di rete 📡, la Modalità Bunker 🗄️, la simulazione Lie-Fi 🤥🛜, lo sblocco tramite **PIN o WebAuthn PRF / Passkey** 🔐🧬 (con helper/rate-limit `500 ms`, gestione `prfLocked` e contatore biometrico separato e non distruttivo da 9 tentativi `MAX_PRF_ATTEMPTS = 9`), gli avvisi dedicati di **chiusura Caveau** 🔒🔔, **inattività / limite massimo di consultazione del visore** 👁️⏳, la consultazione isolata dei documenti nel visore sandbox 🔒👁️ (con **PDF.js 6.2.108 📄** confinato nell'`iframe` isolato, canale `MessageChannel` 🔌 autenticato, **watermark forense 64×64 💧🫆** con ECC `RS(28, 22)` su `GF(256)` + `CRC32` ancorato al `DEV-ID` e kill-switch anti-tampering DOM 🚨🛑), il Download 📥 simultaneo delle risorse dal Manifesto (con epoca atomica `activeSyncId` e continuità della chiave dedicata durante i download massivi di sync `performSync` / `smartDownload` / `encryptBlob` 🔑📥) e la **verifica forense offline 🔍🧪** (`PANZER_ANALISI_FORENSE_DEMO.html` `v3.8` con catena di aggancio reticolo/foto/tessere `runGridLock` / `runPhotoLock` / `runPhotoTiles`, residuo *High-Pass* con riquadro verde e modale dettaglio tag `openTagModal`, validazione formati/magic bytes, correzione ECC `RS(28, 22)` e calcolo/confronto del `DEV-ID` da PIN + parametri dispositivo `💻 Rileva PC` o selezione manuale 🎛️).
+
 <h2 align="center">
  <a href="https://zero419-web.github.io/Panzer-Core-Framework/">
   <strong>
@@ -40,6 +57,9 @@ alla connettività di rete 📡🌐, garantendo l'isolamento dei
   </strong>
  </a>
 </h2>
+
+</div> |
+</details>
 
 ---
 
@@ -482,20 +502,30 @@ Il progetto è rilasciato con licenza aperta **EUPL v1.2 🇪🇺📜** e metada
 
 ## 📦🚨 Protocollo di Blindatura in Produzione
 
-> [!WARNING]
-> 📦🚨 **PROTOCOLLO DI BLINDATURA IN PRODUZIONE** <br> ( *OVERRIDE CONSOLE / `CONFIG.DEBUG_LOG` E DELEGA TELEMETRIA VIA POSTMESSAGE* )
-> 
-> Al fine di garantire la massima aderenza ai paradigmi di sicurezza logica    
-> 🔐 **Zero-Trust**, **Defense-in-Depth** e **Fail-Closed** e ridurre i rischi di esposizione informativa, manipolazione dei flussi applicativi o fuga di dati diagnostici sensibili tramite la        
-> 📊🛠️ **Console del Browser** in ambiente di produzione :
-> 
-> 🏛️ **Tale architettura consente all'Istruttore Informatico 🧑‍💻 dell'Amministrazione o ai tecnici ispettivi** degli organi preposti ( **AgID / Developers Italia / ACN** ) 🏛️  
-> di eseguire il collaudo visivo e l'audit completo nei **DevTools** 🛠️ e, successivamente, **attivare la blindatura nativa 🛡️** dell'applicazione per l'esercizio pubblico 🚀.
-> 
-> ℹ️ **Allineamento operativo con `ServiceWorker.js` (`v7.9.65+`) in fase di rilascio:**
-> * 🔇🧊 **Kill-Switch nativo nel Service Worker (`CONFIG.DEBUG_LOG = false`):** impostando `DEBUG_LOG: false` in `CONFIG` prima di `deepFreeze(CONFIG)`, il motore sostituisce e congela (`Object.freeze`) tutti i metodi `console.*` all'interno del worker.
-> * 📨🔐 **Canale forense `PA_AUDIT_BATCH_TELEMETRY`:** se si attiva la telemetria cifrata verso l'endpoint dell'Ente, occorre includere `'PA_AUDIT_BATCH_TELEMETRY'` in `CONFIG.ALLOWED_IPC_TYPES` (prima di `deepFreeze(CONFIG)`), invocare `inizializzaAuditServiceWorker()` nel worker e `blindaTelemetriaFrontendPA()` nel frontend.
-> * 🗄️🧹 **Stiva e bonifica RAM:** il frontend accoda e inoltra via `postMessage` con buffer di attesa finché `navigator.serviceWorker.controller` non è attivo; il Service Worker cifra con `encryptBlob`, normalizza la chiave cache con `normalize`, stiva in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.65`), decifra con `decryptBuffer` e bonifica i buffer in RAM (`fill(0)`) nei blocchi `finally`. I presidi lato client restano complementari a **CSP 🛡️**, autenticazione/integrità server-side e controllo accessi sull'endpoint.
+<details>
+<summary>⚠️ <b>ATTENZIONE</b> — 📦🚨 PROTOCOLLO DI BLINDATURA IN PRODUZIONE ( OVERRIDE CONSOLE / CONFIG.DEBUG_LOG E...</summary>
+<br>
+
+| ⚠️ **ATTENZIONE** |
+| :--- |
+| <div>
+
+📦🚨 **PROTOCOLLO DI BLINDATURA IN PRODUZIONE** <br> ( *OVERRIDE CONSOLE / `CONFIG.DEBUG_LOG` E DELEGA TELEMETRIA VIA POSTMESSAGE* )
+
+Al fine di garantire la massima aderenza ai paradigmi di sicurezza logica    
+🔐 **Zero-Trust**, **Defense-in-Depth** e **Fail-Closed** e ridurre i rischi di esposizione informativa, manipolazione dei flussi applicativi o fuga di dati diagnostici sensibili tramite la        
+📊🛠️ **Console del Browser** in ambiente di produzione :
+
+🏛️ **Tale architettura consente all'Istruttore Informatico 🧑‍💻 dell'Amministrazione o ai tecnici ispettivi** degli organi preposti ( **AgID / Developers Italia / ACN** ) 🏛️  
+di eseguire il collaudo visivo e l'audit completo nei **DevTools** 🛠️ e, successivamente, **attivare la blindatura nativa 🛡️** dell'applicazione per l'esercizio pubblico 🚀.
+
+ℹ️ **Allineamento operativo con `ServiceWorker.js` (`v7.9.65+`) in fase di rilascio:**
+* 🔇🧊 **Kill-Switch nativo nel Service Worker (`CONFIG.DEBUG_LOG = false`):** impostando `DEBUG_LOG: false` in `CONFIG` prima di `deepFreeze(CONFIG)`, il motore sostituisce e congela (`Object.freeze`) tutti i metodi `console.*` all'interno del worker.
+* 📨🔐 **Canale forense `PA_AUDIT_BATCH_TELEMETRY`:** se si attiva la telemetria cifrata verso l'endpoint dell'Ente, occorre includere `'PA_AUDIT_BATCH_TELEMETRY'` in `CONFIG.ALLOWED_IPC_TYPES` (prima di `deepFreeze(CONFIG)`), invocare `inizializzaAuditServiceWorker()` nel worker e `blindaTelemetriaFrontendPA()` nel frontend.
+* 🗄️🧹 **Stiva e bonifica RAM:** il frontend accoda e inoltra via `postMessage` con buffer di attesa finché `navigator.serviceWorker.controller` non è attivo; il Service Worker cifra con `encryptBlob`, normalizza la chiave cache con `normalize`, stiva in `CONFIG.cacheName` (`PA_PANZER_ENGINE_v7.9.65`), decifra con `decryptBuffer` e bonifica i buffer in RAM (`fill(0)`) nei blocchi `finally`. I presidi lato client restano complementari a **CSP 🛡️**, autenticazione/integrità server-side e controllo accessi sull'endpoint.
+
+</div> |
+</details>
 
 <details>
 <summary><b>🔹 🖥️⚙️ FRONTEND ( MAIN THREAD / WINDOW ) — INTERCETTAZIONE CONSOLE, ERRORI E INOLTRO VIA POSTMESSAGE :</b></summary>
@@ -1013,12 +1043,22 @@ function inizializzaAuditServiceWorker() {
 
 # ⚖️ Licenza della : <br> 📚 Wiki
 
-> [!CAUTION]
-> ⚙️📜 Il codice sorgente di 
->   ⚙️🪖 **Panzer-Core-Framework** 
->      è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso software per le PA (Art. 68 e 69 del CAD)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti:
-> 
-> [ 🇪🇺 **EUPL v1.2** ](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
-> 
-> 📜 I **testi e i diagrammi contenuti in questa**
-> *Wiki* 📚 sono distribuiti in modalità aperta secondo le **linee guida Nazionali 🇮🇹 per il riuso della Pubblica Amministrazione. 🏛️**
+<details>
+<summary>🚨 <b>AVVISO CRITICO</b> — ⚙️📜 Il codice sorgente di</summary>
+<br>
+
+| 🚨 **AVVISO CRITICO** |
+| :--- |
+| <div>
+
+⚙️📜 Il codice sorgente di 
+  ⚙️🪖 **Panzer-Core-Framework** 
+     è rilasciato con licenza aperta **EUPL v1.2** e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso software per le PA (Art. 68 e 69 del CAD)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte degli Enti:
+
+[ 🇪🇺 **EUPL v1.2** ](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
+
+📜 I **testi e i diagrammi contenuti in questa**
+*Wiki* 📚 sono distribuiti in modalità aperta secondo le **linee guida Nazionali 🇮🇹 per il riuso della Pubblica Amministrazione. 🏛️**
+
+</div> |
+</details>
