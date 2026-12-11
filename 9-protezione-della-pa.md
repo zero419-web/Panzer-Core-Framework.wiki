@@ -2,20 +2,24 @@
 
 # 🏛️🚨 Capitolo 8 : Protezione PA
 
-> [!NOTE]
-> 📜 Disciplinare Tecnico di Tutela dell'Ente con linee guida per Affidamenti Esterni.
-> 
-> 🏛️ **La PA Commissiona e Impone i seguenti Standard di Sicurezza :**
->      
-> - Di **Elevato livello prestazionale** conforme agli Standard **Istituzionali e Difensivi** 🪖🎖️
->
-> * 🧼💻 **REQ-01 ( Bonifica RAM 🧽 & Integrità Plaintext ) :** Bonifica verificabile dei buffer sensibili in memoria volatile compatibilmente con il runtime utilizzato e validazione dell'integrità e del formato dei dati decifrati prima del rendering in un contesto isolato (sandbox).
->
-> * 🚨🛡️ **REQ-02 ( Integrità Crittografica, Key Wrapping & Session TTL ) :** Cifratura a riposo (es. AES-GCM 256-bit) con derivazione chiavi resistente al brute-force conforme a OWASP/NIST SP 800-132 (es. PBKDF2-SHA256 ≥ 600.000 iterazioni o Argon2id) e/o autenticazione hardware phishing-resistant (es. WebAuthn PRF / FIDO2), blocco automatico in background (es. ≤ 60s), gestione del ciclo di vita della sessione con TTL e difesa contro l'arretramento dell'orologio di sistema (anti-rollback), oltre a bonifica/wipe locale in caso di manomissione o ripetuti tentativi falliti.
->
-> * 📶🌀 **REQ-03 ( Resilienza, Hardening IPC & Telemetria 📵📊 ) :** Operatività offline-first, verifica reale della connettività, protezione dall'alterazione della cache, validazione rigorosa degli input IPC (anti-SSRF e anti-path traversal), chunking deterministico calibrato sulle tolleranze di sistema e telemetria asincrona non bloccante con coda locale cifrata.
->
-> * 🌳⚙️ **REQ-04 ( Governance Supply Chain & Immutabilità ) :** Sigillatura delle configurazioni critiche (`Object.freeze` / `deepFreeze`) e governance della supply chain con obbligo di SBOM, assenza di CVE critiche/alte, validazione preventiva dell'Ente e criterio preferenziale *Zero/Low-Dependency* sul nucleo di sicurezza (senza divieto assoluto di librerie/framework conformi). ⛓️⛓️‍💥
+<details>
+<summary>ℹ️ <strong>Disciplinare Tecnico di Tutela dell'Ente con linee guida per Affidamenti Esterni</strong></summary>
+
+📜 Disciplinare Tecnico di Tutela dell'Ente con linee guida per Affidamenti Esterni.
+
+🏛️ **La PA Commissiona e Impone i seguenti Standard di Sicurezza :**
+     
+- Di **Elevato livello prestazionale** conforme agli Standard **Istituzionali e Difensivi** 🪖🎖️
+
+* 🧼💻 **REQ-01 ( Bonifica RAM 🧽 & Integrità Plaintext ) :** Bonifica verificabile dei buffer sensibili in memoria volatile compatibilmente con il runtime utilizzato e validazione dell'integrità e del formato dei dati decifrati prima del rendering in un contesto isolato (sandbox).
+
+* 🚨🛡️ **REQ-02 ( Integrità Crittografica, Key Wrapping & Session TTL ) :** Cifratura a riposo (es. AES-GCM 256-bit) con derivazione chiavi resistente al brute-force conforme a OWASP/NIST SP 800-132 (es. PBKDF2-SHA256 ≥ 600.000 iterazioni o Argon2id) e/o autenticazione hardware phishing-resistant (es. WebAuthn PRF / FIDO2), blocco automatico in background (es. ≤ 60s), gestione del ciclo di vita della sessione con TTL e difesa contro l'arretramento dell'orologio di sistema (anti-rollback), oltre a bonifica/wipe locale in caso di manomissione o ripetuti tentativi falliti.
+
+* 📶🌀 **REQ-03 ( Resilienza, Hardening IPC & Telemetria 📵📊 ) :** Operatività offline-first, verifica reale della connettività, protezione dall'alterazione della cache, validazione rigorosa degli input IPC (anti-SSRF e anti-path traversal), chunking deterministico calibrato sulle tolleranze di sistema e telemetria asincrona non bloccante con coda locale cifrata.
+
+* 🌳⚙️ **REQ-04 ( Governance Supply Chain & Immutabilità ) :** Sigillatura delle configurazioni critiche (`Object.freeze` / `deepFreeze`) e governance della supply chain con obbligo di SBOM, assenza di CVE critiche/alte, validazione preventiva dell'Ente e criterio preferenziale *Zero/Low-Dependency* sul nucleo di sicurezza (senza divieto assoluto di librerie/framework conformi). ⛓️⛓️‍💥
+
+</details>
 
 ### 🌀📌 Questo Capitolo :
 
@@ -101,22 +105,28 @@ sequenceDiagram
 
 # 🚨🛡️ NOTA DI SICUREZZA :<br>Controllo Centralizzato della Telemetria Forense
 
-> [!WARNING]
-> 📦🚨 **PROTOCOLLO DI BLINDATURA IN PRODUZIONE ( OVERRIDE NATIVO E CENTRALIZZAZIONE FLUSSI DIAGNOSTICI )**
-> 
-> 🔝 Al fine di favorire la conformità ai principi di sicurezza logica 🔐 **Zero-Trust** e ridurre il rischio di esposizione involontaria di informazioni sensibili, manipolazione non autorizzata dei flussi o fuga di dati tramite la **📊🛠️ console del browser o i registri di log** in ambiente di produzione, il presente Disciplinare Tecnico prevede la centralizzazione e la protezione dei 🔀📊 flussi diagnostici (`log`, `info`, `warn`, `error`).
-> 
-> **Per prevenire modifiche non controllate** sul sorgente validato e preservare l'integrità operativa del **Codice** 🧠,    
-> **l'Ente o l'azienda affidataria devono configurare e attivare, in fase di rilascio in esercizio**, gli appositi meccanismi di inibizione o instradamento controllato dei canali di output.    
-> Tale impostazione **consente al referente informatico 🧑‍💻 dell'Amministrazione o ai soggetti ispettivi** competenti (🏛️ **AgID / ACN**, ecc...)  
-> di eseguire le verifiche diagnostiche in ambiente di collaudo/staging e, successivamente, **applicare la configurazione di blindatura** per l'esercizio ordinario.
+<details>
+<summary>📦🚨 <strong>PROTOCOLLO DI BLINDATURA IN PRODUZIONE ( OVERRIDE NATIVO E CENTRALIZZAZIONE FLUSSI DIAGNOSTICI )</strong></summary>
+
+🔝 Al fine di favorire la conformità ai principi di sicurezza logica 🔐 **Zero-Trust** e ridurre il rischio di esposizione involontaria di informazioni sensibili, manipolazione non autorizzata dei flussi o fuga di dati tramite la **📊🛠️ console del browser o i registri di log** in ambiente di produzione, il presente Disciplinare Tecnico prevede la centralizzazione e la protezione dei 🔀📊 flussi diagnostici (`log`, `info`, `warn`, `error`).
+
+**Per prevenire modifiche non controllate** sul sorgente validato e preservare l'integrità operativa del **Codice** 🧠,    
+**l'Ente o l'azienda affidataria devono configurare e attivare, in fase di rilascio in esercizio**, gli appositi meccanismi di inibizione o instradamento controllato dei canali di output.    
+Tale impostazione **consente al referente informatico 🧑‍💻 dell'Amministrazione o ai soggetti ispettivi** competenti (🏛️ **AgID / ACN**, ecc...)  
+di eseguire le verifiche diagnostiche in ambiente di collaudo/staging e, successivamente, **applicare la configurazione di blindatura** per l'esercizio ordinario.
+
+</details>
 
 <details>
 <summary><b>⚙️🧑‍💻 Logica di inibizione e trasmissione ( es. Override: js codex ) per Software e Service Worker PA ( Vanilla JavaScript ):</b></summary>
 <br>
 
-> [!NOTE]
-> **Pseudocodice illustrativo non vincolante:** lo snippet seguente è un esempio architetturale dimostrativo a scopo illustrativo/didattico e non costituisce specifica esecutiva vincolante; l'implementazione definitiva deve essere adattata all'architettura dell'Ente e validata in collaudo.
+<details>
+<summary>ℹ️ <strong>Pseudocodice illustrativo non vincolante</strong></summary>
+
+**Pseudocodice illustrativo non vincolante:** lo snippet seguente è un esempio architetturale dimostrativo a scopo illustrativo/didattico e non costituisce specifica esecutiva vincolante; l'implementazione definitiva deve essere adattata all'architettura dell'Ente e validata in collaudo.
+
+</details>
 
 ```javascript
 /**
