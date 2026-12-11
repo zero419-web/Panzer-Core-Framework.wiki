@@ -2,7 +2,7 @@
 
 # 🔥 Capitolo 4 : La Prova del Battesimo di Fuoco <br> ( Debug & Log 🐞📊 )
 
-Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.64+* all'interno delle infrastrutture della Pubblica Amministrazione 🏛️ richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 ) 🛠️**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ), inclusi il filtro online a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), i controlli anti-CSRF su `fetch`, i controlli d'integrità su `userCache` 🗄️ tramite `getHash` (`PANZER_USERCACHE_SALT_V1`) / `X-PWA-Hash` 🧬 (a Caveau sbloccato 🔓) e fallback forense `isValidBlob` `v5.6` (inclusa la scansione streaming multi-chunk su catene di filtri ordinate via `createPdfFilterStream` e `scanPdfStreamStreaming` 🌊🔬) a Caveau bloccato 🔒, la persistenza di sessione con TTL, timer attivo `sessionExpiryTimer`, epoca atomica `vaultLockEpoch`, protezione contro il rollback dell'orologio di sistema 🕰️ e bonifica dei byte grezzi (`sessionKeyStore` ⏳🔑), la coda mutex FIFO `enqueuePinOperation`, l'epoca atomica di sync `activeSyncId` e continuità della chiave dedicata durante i download massivi di sync (`performSync` / `smartDownload` / `encryptBlob` + `clearSyncKey()` 🔑📥), la bonifica RAM garantita nei blocchi `finally` 🧹 (`.fill(0)`) con slicing esatto delle viste ✂️ (`byteOffset` / `byteLength`) e le tutele sul Cache Hit Layer / Critical Fallback Block 🚧.
+Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.65+* all'interno delle infrastrutture della Pubblica Amministrazione 🏛️ richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 ) 🛠️**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ), inclusi il filtro online a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), i controlli anti-CSRF su `fetch`, i controlli d'integrità su `userCache` 🗄️ tramite `getHash` (`PANZER_USERCACHE_SALT_V1`) / `X-PWA-Hash` 🧬 (a Caveau sbloccato 🔓) e fallback forense `isValidBlob` `v5.6` (inclusa la scansione streaming multi-chunk su catene di filtri ordinate via `createPdfFilterStream` e `scanPdfStreamStreaming` 🌊🔬, la politica PDF configurabile e il ramo firme digitali) a Caveau bloccato 🔒, la persistenza di sessione con TTL, timer attivo `sessionExpiryTimer`, epoca atomica `vaultLockEpoch`, protezione contro il rollback dell'orologio di sistema 🕰️ e bonifica dei byte grezzi (`sessionKeyStore` ⏳🔑), la coda mutex FIFO `enqueuePinOperation`, l'epoca atomica di sync `activeSyncId` e continuità della chiave dedicata durante i download massivi di sync (`performSync` / `smartDownload` / `encryptBlob` + `clearSyncKey()` 🔑📥), la bonifica RAM garantita nei blocchi `finally` 🧹 (`.fill(0)`) con slicing esatto delle viste ✂️ (`byteOffset` / `byteLength`) e le tutele sul Cache Hit Layer / Critical Fallback Block 🚧.
 
 > [!WARNING]
 > ➡️ **Falsi Positivi in Debug 🐛**:
@@ -12,8 +12,8 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.64+* all'intern
 > Non disabilitare le API di rete (`navigator.connection`).
 
 > [!CAUTION]
-> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.64+** : Non alterare la variabile di runtime `encryptionKey` 🔑, il riferimento dedicato di sync (`syncEncryptionKey`), l'epoca `activeSyncId` / `vaultLockEpoch`, il flag `vaultLocked` 🔒, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key` 🔑🎁, lo store `sessionKeyStore` ⏳🔑 (con timer attivo, difesa anti-rollback orologio 🕰️ e bonifica dei byte grezzi `rawBytes` 🧹) o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)` ❄️🛡️);
-> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino 🐤💎 o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.9.3` / `VaultManager v1.2.3` & `APP v2.4.6.2` con derivazione `DEV-ID` 🫆, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji 📚✨) come tentata compromissione 🗡️🏴‍☠️, attiverà automaticamente la Purga Atomica 💣☢️ (`Destroy_ALL_Caches`).
+> 🛑 **NOTA : ⚙️🪖 Panzer v7.9.65+** : Non alterare la variabile di runtime `encryptionKey` 🔑, il riferimento dedicato di sync (`syncEncryptionKey`), l'epoca `activeSyncId` / `vaultLockEpoch`, il flag `vaultLocked` 🔒, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key` 🔑🎁, lo store `sessionKeyStore` ⏳🔑 (con timer attivo, difesa anti-rollback orologio 🕰️ e bonifica dei byte grezzi `rawBytes` 🧹) o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)` ❄️🛡️);
+> il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino 🐤💎 o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.9.5` / `VaultManager v1.2.3` & `APP v2.4.6.5` con derivazione `DEV-ID` 🫆, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji 📚✨) come tentata compromissione 🗡️🏴‍☠️, attiverà automaticamente la Purga Atomica 💣☢️ (`Destroy_ALL_Caches`).
 
 ***
 
@@ -24,9 +24,9 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.64+* all'intern
 <summary><b>🔹📄 Log</b></summary>
 <br>
 
-| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.64+ ⚙️🪖) | ▶️ Innesco Operativo |
+| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.65+ ⚙️🪖) | ▶️ Innesco Operativo |
 | :--- | :--- |
-| `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo validazione DNA Check `v5.6` 🔬🧬 (`isValidBlob` + `createPdfFilterStream` / `scanPdfStreamStreaming`), cifratura/salvataggio (anche con continuità chiave di sync `performSync` / `smartDownload` / `encryptBlob` 🔑📥) e salvataggio in cache 🗄️. |
+| `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo validazione DNA Check `v5.6` 🔬🧬 (`isValidBlob` + `createPdfFilterStream` / `scanPdfStreamStreaming` + policy PDF/firme), cifratura/salvataggio (anche con continuità chiave di sync `performSync` / `smartDownload` / `encryptBlob` 🔑📥) e salvataggio in cache 🗄️. |
 | `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM 🔐 al volo in RAM 🧠, DNA Check `v5.6` sul plaintext e bonifica buffer 🧹 (oppure verifica `X-PWA-Hash` 🧬 / `isValidBlob` `v5.6` su `userCache`). |
 | `🧬❌ SW: Impronta userCache non valida o manomessa per: ${finalPath}` | Mismatch o assenza dell'impronta `X-PWA-Hash` a Caveau sbloccato 🔓, con rimozione protetta (`try/catch` 🛡️) e risposta `404` ❌. |
 | `🧬❌ SW: Variante userCache non valida o manomessa: ${altPath}` | Variante immagine 🖼️ in `userCache` non conforme all'impronta `X-PWA-Hash` o a `isValidBlob` `v5.6`, rimossa in sicurezza prima di proseguire 🧹. |
@@ -44,7 +44,7 @@ Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.64+* all'intern
 | `❌🛡️ SW: Fallimento decrittazione.\nDati non integri o chiave errata.` | Solleva `VAULT_LOCKED_DECRYPTION` in `decryptBuffer` 🔒. |
 | `📜📦 SW: TTL Scaduto, Del: ${request.url}` | Rimozione automatica risorse non cifrate oltre `CONFIG.userCacheTTL` ⏳. |
 | `🧹 SW: UserCache svuotata, recupera spazio critico.` | Eseguita da `cleanUserCache(true)` su `QuotaExceededError` 💾. |
-| `🔑 SW: Inizializzazione pacchetto wrapped_master_key (PBKDF2)...` | Derivazione e wrapping sicuro della Master Key 🔑🎁 tramite PIN operatore (`900.000` iterazioni, fallback `100.000` o `prf_wrapped_master_key` via WebAuthn PRF 🔐🧬 / HKDF-SHA256 con fallback multilivello). |
+| `🔑 SW: Inizializzazione pacchetto wrapped_master_key (PBKDF2)...` | Derivazione e wrapping sicuro della Master Key 🔑🎁 tramite PIN operatore (`900.000` iterazioni, fallback `100.000`, lockout unificato `registerPinFailure` o `prf_wrapped_master_key` via WebAuthn PRF 🔐🧬 / HKDF-SHA256 con rate-limit e fallback multilivello). |
 | `🛡️🔍 SW: Check di Sicurezza...` | Avvio verifica `deepVaultValidation()` all'attivazione ⚙️. |
 | `🛡️✅ SW: Integrità Bunker confermata.` | Test crittografico sul canarino (`vaultCanaryText` 🐤💎) superato. |
 | `⚠️🛡️Security Violation: 🗄️🚫 Vault Error...` | Risposta HTTP `403` 🛑 restituita quando il caveau è bloccato (`VAULT_LOCKED_NO_KEY`) o notifica `SYNC_RETRY` 🔄 se il blocco avviene durante la sincronizzazione. |
@@ -98,10 +98,10 @@ Cancellazione radicale di tutte le cache (`CONFIG.cacheName` e `CONFIG.userCache
 
 ```mermaid
 sequenceDiagram
-    participant SW as ⚙️ Guardiano (SW v7.9.64+)
+    participant SW as ⚙️ Guardiano (SW v7.9.65+)
     participant CA as 💾 Magazzino (Cache)
     participant DB as 🗄️ Caveau (PWA_Vault)
-    participant FE as 🖥️ Schermo (App v2.4.6.2)
+    participant FE as 🖥️ Schermo (App v2.4.6.5)
 
     Note over SW: Rilevato pericolo/corruzione (VAULT_SECURITY_BREACH_INTEGRITY)
     SW->>CA: 🧹 Destroy_ALL_Caches()
@@ -139,7 +139,7 @@ sequenceDiagram
 <br><br>
 🔹 <b>✅ Risultato atteso :</b>
 <br>
-Il Service-Worker ⚙️ si riavvia, esegue `verifyVaultIntegrity()` (verificando coerentemente assenza chiave e stato di blocco) -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min ⏳, con timer attivo `sessionExpiryTimer`, epoca `vaultLockEpoch`, difesa anti-rollback orologio 🕰️ e bonifica dei byte grezzi 🧹, mantenendo la continuità tramite chiave dedicata durante i download massivi di sync `performSync` / `smartDownload` / `encryptBlob` con epoca `activeSyncId` 🔑📥) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF 🔐🧬 (`PanzerVaultManager` `v2.3.9.3` / `VaultManager v1.2.3` & `App v2.4.6.2` con derivazione `DEV-ID` 🫆, controllo stato all'avvio/refresh, guardia anti-rientro e fallback multilivello) e convalida il canarino 🐤💎 (con bonifica in `finally` 🧹 dei relativi buffer in `getStoredKey`).
+Il Service-Worker ⚙️ si riavvia, esegue `verifyVaultIntegrity()` (verificando coerentemente assenza chiave e stato di blocco) -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min ⏳, con timer attivo `sessionExpiryTimer`, epoca `vaultLockEpoch`, difesa anti-rollback orologio 🕰️ e bonifica dei byte grezzi 🧹, mantenendo la continuità tramite chiave dedicata durante i download massivi di sync `performSync` / `smartDownload` / `encryptBlob` con epoca `activeSyncId` 🔑📥) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF 🔐🧬 (`PanzerVaultManager` `v2.3.9.5` / `VaultManager v1.2.3` & `App v2.4.6.5` con derivazione `DEV-ID` 🫆, controllo stato all'avvio/refresh, guardia anti-rientro e fallback multilivello) e convalida il canarino 🐤💎 (con bonifica in `finally` 🧹 dei relativi buffer in `getStoredKey`).
 <br>
 L'applicazione si avvia normalmente senza alcun errore crittografico (e il visore `js/sandbox_viewer.js` `v1.6.3.0` 🔒👁️ esegue **PDF.js 6.2.108 📄** nell'`iframe` isolato con canale `MessageChannel` 🔌, watermark `64×64` 💧🫆 con ECC `RS(28, 22)` su `GF(256)` + `CRC32`, kill-switch DOM 🚨🛑, senza `innerHTML` e con bonifica RAM 🧹 alla chiusura, mentre `PANZER_ANALISI_FORENSE_DEMO.html` `v3.8` consente la verifica forense offline).
 </details>
@@ -160,7 +160,7 @@ La scrittura dei file pesanti solleva `QuotaExceededError`, intercettato da `Quo
 </details>
 
 <details>
-<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.64+ 🪖 )</b></summary>
+<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.65+ 🪖 )</b></summary>
 <br>🔹 <b>Obiettivo Forense 🔬🧬 :</b> Verificare la reazione autonoma del <b>Service-Worker</b> ⚙️ in caso di <b>🔑❌💾 Rimozione dolosa del pacchetto wrapped_master_key dal disco</b>, distinguendo tra rallentamenti hardware ( I/O Throttle ) e attacchi reali 🗡️🏴‍☠️.
 <br><br>
 🔹 <b>Procedura Operativa di Test :</b>
