@@ -2,7 +2,7 @@
 
 # 🔥 Capitolo 4 : La Prova del Battesimo di Fuoco <br> ( Debug & Log 🐞📊 )
 
-Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.65+* all'interno delle infrastrutture della Pubblica Amministrazione 🏛️ richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 ) 🛠️**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ), inclusi il filtro online a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), i controlli anti-CSRF su `fetch`, i controlli d'integrità su `userCache` 🗄️ tramite `getHash` (`PANZER_USERCACHE_SALT_V1`) / `X-PWA-Hash` 🧬 (a Caveau sbloccato 🔓) e fallback forense `isValidBlob` `v5.6` (inclusa la scansione streaming multi-chunk su catene di filtri ordinate via `createPdfFilterStream` e `scanPdfStreamStreaming` 🌊🔬, la politica PDF configurabile e il ramo firme digitali) a Caveau bloccato 🔒, la persistenza di sessione con TTL, timer attivo `sessionExpiryTimer`, epoca atomica `vaultLockEpoch`, protezione contro il rollback dell'orologio di sistema 🕰️ e bonifica dei byte grezzi (`sessionKeyStore` ⏳🔑), la coda mutex FIFO `enqueuePinOperation`, l'epoca atomica di sync `activeSyncId` e continuità della chiave dedicata durante i download massivi di sync (`performSync` / `smartDownload` / `encryptBlob` + `clearSyncKey()` 🔑📥), la bonifica RAM garantita nei blocchi `finally` 🧹 (`.fill(0)`) con slicing esatto delle viste ✂️ (`byteOffset` / `byteLength`) e le tutele sul Cache Hit Layer / Critical Fallback Block 🚧.
+Il collaudo e la manutenzione del motore *⚙️🪖 Panzer v7.9.66+* all'interno delle infrastrutture della Pubblica Amministrazione 🏛️ richiedono un monitoraggio rigoroso tramite i **DevTools ( F12 ) 🛠️**, applicando il protocollo di hardening e la sterilizzazione forense dei log ( 🕳️ **Black-Hole** ), inclusi il filtro online a caveau chiuso 🔒🌐 (`CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY`), i controlli anti-CSRF su `fetch`, i controlli d'integrità su `userCache` 🗄️ tramite `getHash` (`PANZER_USERCACHE_SALT_V1`) / `X-PWA-Hash` 🧬 (a Caveau sbloccato 🔓) e fallback forense `isValidBlob` `v5.7` (inclusa la scansione streaming multi-chunk su catene di filtri ordinate via `createPdfFilterStream` e `scanPdfStreamStreaming` 🌊🔬, la politica PDF configurabile e il ramo firme digitali) a Caveau bloccato 🔒, la persistenza di sessione con TTL, timer attivo `sessionExpiryTimer`, epoca atomica `vaultLockEpoch`, protezione contro il rollback dell'orologio di sistema 🕰️ e bonifica dei byte grezzi (`sessionKeyStore` ⏳🔑), la coda mutex FIFO `enqueuePinOperation`, l'epoca atomica di sync `activeSyncId` e continuità della chiave dedicata durante i download massivi di sync (`performSync` / `smartDownload` / `encryptBlob` + `clearSyncKey()` 🔑📥), la bonifica RAM garantita nei blocchi `finally` 🧹 (`.fill(0)`) con slicing esatto delle viste ✂️ (`byteOffset` / `byteLength`) e le tutele sul Cache Hit Layer / Critical Fallback Block 🚧.
 
 <details>
 <summary>⚠️ <strong>Falsi Positivi in Debug 🐛 & Configurazione Telemetria</strong></summary>
@@ -16,10 +16,10 @@ Non disabilitare le API di rete (`navigator.connection`).
 </details>
 
 <details>
-<summary>🛑 <strong>NOTA : ⚙️🪖 Panzer v7.9.65+ (Integrità Runtime & Purga Atomica)</strong></summary>
+<summary>🛑 <strong>NOTA : ⚙️🪖 Panzer v7.9.66+ (Integrità Runtime & Purga Atomica)</strong></summary>
 
-🛑 **NOTA : ⚙️🪖 Panzer v7.9.65+** : Non alterare la variabile di runtime `encryptionKey` 🔑, il riferimento dedicato di sync (`syncEncryptionKey`), l'epoca `activeSyncId` / `vaultLockEpoch`, il flag `vaultLocked` 🔒, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key` 🔑🎁, lo store `sessionKeyStore` ⏳🔑 (con timer attivo, difesa anti-rollback orologio 🕰️ e bonifica dei byte grezzi `rawBytes` 🧹) o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)` ❄️🛡️);
-il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino 🐤💎 o l'errore nel modulo `PanzerVaultManager` (`SDK v2.3.9.5` / `VaultManager v1.2.3` & `APP v2.4.6.5` con derivazione `DEV-ID` 🫆, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji 📚✨) come tentata compromissione 🗡️🏴‍☠️, attiverà automaticamente la Purga Atomica 💣☢️ (`Destroy_ALL_Caches`).
+🛑 **NOTA : ⚙️🪖 Panzer v7.9.66+** : Non alterare la variabile di runtime `encryptionKey` 🔑, il riferimento dedicato di sync (`syncEncryptionKey`), l'epoca `activeSyncId` / `vaultLockEpoch`, il flag `vaultLocked` 🔒, i pacchetti `wrapped_master_key` / `prf_wrapped_master_key` 🔑🎁, lo store `sessionKeyStore` ⏳🔑 (con timer attivo, difesa anti-rollback orologio 🕰️ e bonifica dei byte grezzi `rawBytes` 🧹) o i parametri congelati in `CONFIG` (`deepFreeze(CONFIG)` ❄️🛡️);
+il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimento del canarino 🐤💎 o l'errore nel modulo `PanzerVaultManager` (`SDK v2.4.0.0` / `VaultManager v1.2.3` & `APP v2.4.7.0` con derivazione `DEV-ID` 🫆, `deepFreeze` ricorsivo su `PIN_MODAL_THEME` e intestazioni JSDoc con emoji 📚✨) come tentata compromissione 🗡️🏴‍☠️, attiverà automaticamente la Purga Atomica 💣☢️ (`Destroy_ALL_Caches`).
 
 </details>
 
@@ -32,19 +32,19 @@ il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimen
 <summary><b>🔹📄 Log</b></summary>
 <br>
 
-| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.65+ ⚙️🪖) | ▶️ Innesco Operativo |
+| Alcuni esempi di Log di Console ( SW Core Panzer v7.9.66+ ⚙️🪖) | ▶️ Innesco Operativo |
 | :--- | :--- |
-| `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo validazione DNA Check `v5.6` 🔬🧬 (`isValidBlob` + `createPdfFilterStream` / `scanPdfStreamStreaming` + policy PDF/firme), cifratura/salvataggio (anche con continuità chiave di sync `performSync` / `smartDownload` / `encryptBlob` 🔑📥) e salvataggio in cache 🗄️. |
-| `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM 🔐 al volo in RAM 🧠, DNA Check `v5.6` sul plaintext e bonifica buffer 🧹 (oppure verifica `X-PWA-Hash` 🧬 / `isValidBlob` `v5.6` su `userCache`). |
+| `📦🛡️ SW: Risorsa validata e salvata: ${targetUrl}` | Successo validazione DNA Check `v5.7` 🔬🧬 (`isValidBlob` + `createPdfFilterStream` / `scanPdfStreamStreaming` + policy PDF/firme), cifratura/salvataggio (anche con continuità chiave di sync `performSync` / `smartDownload` / `encryptBlob` 🔑📥) e salvataggio in cache 🗄️. |
+| `💾🛡️ SW: Risorsa estratta dal, ${targetCache}` | Decrittazione AES-GCM 🔐 al volo in RAM 🧠, DNA Check `v5.7` sul plaintext e bonifica buffer 🧹 (oppure verifica `X-PWA-Hash` 🧬 / `isValidBlob` `v5.7` su `userCache`). |
 | `🧬❌ SW: Impronta userCache non valida o manomessa per: ${finalPath}` | Mismatch o assenza dell'impronta `X-PWA-Hash` a Caveau sbloccato 🔓, con rimozione protetta (`try/catch` 🛡️) e risposta `404` ❌. |
-| `🧬❌ SW: Variante userCache non valida o manomessa: ${altPath}` | Variante immagine 🖼️ in `userCache` non conforme all'impronta `X-PWA-Hash` o a `isValidBlob` `v5.6`, rimossa in sicurezza prima di proseguire 🧹. |
+| `🧬❌ SW: Variante userCache non valida o manomessa: ${altPath}` | Variante immagine 🖼️ in `userCache` non conforme all'impronta `X-PWA-Hash` o a `isValidBlob` `v5.7`, rimossa in sicurezza prima di proseguire 🧹. |
 | `🛡️🧹 SW: Bonifica RAM eseguita per: ${finalPath}` | Sovrascrittura forzata `.fill(0)` 🧹 anti-Memory Inspection 🕵️❌ dopo la creazione dei relativi `Blob`/`Response` (inclusi buffer temporanei, buffer streaming PDF, test canarino 🐤, `rawBytes` di sessione, chiave di sync azzerata con `clearSyncKey()` 🔑📥 e buffer PRF 🔐🧬). |
 | `⚠️ SW Security: Firma header non valida` | Mismatch dei Magic Numbers 🔢 nella Fase 1 (Testa 🤯). |
 | `⚠️ SW Security: Firma footer fallita` | Mismatch marcatore di chiusura (`%%EOF` / `IEND` 🖼️) nella Fase 2 (Coda 👣). |
 | `📄❌ SW: Fallimento validazione/download su: ${url}` | Scarto risorsa durante lo Smart Sync 📥 per soglie, limite `MAX_ALLOWED_ASSETS = 500` 🛑, stato caveau o integrità. |
 | `🌐❌ SW: Offline in ${mode} (Profilo: ${profileName})` | Rilevamento assenza connettività reale 📴 (`checkRealOnline`). |
 | `🚨 SW: Storage Pieno!\n Emergency !\n🧹 cleanUserCache !` | Rilevato `QuotaExceededError` 💾: avvio pulizia del solo Magazzino utente 📦🔓. |
-| `⚠️ SW: ErrorPage B64 Not Blob...` | Fallback su icona SVG Base64 interna in `generateErrorPage` 🖥️. |
+| `⚠️ SW: ErrorPage B64 Not Blob...` | Fallback su icona SVG Base64 interna in `generateErrorPage` `v2.5` (tematizzata via `UI_THEME.error` con segnalazione email a nonce monouso) 🖥️. |
 | `🗄️🚨 SW: INTEGRITÀ CRITTOGRAFICA FALLITA! - Avvio distruzione Dati...` | Fallimento test Canary Loopback 🐤💎 (`VAULT_SECURITY_BREACH_INTEGRITY`). |
 | `🗄️🔥 SW: Tabula rasa completata con successo.` | Completamento purga atomica 💣💥 di cache, `sessionKeyStore` e database `PWA_Vault` 🗄️. |
 | `⚠️💣 ANOMALIA CRITICA: Vault compromesso, pacchetto PIN sparito!` | Database `PWA_Vault` esistente ma record `wrapped_master_key` assente 🔑❌. |
@@ -75,7 +75,7 @@ il protocollo 🕳️ **Black-Hole** interpretando la manipolazione, il fallimen
 <details>
 <summary><b>🔹📦🔓 ( Magazzino ), ( mappato in `CONFIG.userCacheName` )</b></summary>
 <br>🔹 Indica la gestione delle risorse utente sussidiarie 📱. 
-È un'area di storage dinamica, volatile e sacrificabile in caso di emergenza, vincolata al ciclo di vita di `CONFIG.userCacheTTL` (7 giorni ⏳), protetta in scrittura da impronta `X-PWA-Hash` 🧬 (`getHash` con `PANZER_USERCACHE_SALT_V1`, contesto e salt derivato dalla chiave in RAM 🔑) e verificata in lettura/varianti tramite `X-PWA-Hash` a Caveau sbloccato 🔓 o `isValidBlob` `v5.6` 🔬🧬 a Caveau bloccato 🔒.
+È un'area di storage dinamica, volatile e sacrificabile in caso di emergenza, vincolata al ciclo di vita di `CONFIG.userCacheTTL` (7 giorni ⏳), protetta in scrittura da impronta `X-PWA-Hash` 🧬 (`getHash` con `PANZER_USERCACHE_SALT_V1`, contesto e salt derivato dalla chiave in RAM 🔑) e verificata in lettura/varianti tramite `X-PWA-Hash` a Caveau sbloccato 🔓 o `isValidBlob` `v5.7` 🔬🧬 a Caveau bloccato 🔒.
 </details>
 
 ***
@@ -106,10 +106,10 @@ Cancellazione radicale di tutte le cache (`CONFIG.cacheName` e `CONFIG.userCache
 
 ```mermaid
 sequenceDiagram
-    participant SW as ⚙️ Guardiano (SW v7.9.65+)
+    participant SW as ⚙️ Guardiano (SW v7.9.66+)
     participant CA as 💾 Magazzino (Cache)
     participant DB as 🗄️ Caveau (PWA_Vault)
-    participant FE as 🖥️ Schermo (App v2.4.6.5)
+    participant FE as 🖥️ Schermo (App v2.4.7.0)
 
     Note over SW: Rilevato pericolo/corruzione (VAULT_SECURITY_BREACH_INTEGRITY)
     SW->>CA: 🧹 Destroy_ALL_Caches()
@@ -147,7 +147,7 @@ sequenceDiagram
 <br><br>
 🔹 <b>✅ Risultato atteso :</b>
 <br>
-Il Service-Worker ⚙️ si riavvia, esegue `verifyVaultIntegrity()` (verificando coerentemente assenza chiave e stato di blocco) -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min ⏳, con timer attivo `sessionExpiryTimer`, epoca `vaultLockEpoch`, difesa anti-rollback orologio 🕰️ e bonifica dei byte grezzi 🧹, mantenendo la continuità tramite chiave dedicata durante i download massivi di sync `performSync` / `smartDownload` / `encryptBlob` con epoca `activeSyncId` 🔑📥) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF 🔐🧬 (`PanzerVaultManager` `v2.3.9.5` / `VaultManager v1.2.3` & `App v2.4.6.5` con derivazione `DEV-ID` 🫆, controllo stato all'avvio/refresh, guardia anti-rientro e fallback multilivello) e convalida il canarino 🐤💎 (con bonifica in `finally` 🧹 dei relativi buffer in `getStoredKey`).
+Il Service-Worker ⚙️ si riavvia, esegue `verifyVaultIntegrity()` (verificando coerentemente assenza chiave e stato di blocco) -> `deepVaultValidation()`, ripristina se valida la chiave di sessione da `sessionKeyStore` (TTL 10 min ⏳, con timer attivo `sessionExpiryTimer`, epoca `vaultLockEpoch`, difesa anti-rollback orologio 🕰️ e bonifica dei byte grezzi 🧹, mantenendo la continuità tramite chiave dedicata durante i download massivi di sync `performSync` / `smartDownload` / `encryptBlob` con epoca `activeSyncId` 🔑📥) oppure gestisce lo sblocco tramite PIN o Passkey WebAuthn PRF 🔐🧬 (`PanzerVaultManager` `v2.4.0.0` / `VaultManager v1.2.3` & `App v2.4.7.0` con derivazione `DEV-ID` 🫆, controllo stato all'avvio/refresh, guardia anti-rientro e fallback multilivello) e convalida il canarino 🐤💎 (con bonifica in `finally` 🧹 dei relativi buffer in `getStoredKey`).
 <br>
 L'applicazione si avvia normalmente senza alcun errore crittografico (e il visore `js/sandbox_viewer.js` `v1.6.3.0` 🔒👁️ esegue **PDF.js 6.2.108 📄** nell'`iframe` isolato con canale `MessageChannel` 🔌, watermark `64×64` 💧🫆 con ECC `RS(28, 22)` su `GF(256)` + `CRC32`, kill-switch DOM 🚨🛑, senza `innerHTML` e con bonifica RAM 🧹 alla chiusura, mentre `PANZER_ANALISI_FORENSE_DEMO.html` `v3.8` consente la verifica forense offline).
 </details>
@@ -168,7 +168,7 @@ La scrittura dei file pesanti solleva `QuotaExceededError`, intercettato da `Quo
 </details>
 
 <details>
-<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.65+ 🪖 )</b></summary>
+<summary><b>🔹3. 🗝️ Test di Violazione per Chiave Rimossa ( v7.9.66+ 🪖 )</b></summary>
 <br>🔹 <b>Obiettivo Forense 🔬🧬 :</b> Verificare la reazione autonoma del <b>Service-Worker</b> ⚙️ in caso di <b>🔑❌💾 Rimozione dolosa del pacchetto wrapped_master_key dal disco</b>, distinguendo tra rallentamenti hardware ( I/O Throttle ) e attacchi reali 🗡️🏴‍☠️.
 <br><br>
 🔹 <b>Procedura Operativa di Test :</b>
@@ -222,17 +222,17 @@ req.onsuccess = function(e) {
 </details>
 
 <details>
-<summary><b>🔹5. 🧬🗄️ Test di Manomissione Risorsa in `userCache` (`X-PWA-Hash` & Fallback `isValidBlob` `v5.6`) :</b></summary>
-<br>🔹 Verifica che l'alterazione di una risorsa o del suo header `X-PWA-Hash` 🧬 nel Magazzino 📦🔓 venga intercettata a Caveau sbloccato 🔓 con rimozione protetta (`try/catch` 🛡️), e che a Caveau bloccato 🔒 resti attiva la verifica `isValidBlob` `v5.6` (`createPdfFilterStream` & `scanPdfStreamStreaming` 🌊🔬).
+<summary><b>🔹5. 🧬🗄️ Test di Manomissione Risorsa in `userCache` (`X-PWA-Hash` & Fallback `isValidBlob` `v5.7`) :</b></summary>
+<br>🔹 Verifica che l'alterazione di una risorsa o del suo header `X-PWA-Hash` 🧬 nel Magazzino 📦🔓 venga intercettata a Caveau sbloccato 🔓 con rimozione protetta (`try/catch` 🛡️), e che a Caveau bloccato 🔒 resti attiva la verifica `isValidBlob` `v5.7` (`createPdfFilterStream` & `scanPdfStreamStreaming` 🌊🔬).
 <br><br>
 🔹 <b>Procedura Operativa di Test :</b>
 <br>1. A Caveau sbloccato 🔓, verifica che una risorsa salvata in `userCache` abbia l'header `X-PWA-Hash`.
 <br>2. Simula la manomissione sostituendo o alterando il payload/header della risorsa in `userCache` e richiedila nuovamente 🔄.
-<br>3. Ripeti la richiesta a Caveau bloccato (`encryptionKey === null` 🔒) su una risorsa non valida per verificare il fallback su `isValidBlob` `v5.6`.
+<br>3. Ripeti la richiesta a Caveau bloccato (`encryptionKey === null` 🔒) su una risorsa non valida per verificare il fallback su `isValidBlob` `v5.7`.
 <br><br>
 🔹 <b>✅ Risultato Atteso :</b>
 <br>• A Caveau sbloccato 🔓, `getHash(..., { mode: 'verify' })` rileva la discordanza, registra l'avviso su `userCache`, elimina la risorsa con `try/catch` 🧹 e restituisce `404` ❌.
-<br>• A Caveau bloccato 🔒, il flusso passa a `isValidBlob` `v5.6`(...), rimuove in sicurezza l'eventuale risorsa corrotta/avvelenata e restituisce `404` ❌.
+<br>• A Caveau bloccato 🔒, il flusso passa a `isValidBlob` `v5.7`(...), rimuove in sicurezza l'eventuale risorsa corrotta/avvelenata e restituisce `404` ❌.
 </details>
 
 ***
