@@ -21,7 +21,7 @@
 <details>
 <summary>ℹ️ <strong>Stato della Documentazione</strong></summary>
 
-- **📚 Wiki:** `v3.4.6`
+- **📚 Wiki:** `v3.4.7`
 
 </details>
 
