@@ -7,7 +7,7 @@
 >
 >    - 🏗️ **è un Concept Architetturale e Framework di Sicurezza per le Pubbliche Amministrazioni intenzionate ad adottare il Modello.**
 >
->       - 🔃 Last Revision: v2.4
+>       - 🔃 Last Revision: v2.6
 
 ---
 
@@ -1732,6 +1732,557 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 });
+```
+
+</details>
+
+---
+
+## 🧬🏗️ 17. Dedicated Web Worker per DNA Check Pre-Storage & Pre-Upload (`PANZER_DNA_WORKER`)
+
+- 🧩 Il modulo `PANZER_DNA_WORKER` sposta il pre-filtering forense (`isValidBlob` su **3 fasi: Testa, Coda e Corpo PDF multi-chunk con bonifica per-chunk**) dentro un **Web Worker dedicato** isolato dal Main Thread.
+- 🎯 Obiettivo operativo:
+  - **Validazione Pre-Salvataggio Blob (Local Vault / OPFS / IndexedDB):** nessun file selezionato o generato lato client viene persistito finché il Worker non restituisce il verdetto `{ valid: true }` con `blob` verificato.
+  - **Validazione Pre-Invio al Server (Smart Upload):** blocca alla fonte PDF con pattern ostili, SVG poliglotti o file troncati **prima** che impegnino la banda o raggiungano il backend PA.
+  - **Memoria Costante & Abort Reale:** ogni chunk da 1 MB viene azzerato (`Uint8Array.fill(0)`) **alla fine della stessa iterazione**, evitando picchi di RAM; il bridge `PanzerDnaClient` espone `abort(id)`, `terminate()`, `onerror` e timeout automatico.
+  - **Anti-Profiling:** rumore temporale stocastico (`injectTimingNoise`) ed errori sterili privi di stack trace (`createCleanError`).
+
+<details>
+<summary><b>Flusso Grafico ( flowchart 🔀📊 )</b>
+</summary>
+<br>
+
+```mermaid
+flowchart TD
+    Start(["🚀 Selezione File / Generazione Blob (UI Main Thread)"]):::boot --> Guard["🔎 Guard Blob + Timeout + ID Sessione"]
+    Guard --> SendWorker["📨 postMessage({ id, action: 'CHECK_DNA', blob, contentType, expectedSize })"]
+
+    subgraph DNAWorker ["🧵 Dedicated Web Worker (Isolato dal Main Thread)"]
+        SendWorker --> SizeCheck{"📏 Controllo Soglia Minima (minSizeMap)"}
+        SizeCheck -- "Sotto soglia & no %PDF- 🔴" --> Reject["❌ Abort + injectTimingNoise() + wipeRAM()"]
+        SizeCheck -- "OK 🟢" --> Phase1["🤯 FASE 1: Header Magic Numbers / SVG Forensics / Raster Polyglot"]
+        Phase1 -- "Fallita 🔴" --> Reject
+        Phase1 -- "OK 🟢" --> Phase2["🚓 FASE 2: Footer Magic / %%EOF / Rilevamento CAdES-P7M"]
+        Phase2 -- "Fallita 🔴" --> Reject
+        Phase2 -- "OK 🟢" --> IsPDF{"📄 È un PDF / PKCS#7?"}
+        IsPDF -- "Sì" --> Phase3["🪵🧬 FASE 3: Scansione Chunk 1 MB + wipe per-chunk (.fill(0))"]
+        Phase3 -- "Pattern Ostile / Abort 🔴" --> Reject
+        Phase3 -- "Pulito 🟢" --> CleanRAM["🧹 wipeRAM() finale"]
+        IsPDF -- "No" --> CleanRAM
+    end
+
+    CleanRAM --> Verdict{"⚖️ Verdetto DNA"}
+    Reject --> Verdict
+
+    Verdict -- "valid: true ✅" --> Branch{"🎯 Destinazione Operativa"}
+    Branch -- "Salvataggio Locale" --> SaveLocal["💾 Save Blob (Cache / IndexedDB / OPFS)"]
+    Branch -- "Invio Server" --> UploadServer["📤 Upload Sicuro (POST multipart/form-data)"]
+    Verdict -- "valid: false 🚫" --> BlockOp["🛑 Operazione Bloccata + Segnalazione Asettica UI"]
+
+    SaveLocal --> End(["🔚 Flusso Completato"]):::boot
+    UploadServer --> End
+    BlockOp --> End
+
+    classDef boot fill:#1a1a2e,stroke:#00fff5,stroke-width:2px,color:#fff;
+```
+
+</details>
+
+<details>
+<summary><b>🔹Code's Example 🎛️ <br>Web Worker Dedicato: <code>panzer-dna-worker.js</code> 🧬🧵</b>
+</summary>
+<br>
+
+```javascript
+/**
+ * ⚙️🪖 PANZER CORE FRAMEWORK v7.9.67+
+ * 🧬🧵 PANZER_DNA_WORKER (Dedicated Web Worker)
+ *
+ * Pre-filtering forense su 3 fasi (Testa, Coda, Corpo PDF streaming con wipe per-chunk)
+ * PRIMA del salvataggio locale o dell'upload verso il server.
+ * Nota: la Fase 3 esegue scansione euristica su chunk grezzi; per l'ispezione profonda
+ * degli stream compressi (/FlateDecode, /LZWDecode, ecc.) collegare il parser del SW o
+ * eseguire una verifica aggiuntiva lato server.
+ */
+
+'use strict';
+
+// =========================================================================
+// 📊 1. CONFIGURAZIONE FORENSE CONGELATA
+// =========================================================================
+const DNA_CONFIG = Object.freeze({
+    minSizeMap: {
+        image: {
+            webp: 500, jpeg: 5000, jpg: 5000, png: 500, avif: 500, svg: 100,
+            maxHeaderBytes: 4096,
+            maxFooterBytes: 4096,
+            maxSvgBytes: 2097152,
+            maxRasterBytes: 65536,
+            magicNumbers: {
+                header: ['52494646', 'FFD8FF', '89504E47', '3C737667'],
+                footer: ['57454250', '49454E44AE426082', 'FFD9', '3B', '3C2F7376673E']
+            },
+            svgPatterns: {
+                forbiddenTags: /<\s*(script|foreignobject|embed|object|iframe|link|meta|base|handler|listener)[\s>\/]/i,
+                forbiddenAnimHref: /<\s*(set|animate)[^>]*attributename\s*=\s*["'`]?\s*(xlink:)?href/i,
+                forbiddenEvents: /[\s\/"'`]on[a-z0-9_-]+\s*=/i,
+                forbiddenUri: /(href|xlink:href|src|action|formaction|values|to|from)\s*=\s*["'`]?[\s\u0000-\u001f]*(j[\s\u0000-\u001f]*a[\s\u0000-\u001f]*v[\s\u0000-\u001f]*a[\s\u0000-\u001f]*s[\s\u0000-\u001f]*c[\s\u0000-\u001f]*r[\s\u0000-\u001f]*i[\s\u0000-\u001f]*p[\s\u0000-\u001f]*t|data:\s*(text\/html|image\/svg|application\/xhtml)|vbscript:)/i,
+                forbiddenEntities: /&(colon|tab|newline);|&#x?0*(58|9|10|13|3a|a|d);?/i
+            },
+            rasterPatterns: {
+                executableSignatures: /<script|javascript:|data:\s*text\/html|eval\(|function\s*\(/i
+            },
+            tolerance: 0.30,
+            defaultMin: 500,
+            timingNoiseMs: 50
+        },
+        pdf: {
+            firmato: 5000,
+            default: 10000,
+            maxHeaderBytes: 4096,
+            maxFooterBytes: 16384,
+            magicNumbers: {
+                header: ['25504446', '5044462D', '3082', '3081'],
+                footer: ['2525454F46', '3082', '3081']
+            },
+            pdfMaliciousPatterns: [
+                '/javascript', '/js', '/launch', '/submitform',
+                '/importdata', '/uricall', '/encrypt', '/richmedia', '/embeddedfile'
+            ],
+            chunkSize: 1048576,
+            overlapSize: 4096,
+            tolerance: 0.30,
+            defaultMin: 2048,
+            timingNoiseMs: 50
+        },
+        code: {
+            html: 100, css: 100, js: 100, json: 10,
+            magicNumbers: { header: [], footer: [] },
+            tolerance: 0.90,
+            defaultMin: 10,
+            timingNoiseMs: 50
+        },
+        universal: {
+            tolerance: 0.5,
+            minAbsoluteByte: 64,
+            maxHeaderBytes: 4096,
+            maxFooterBytes: 8192,
+            timingNoiseMs: 50
+        }
+    }
+});
+
+// =========================================================================
+// 🛡️ 2. HELPER ANTI-PROFILING, TIMING & WIPE
+// =========================================================================
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+const wipeArrayBuffer = (buf) => {
+    if (!buf) return;
+    try { new Uint8Array(buf).fill(0); } catch (_) {}
+};
+
+const createCleanError = (name, message) => {
+    const cleanErr = {};
+    Object.defineProperties(cleanErr, {
+        name: { value: String(name), enumerable: true },
+        message: { value: String(message), enumerable: true },
+        stack: { value: undefined, configurable: false, writable: false, enumerable: false }
+    });
+    return Object.freeze(cleanErr);
+};
+
+const injectTimingNoise = async (startTime, targetBaselineMs = 45) => {
+    try {
+        const elapsed = performance.now() - startTime;
+        if (elapsed < targetBaselineMs) {
+            const padding = targetBaselineMs - elapsed;
+            const jitter = Math.random() * 20 + 5;
+            await sleep(Math.ceil(padding + jitter));
+        } else {
+            await sleep(Math.ceil(Math.random() * 4 + 1));
+        }
+    } catch (_) {}
+};
+
+const waitTillIdle = (minPauseMs = 30, timeoutMs = 500) => {
+    return new Promise((resolve) => {
+        const base = Math.max(15, minPauseMs);
+        const t0 = performance.now();
+        setTimeout(() => {
+            const drift = Math.max(0, (performance.now() - t0) - 20);
+            const pause = Math.min(base + (drift * 10), timeoutMs);
+            setTimeout(resolve, pause);
+        }, 15);
+    });
+};
+
+// =========================================================================
+// 🧬 3. ROUTINE FORENSE PRINCIPALE (isValidBlob su 3 Fasi, RAM costante)
+// =========================================================================
+const isValidBlobInWorker = async (blob, contentType, expectedSize = 0, abortSignal = null) => {
+    const startForensicTime = performance.now();
+    let timingNoiseMs = 50;
+    let headerBuffer = null;
+    let tailBuffer = null;
+    let tempBuffer = null;
+
+    const wipeRAM = () => {
+        wipeArrayBuffer(headerBuffer);
+        headerBuffer = null;
+        wipeArrayBuffer(tailBuffer);
+        tailBuffer = null;
+        wipeArrayBuffer(tempBuffer);
+        tempBuffer = null;
+    };
+
+    try {
+        if (!(blob instanceof Blob) || blob.size === 0 || abortSignal?.aborted) {
+            await injectTimingNoise(startForensicTime, timingNoiseMs);
+            return { valid: false, reason: 'INVALID_BLOB_INPUT' };
+        }
+
+        const finalContentType = String(contentType || blob.type || '');
+        let mainType = finalContentType.split('/')[0]?.toLowerCase() || '';
+        let subType = finalContentType.split('/')[1]?.split(';')[0]?.toLowerCase() || '';
+        if (subType === 'svg+xml') subType = 'svg';
+
+        const minMap = DNA_CONFIG.minSizeMap;
+        const pdfConfig = minMap.pdf;
+        const universal = minMap.universal;
+
+        let isPdfContext = subType === 'pdf' || subType.includes('pkcs7') || subType.includes('p7m') ||
+            finalContentType.toLowerCase().includes('pdf') ||
+            finalContentType.toLowerCase().includes('pkcs7') ||
+            finalContentType.toLowerCase().includes('p7m');
+
+        const section = isPdfContext ? pdfConfig : (minMap[mainType] || minMap[subType] || minMap.code || universal);
+        timingNoiseMs = section?.timingNoiseMs || universal.timingNoiseMs || 50;
+
+        // 📏 Controllo soglia minima
+        const tolerance = section?.tolerance ?? universal.tolerance;
+        const baseMin = section?.[subType] || section?.defaultMin || section?.default || universal.minAbsoluteByte;
+        const minSize = (expectedSize > 0) ? (expectedSize * (1 - tolerance)) : baseMin;
+
+        if (blob.size < minSize) {
+            let pdfMagicOk = false;
+            try {
+                if (blob.size >= 5) {
+                    tempBuffer = await blob.slice(0, 8).arrayBuffer();
+                    const head = new Uint8Array(tempBuffer);
+                    pdfMagicOk = head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46 && head[4] === 0x2D;
+                }
+            } finally {
+                wipeArrayBuffer(tempBuffer);
+                tempBuffer = null;
+            }
+            if (!pdfMagicOk) {
+                await injectTimingNoise(startForensicTime, timingNoiseMs);
+                return { valid: false, reason: 'SIZE_CHECK_FAILED' };
+            }
+        }
+
+        // 🤯 FASE 1: Header Magic Numbers, SVG & Poliglotti Raster
+        const maxHeaderBytes = section?.maxHeaderBytes || universal.maxHeaderBytes;
+        headerBuffer = await blob.slice(0, Math.min(blob.size, maxHeaderBytes)).arrayBuffer();
+        const headerBytes = new Uint8Array(headerBuffer);
+        const headerText = new TextDecoder('iso-8859-1', { fatal: false }).decode(headerBytes);
+        const headerHex = Array.from(headerBytes).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+
+        if (headerHex.startsWith('255044462D') || headerText.startsWith('%PDF-')) {
+            isPdfContext = true;
+        }
+
+        const activeSection = isPdfContext ? pdfConfig : section;
+        const headCleanForSvg = headerText.replace(/^\uFEFF/, '').trimStart().toLowerCase();
+        const isSvg = subType === 'svg' || finalContentType.toLowerCase().includes('svg') ||
+            headCleanForSvg.startsWith('<svg') ||
+            (headCleanForSvg.startsWith('<?xml') && headCleanForSvg.includes('<svg')) ||
+            headCleanForSvg.startsWith('<!doctype svg');
+
+        const isRaster = !isSvg && ['png', 'webp', 'jpg', 'jpeg', 'avif'].includes(subType);
+
+        if (isSvg) {
+            if (blob.size > (activeSection.maxSvgBytes || 2097152) || blob.size < 20) {
+                await injectTimingNoise(startForensicTime, timingNoiseMs);
+                return { valid: false, reason: 'SVG_SIZE_INVALID' };
+            }
+            try {
+                tempBuffer = await blob.arrayBuffer();
+                const svgArr = new Uint8Array(tempBuffer);
+                for (let i = 0; i < svgArr.length; i++) {
+                    if (svgArr[i] === 0x00) {
+                        await injectTimingNoise(startForensicTime, timingNoiseMs);
+                        return { valid: false, reason: 'SVG_NULL_BYTE' };
+                    }
+                }
+                const svgText = new TextDecoder('utf-8', { fatal: false }).decode(svgArr).replace(/<!--[\s\S]*?-->/g, ' ');
+                const p = activeSection.svgPatterns;
+                if (p.forbiddenTags.test(svgText) || p.forbiddenEvents.test(svgText) ||
+                    p.forbiddenUri.test(svgText) || p.forbiddenAnimHref.test(svgText) ||
+                    p.forbiddenEntities.test(svgText)) {
+                    await injectTimingNoise(startForensicTime, timingNoiseMs);
+                    return { valid: false, reason: 'SVG_MALWARE_DETECTED' };
+                }
+            } finally {
+                wipeArrayBuffer(tempBuffer);
+                tempBuffer = null;
+            }
+        }
+
+        if (isRaster) {
+            const maxR = activeSection.maxRasterBytes || 65536;
+            const execSig = activeSection.rasterPatterns.executableSignatures;
+            try {
+                tempBuffer = await blob.slice(0, Math.min(blob.size, maxR)).arrayBuffer();
+                const hTxt = new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(tempBuffer));
+                if (execSig.test(hTxt)) {
+                    await injectTimingNoise(startForensicTime, timingNoiseMs);
+                    return { valid: false, reason: 'RASTER_POLYGLOT_HEAD' };
+                }
+            } finally {
+                wipeArrayBuffer(tempBuffer);
+                tempBuffer = null;
+            }
+            if (blob.size > maxR) {
+                try {
+                    tempBuffer = await blob.slice(Math.max(maxR, blob.size - maxR), blob.size).arrayBuffer();
+                    const tTxt = new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(tempBuffer));
+                    if (execSig.test(tTxt)) {
+                        await injectTimingNoise(startForensicTime, timingNoiseMs);
+                        return { valid: false, reason: 'RASTER_POLYGLOT_TAIL' };
+                    }
+                } finally {
+                    wipeArrayBuffer(tempBuffer);
+                    tempBuffer = null;
+                }
+            }
+        }
+
+        // 🚓 FASE 2: Verifica marcatori di chiusura (Footer / %%EOF)
+        if (!isSvg && (activeSection?.magicNumbers?.footer?.length > 0 || isPdfContext)) {
+            const maxFooter = activeSection?.maxFooterBytes || universal.maxFooterBytes;
+            tailBuffer = await blob.slice(-Math.min(blob.size, maxFooter)).arrayBuffer();
+            const tailBytes = new Uint8Array(tailBuffer);
+            const tailHex = Array.from(tailBytes).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+            const tailText = new TextDecoder('iso-8859-1', { fatal: false }).decode(tailBytes);
+
+            const hasFooter = (activeSection.magicNumbers.footer || []).some(f => tailHex.includes(f.toUpperCase())) ||
+                (isPdfContext && (tailText.includes('%%EOF') || tailHex.includes('2525454F46')));
+            const isCades = headerHex.startsWith('3082') || headerHex.startsWith('3081') ||
+                headerText.includes('smime.p7m') || finalContentType.toLowerCase().includes('pkcs7');
+
+            if (!hasFooter && !isCades) {
+                await injectTimingNoise(startForensicTime, timingNoiseMs);
+                return { valid: false, reason: 'FOOTER_CHECK_FAILED' };
+            }
+        }
+
+        // Bonifica header/tail prima della scansione corpo PDF
+        wipeArrayBuffer(headerBuffer);
+        headerBuffer = null;
+        wipeArrayBuffer(tailBuffer);
+        tailBuffer = null;
+
+        // 🪵🧬 FASE 3: Scansione struttura PDF chunk-by-chunk (wipe immediato per iterazione)
+        if (isPdfContext) {
+            await waitTillIdle(30, 500);
+            const chunkSize = pdfConfig.chunkSize;
+            const patterns = pdfConfig.pdfMaliciousPatterns;
+            let offset = 0;
+
+            while (offset < blob.size) {
+                if (abortSignal?.aborted) {
+                    return { valid: false, reason: 'ABORTED' };
+                }
+                const end = Math.min(offset + chunkSize, blob.size);
+                try {
+                    tempBuffer = await blob.slice(offset, end).arrayBuffer();
+                    const cTxt = new TextDecoder('iso-8859-1', { fatal: false })
+                        .decode(new Uint8Array(tempBuffer))
+                        .toLowerCase();
+
+                    for (const pat of patterns) {
+                        if (pat === '/js') {
+                            if (/\/js(?![a-z0-9_])/.test(cTxt)) {
+                                return { valid: false, reason: 'PDF_PATTERN_DETECTED' };
+                            }
+                        } else if (cTxt.includes(pat)) {
+                            return { valid: false, reason: 'PDF_PATTERN_DETECTED' };
+                        }
+                    }
+                } finally {
+                    wipeArrayBuffer(tempBuffer);
+                    tempBuffer = null;
+                }
+
+                if (end >= blob.size) break;
+                offset = Math.max(0, end - pdfConfig.overlapSize);
+            }
+        }
+
+        return { valid: true, blob };
+    } catch (_) {
+        await injectTimingNoise(startForensicTime, timingNoiseMs);
+        return { valid: false, reason: 'FORENSIC_INTERNAL_ERROR' };
+    } finally {
+        wipeRAM();
+    }
+};
+
+// =========================================================================
+// 📡 4. IPC LISTENER DEL WEB WORKER
+// =========================================================================
+const activeAbortControllers = new Map();
+
+self.addEventListener('message', async (event) => {
+    const { id, action, blob, contentType, expectedSize } = event.data || {};
+    if (!id) return;
+
+    if (action === 'ABORT') {
+        const ctrl = activeAbortControllers.get(id);
+        if (ctrl) {
+            ctrl.abort();
+            activeAbortControllers.delete(id);
+        }
+        return;
+    }
+
+    if (action === 'CHECK_DNA') {
+        const controller = new AbortController();
+        activeAbortControllers.set(id, controller);
+        try {
+            const report = await isValidBlobInWorker(blob, contentType, expectedSize || 0, controller.signal);
+            self.postMessage({
+                id,
+                valid: report.valid,
+                reason: report.reason || null,
+                blob: report.valid ? report.blob : null
+            });
+        } catch (_) {
+            self.postMessage({
+                id,
+                valid: false,
+                error: createCleanError('DnaWorkerError', 'Errore durante la verifica forense').message
+            });
+        } finally {
+            activeAbortControllers.delete(id);
+        }
+    }
+});
+```
+
+</details>
+
+<details>
+<summary><b>🔹Code's Example 🎛️ <br>Client Helper UI: Validazione con Abort, Timeout, Error Handling & Pre-Storage / Pre-Upload 📤💾</b>
+</summary>
+<br>
+
+```javascript
+/**
+ * 🧬🔌 Bridge client-side verso panzer-dna-worker.js
+ * Include: guard su Blob, timeout, abort(id), gestione error/messageerror e terminate().
+ */
+const PanzerDnaClient = (() => {
+    let worker = new Worker('./panzer-dna-worker.js', { type: 'classic' });
+    const pending = new Map();
+    let seq = 0;
+
+    const rejectAllPending = (err) => {
+        for (const [, entry] of pending.entries()) {
+            clearTimeout(entry.timer);
+            entry.reject(err);
+        }
+        pending.clear();
+    };
+
+    const bindWorkerListeners = (w) => {
+        w.addEventListener('message', (e) => {
+            const { id, valid, reason, blob, error } = e.data || {};
+            const entry = pending.get(id);
+            if (!entry) return;
+            clearTimeout(entry.timer);
+            pending.delete(id);
+            if (error) entry.reject(new Error(error));
+            else entry.resolve({ id, valid, reason, blob });
+        });
+
+        w.addEventListener('error', (e) => {
+            rejectAllPending(new Error(`DNA_WORKER_CRASH:${e.message || 'UNKNOWN'}`));
+        });
+
+        w.addEventListener('messageerror', () => {
+            rejectAllPending(new Error('DNA_WORKER_MESSAGE_ERROR'));
+        });
+    };
+
+    bindWorkerListeners(worker);
+
+    const abort = (id) => {
+        const entry = pending.get(id);
+        if (!entry) return false;
+        clearTimeout(entry.timer);
+        pending.delete(id);
+        worker.postMessage({ id, action: 'ABORT' });
+        entry.reject(new Error('DNA_CHECK_ABORTED'));
+        return true;
+    };
+
+    const terminate = () => {
+        worker.terminate();
+        rejectAllPending(new Error('DNA_WORKER_TERMINATED'));
+        worker = new Worker('./panzer-dna-worker.js', { type: 'classic' });
+        bindWorkerListeners(worker);
+    };
+
+    const checkBlob = (blob, contentType = '', expectedSize = 0, timeoutMs = 30000) => {
+        if (!(blob instanceof Blob)) {
+            return Promise.reject(new Error('DNA_INVALID_BLOB_INPUT'));
+        }
+        const id = ++seq;
+        const resolvedType = contentType || blob.type || '';
+        const resolvedSize = expectedSize || blob.size || 0;
+
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+                if (pending.has(id)) {
+                    abort(id);
+                    reject(new Error('DNA_CHECK_TIMEOUT'));
+                }
+            }, timeoutMs);
+
+            pending.set(id, { resolve, reject, timer });
+            worker.postMessage({
+                id,
+                action: 'CHECK_DNA',
+                blob,
+                contentType: resolvedType,
+                expectedSize: resolvedSize
+            });
+        });
+    };
+
+    const saveBlobIfValid = async (blob, saveFn, opts = {}) => {
+        const check = await checkBlob(blob, opts.contentType, opts.expectedSize, opts.timeoutMs);
+        if (!check.valid) {
+            throw new Error(`DNA_CHECK_FAILED:${check.reason || 'UNKNOWN'}`);
+        }
+        return saveFn(check.blob);
+    };
+
+    const uploadBlobIfValid = async (blob, endpointUrl, fieldName = 'file', opts = {}) => {
+        const check = await checkBlob(blob, opts.contentType, opts.expectedSize, opts.timeoutMs);
+        if (!check.valid) {
+            throw new Error(`DNA_CHECK_FAILED:${check.reason || 'UNKNOWN'}`);
+        }
+        const formData = new FormData();
+        formData.append(fieldName, check.blob);
+        return fetch(endpointUrl, { method: 'POST', body: formData });
+    };
+
+    return Object.freeze({ checkBlob, abort, terminate, saveBlobIfValid, uploadBlobIfValid });
+})();
 ```
 
 </details>
