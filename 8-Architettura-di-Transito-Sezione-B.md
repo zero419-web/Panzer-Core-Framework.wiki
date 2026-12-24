@@ -1795,7 +1795,7 @@ flowchart TD
 
 ```javascript
 /**
- * ⚙️🪖 PANZER CORE FRAMEWORK v7.9.67+
+ * ⚙️🪖 PANZER CORE FRAMEWORK v7.x+
  * 🧬🧵 PANZER_DNA_WORKER (Dedicated Web Worker)
  *
  * Pre-filtering forense su 3 fasi (Testa, Coda, Corpo PDF streaming con wipe per-chunk)
