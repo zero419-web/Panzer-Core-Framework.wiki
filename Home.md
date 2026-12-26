@@ -25,6 +25,165 @@
 
 </details>
 
+<details>
+<summary>📋 <strong>Questionario di Autovalutazione — Architettura Panzer-Core-Framework (20 domande)</strong></summary>
+
+<br>
+
+Questionario di autovalutazione tecnica (20 domande a risposta multipla) basato su `README.md` e `CHANGELOG.md` del progetto **Panzer-Core-Framework** (`Core Panzer v7.9.66+`, `SDK v2.4.0.0`, `App v2.4.7.0`, `Sandbox Viewer v1.6.4.0`, `PANZER_ANALISI_FORENSE_DEMO.html v4.5`).
+
+---
+
+**1. ⚙️ Nel `ServiceWorker.js` (`v7.9.66+`), cosa comporta l'impostazione `CONFIG.userCacheEnabled = false`?**
+* A) Disabilita sia il Bunker cifrato sia il `sessionKeyStore`
+* B) Fa operare il Service Worker in modalità solo Bunker, con wipe delle entry residue in `userCache`
+* C) Forza il salvataggio in chiaro di tutti i PDF per ridurre i tempi di sync
+* D) Disattiva l'iniezione di `injectSecurityHeaders` sulle risposte `503`
+
+**2. 🧬 Con `CONFIG.userCacheEnabled = true`, come funziona la verifica dell'integrità in `servePlainFromUserCache` quando è presente `X-PWA-Hash` a caveau chiuso?**
+* A) Viene saltata e sostituita dall'accettazione automatica se il file è in cache
+* B) Richiede la decrittazione preventiva della Master Key in IndexedDB
+* C) Viene eseguita comunque tramite `getHash(..., mode: 'verify')`, indipendentemente dal vault
+* D) Triggera immediatamente la *Tabula Rasa* di `PWA_Vault` in caso di assenza del file
+
+**3. 🔐 Qual è il comportamento del blocco PIN rispetto al contatore biometrico/PRF nel modello di sicurezza descritto?**
+* A) Entrambi distruggono il caveau dopo 3 tentativi errati
+* B) Il PIN attiva la *Tabula Rasa* dopo 3 tentativi errati; PRF ha un contatore separato non distruttivo (`MAX_PRF_ATTEMPTS = 9`) con rate-limit di 500 ms
+* C) Il PIN ha un limite di 9 tentativi non distruttivi; PRF azzera `Cache Storage` al primo errore
+* D) Nessuno dei due ha un limite, ma il `DEV-ID` viene ruotato a ogni errore
+
+**4. 🔑 Qual è il valore di fallback applicato a `PBKDF2_PIN_Iterations` se la variabile manca o non è valida nel `CONFIG`?**
+* A) `600.000` iterazioni
+* B) `900.000` iterazioni
+* C) `100.000` iterazioni
+* D) `50.000` iterazioni
+
+**5. 📥 In `ServiceWorker.js`, qual è l'obiettivo della variabile locale `syncEncryptionKey` all'avvio di `performSync` (`INIT_DB`)?**
+* A) Estendere in modo permanente il TTL globale di `sessionKeyStore` oltre i 10 minuti
+* B) Consentire ai download massivi già avviati di completarsi anche se scade il TTL standard di sessione, con azzeramento a fine sync
+* C) Esportare la Master Key in `localStorage` per velocizzare `encryptBlob`
+* D) Bypassare `SW Forensics` sui file `PAdES / CAdES / P7M`
+
+**6. 🌐 Quale regola descrive correttamente `CONFIG.VAULT_CLOSED_CODE_EXTENSIONS_ONLINE_ONLY` quando `!encryptionKey`?**
+* A) Consente il traffico online solo per le estensioni elencate (`html`, `htm`, `js`, `mjs`, `css`, `json`, `webmanifest`)
+* B) Blocca qualsiasi richiesta `GET` e `HEAD`, lasciando attivo solo `POST`
+* C) Permette il download diretto dei PDF cifrati senza sblocco
+* D) Sostituisce `generateUnlockPage` con un redirect `302` verso il server originario
+
+**7. 🖼️ In `SW Forensics v5.7`, quale effetto ha la normalizzazione del sottotipo MIME `svg+xml` → `svg` in `isValidBlob`?**
+* A) Esclude tutti i file SVG dalla scansione forense
+* B) Applica la soglia dedicata `svg: 100` byte invece di far ricadere il file su `defaultMin` (`500` byte)
+* C) Converte il file in `data:image/png` prima della verifica dei Magic Bytes
+* D) Disattiva il controllo sulle entità esterne `DOCTYPE`
+
+**8. 📄 Quale politica DNA PDF è configurata per default in `CONFIG.minSizeMap.pdf` (`v7.9.65+`)?**
+* A) `rejectUndecodableFilters: true`, `rejectOnDecompressFailure: false`, `rejectSignedIfUndecodable: false`
+* B) `rejectUndecodableFilters: false`, `rejectOnDecompressFailure: true`, `rejectSignedIfUndecodable: true`
+* C) `rejectUndecodableFilters: false`, `rejectOnDecompressFailure: false`, `rejectSignedIfUndecodable: true`
+* D) `rejectUndecodableFilters: true`, `rejectOnDecompressFailure: true`, `rejectSignedIfUndecodable: true`
+
+**9. 🔬 Quale controllo è stato introdotto in `SW Forensics v5.7` per ridurre i falsi positivi su `/js` dentro stream PDF decompressi?**
+* A) La rimozione del controllo su `/javascript` e `/launch`
+* B) La verifica di confine token PDF (`isPdfNameToken`) sui pattern corti in `pdfShortPatterns`
+* C) Il limite di lettura fissato a `512` byte per stream
+* D) La disattivazione di `DecompressionStream` sui PDF con più di un chunk
+
+**10. ⚡ Qual è il ruolo di `activeSyncId` in `INIT_DB` / `performSync` (`v7.9.64+`)?**
+* A) Identificare l'ente nel payload 32 byte del watermark 64×64
+* B) Impedire che il `finally` di una sincronizzazione precedente o abortita sovrascriva `isSyncing` o `syncAbortController` di un ciclo subentrato
+* C) Generare il nonce CSP per `generateErrorPage`
+* D) Sincronizzare il timestamp `OPFS` con il server NTP
+
+**11. ⏳ Come viene gestito il `sessionKeyStore` rispetto all'orologio di sistema e alla scadenza?**
+* A) Ha TTL di 10 minuti (`SESSION_TTL_MS`), timer attivo, `vaultLockEpoch` e protezione contro il rollback dell'orologio
+* B) Non ha scadenza finché resta aperta la scheda del browser
+* C) Salva la Master Key in chiaro su `IndexedDB` con chiave fissa
+* D) Viene azzerato solo al riavvio del sistema operativo
+
+**12. 🔒 Come viene eseguito `PDF.js 6.2.108` nell'architettura descritta?**
+* A) Nel contesto principale di `app.js` con accesso diretto al DOM della dashboard
+* B) Dentro il `ServiceWorker.js` durante l'evento `install`
+* C) Esclusivamente in isolamento dentro l'`iframe` sandboxato (`allow-scripts`) del Visore Sandbox
+* D) In un Web Worker esterno non soggetto a `MessageChannel`
+
+**13. 🔌 Quale meccanismo collega `app.js` al Visore Sandbox (`js/sandbox_viewer.js`) per lo scambio dati?**
+* A) `SharedArrayBuffer` condiviso senza nonce con `allow-same-origin`
+* B) Canale `MessageChannel` autenticato con `nonce` e controllo su `event.source === window.parent`
+* C) Query string URL con token in chiaro
+* D) `localStorage` polling ogni 100 ms
+
+**14. 🧮 Qual è il formato del payload del watermark forense 64×64 nel Visore Sandbox (`v1.6.3.0` / `v1.6.4.0`)?**
+* A) 16 byte senza checksum
+* B) 32 byte con codifica `RS(28, 22)` su `GF(256)` e `CRC32` finale
+* C) 64 byte cifrati in `RSA-2048`
+* D) 24 byte con solo `MD5`
+
+**15. 📝 Quale novità introduce `js/sandbox_viewer.js` `v1.6.4.0` rispetto al perimetro di watermarking?**
+* A) Esclude i file di testo per evitare il word-wrap su canvas
+* B) Estende il watermark forense pixel 64×64 anche ai contenuti testuali (JSON, JS, testo piano, XML, ecc.)
+* C) Sostituisce `MutationObserver` con un controllo manuale su click
+* D) Consente l'esecuzione di script inline dentro il `srcdoc`
+
+**16. ⏱️ Qual è il comportamento del blocco automatico in background lato client (`SDK.js` / `app.js`)?**
+* A) Scatta dopo 60 secondi di permanenza in background, usando anche timestamp persistenti per resistere al congelamento dei timer su mobile
+* B) Scatta solo su `beforeunload` durante il refresh della pagina
+* C) È disattivato su Chrome mobile per evitare disconnessioni
+* D) Richiede un polling continuo verso il server ogni 5 secondi
+
+**17. 🎨 Quale pipeline applica i temi UI alle pagine autonome generate dal Service Worker (`generateUnlockPage`, `generateErrorPage`)?**
+* A) Modifica diretta del file `ServiceWorker.js` tramite `fetch`
+* B) App → SDK → Service Worker tramite `INIT_DB` e `SET_UI_THEME` (con validazione lato SW)
+* C) Override CSS tramite `document.designMode`
+* D) Lettura di un cookie non `HttpOnly` dal server
+
+**18. 🧵 In `PANZER_ANALISI_FORENSE_DEMO.html` `v4.4`, come funziona l'esecuzione con il profilo **🧭 Progressiva Completa (`gradual_all`)**?**
+* A) Esegue tutti i profili in sequenza sul main thread bloccando la UI
+* B) Avvia fino a 6 Web Worker in parallelo; il primo `CRC32` valido vince e termina gli altri
+* C) Carica l'immagine su un endpoint esterno per la decodifica `RS(28, 22)`
+* D) Disabilita l'ECC per ridurre l'uso di RAM
+
+**19. 🟦 Cosa fa il nuovo aggancio **Zone piatte** (`runFlatLock`) introdotto in `PANZER_ANALISI_FORENSE_DEMO.html` `v4.5`?**
+* A) Ridimensiona l'immagine a 64×64 prima di stimare il reticolo
+* B) Esclude i bordi tramite gradiente e media i pixel uniformi per recuperare il watermark su loghi complessi ingranditi
+* C) Sostituisce il controllo `CRC32` con il confronto visivo del `DEV-ID`
+* D) Esegue la scansione solo sul canale blu degli screenshot orizzontali
+
+**20. 🏛️ Quale affermazione è coerente con l'inquadramento normativo e di attestazione dichiarato nel `README.md`?**
+* A) WebAuthn PRF certifica automaticamente il livello AAL3 senza bisogno di verifica server-side
+* B) Il framework sostituisce integralmente un MDM hardware in tutti gli scenari (inclusi firmware e kernel compromessi)
+* C) WebAuthn PRF offre un binding crittografico locale resistente al phishing, mentre il controllo hardware/OS resta legato al Modello Ibrido e alle policy dell'Ente
+* D) Il progetto è distribuito sotto licenza proprietaria chiusa con `publiccode.yml` opzionale
+
+---
+
+<details>
+<summary>🔑 Chiave di risposta (autovalutazione)</summary>
+
+1. **B**
+2. **C**
+3. **B**
+4. **C**
+5. **B**
+6. **A**
+7. **B**
+8. **A**
+9. **B**
+10. **B**
+11. **A**
+12. **C**
+13. **B**
+14. **B**
+15. **B**
+16. **A**
+17. **B**
+18. **B**
+19. **B**
+20. **C**
+
+</details>
+
+</details>
+
 ### `⚙️ il CORE = Service Worker`<br>**( SW ⚙️ )** di questa *PWA =*<br>`Progressive Web App` 📲  
 Applica la filosofia:        
 🔐 **Zero-Trust** & 🔬 **SW Forensics** (`v5.7` streaming multi-chunk con catene di filtri ordinate, policy DNA PDF & firme PAdES/CAdES/P7M)    
