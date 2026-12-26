@@ -18,10 +18,10 @@
 
 # 📚 Wiki Ufficiale:<br>⚙️🪖 Panzer-Core-Framework
 
-<details>
+<details open>
 <summary>ℹ️ <strong>Stato della Documentazione</strong></summary>
 
-- **📚 Wiki:** `v3.4.8`
+- **📚 Wiki:** `v3.50`
 
 </details>
 
